@@ -34,7 +34,6 @@ export const TEMPLATES = [
     id: "hero",
     name: "Hero section",
     description: "A headline, artwork, and two calls to action.",
-    icon: "hero",
     html: `<section class="mp-example mp-hero" data-motion-name="Hero section">
   <img class="mp-art" src="/motion-orbit.webp" alt="Orange wireframe vortex" data-motion-name="Wireframe artwork" width="312" height="186">
   <div class="mp-kicker" data-motion-name="Eyebrow">Motion study</div>
@@ -51,7 +50,6 @@ export const TEMPLATES = [
     id: "cta",
     name: "Call to action",
     description: "Bring attention to a single action.",
-    icon: "cta",
     html: `<section class="mp-example">
   <span class="mp-kicker">Make time for the good stuff</span>
   <h2>Build something people remember.</h2>
@@ -64,7 +62,6 @@ export const TEMPLATES = [
     id: "features",
     name: "Feature grid",
     description: "Stagger a responsive collection of cards.",
-    icon: "features",
     html: `<section class="mp-example">
   <h2>Tools for the details.</h2>
   <div class="mp-grid" data-motion-name="Feature cards">
@@ -79,7 +76,6 @@ export const TEMPLATES = [
     id: "pricing",
     name: "Pricing cards",
     description: "Reveal three tiers in sequence.",
-    icon: "pricing",
     html: `<section class="mp-example">
   <h2>Room to grow.</h2>
   <div class="mp-grid" data-motion-name="Pricing tiers">
@@ -94,7 +90,6 @@ export const TEMPLATES = [
     id: "testimonial",
     name: "Testimonial",
     description: "Give a short quote a word-by-word entrance.",
-    icon: "testimonial",
     html: `<figure class="mp-example">
   <div class="mp-kicker">Field notes</div>
   <blockquote style="margin:0"><h2>It finally feels like the interface is listening.</h2></blockquote>
@@ -106,7 +101,6 @@ export const TEMPLATES = [
     id: "gallery",
     name: "Image gallery",
     description: "Experiment with tiled image motion.",
-    icon: "gallery",
     html: `<section class="mp-example">
   <h2>Studies in light.</h2>
   <div class="mp-grid" data-motion-name="Gallery">
@@ -120,12 +114,11 @@ export const TEMPLATES = [
     id: "faq",
     name: "FAQ list",
     description: "Stagger an accessible disclosure list.",
-    icon: "faq",
     html: `<section class="mp-example">
   <h2>Questions, answered.</h2>
   <ul class="mp-stack" data-motion-name="Questions">
     <li class="mp-tile"><details open><summary>Where do I start?</summary><p>Import a component or choose a preset.</p></details></li>
-    <li class="mp-tile"><details><summary>Can I tune the timing?</summary><p>Duration, delay, easing, and stagger are editable.</p></details></li>
+    <li class="mp-tile"><details><summary>Can I tune the timing?</summary><p>Duration, delay, transition, and stagger are editable.</p></details></li>
     <li class="mp-tile"><details><summary>How do I export?</summary><p>Open Export code in the header.</p></details></li>
   </ul>
 </section>`,
@@ -135,7 +128,6 @@ export const TEMPLATES = [
     id: "newsletter",
     name: "Newsletter form",
     description: "Animate the heading of a compact form.",
-    icon: "newsletter",
     html: `<section class="mp-example">
   <span class="mp-kicker">Occasional dispatches</span>
   <h2>Notes on making.</h2>
@@ -148,7 +140,6 @@ export const TEMPLATES = [
     id: "navigation",
     name: "Navigation bar",
     description: "Apply a short stagger across navigation links.",
-    icon: "navigation",
     html: `<header class="mp-example">
   <nav class="mp-row mp-nav" aria-label="Sample navigation">
     <strong>Offset Studio</strong>
@@ -163,7 +154,6 @@ export const TEMPLATES = [
     id: "activity",
     name: "Activity feed",
     description: "Reveal an ordered list with a consistent rhythm.",
-    icon: "activity",
     html: `<section class="mp-example">
   <h2>Recent activity</h2>
   <ol class="mp-stack" data-motion-name="Activity items">

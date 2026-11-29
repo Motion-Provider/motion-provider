@@ -23,10 +23,14 @@ export function PresetsModal() {
       <Button
         size="sm"
         variant="outline"
-        className="h-9 rounded-full"
+        className="h-9 rounded-full px-2 min-[480px]:px-3"
         onPress={() => actions.openDialog("presets")}
       >
-        <LayoutTemplate size={16} className="hidden min-[360px]:block" />
+        <LayoutTemplate
+          size={16}
+          className="hidden min-[480px]:block"
+          aria-hidden
+        />
         Presets
       </Button>
       <Modal.Backdrop
@@ -41,7 +45,7 @@ export function PresetsModal() {
           scroll="inside"
           className="p-3 md:max-h-11/12"
         >
-          <Modal.Dialog className="max-w-5xl bg-(--glass-surface)">
+          <Modal.Dialog className="max-w-5xl">
             {({ close }) => (
               <>
                 <Modal.CloseTrigger />

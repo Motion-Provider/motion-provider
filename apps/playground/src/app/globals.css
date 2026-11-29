@@ -52,6 +52,10 @@ body {
     @apply max-h-64 rounded-lg;
   }
 
+  .modal__dialog {
+    @apply bg-canvas/50;
+  }
+
   .button--outline {
     @apply border-stroke;
   }
@@ -59,14 +63,14 @@ body {
   @supports (backdrop-filter: blur(1px)) {
     .mp-glass,
     .mp-panel,
-    .modal__dialog,
     .select__popover,
     .select__trigger {
       background-color: var(--glass-surface);
       backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
     }
 
-    .modal__backdrop {
+    .modal__backdrop,
+    .modal__dialog {
       backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
     }
 
