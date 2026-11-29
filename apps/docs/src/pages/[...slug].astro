@@ -30,7 +30,6 @@ export const getStaticPaths = (async () => {
 
   const indexes: Record<NavSection, DocsIndex> = {
     docs: buildIndex(docs, "docs"),
-    api: buildIndex(docs, "api"),
     learn: buildIndex(docs, "learn"),
   };
 

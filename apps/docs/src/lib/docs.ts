@@ -2,7 +2,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 
 export type DocEntry = CollectionEntry<"docs">;
 
-export type NavSection = "docs" | "api" | "learn";
+export type NavSection = "docs" | "learn";
 
 export interface NavItem {
   readonly id: string;
@@ -30,8 +30,6 @@ export function docHref(id: string): string {
 }
 
 export function getSection(id: string): NavSection {
-  if (id === "api" || id.startsWith("api/")) return "api";
-
   if (id === "learn" || id.startsWith("learn/")) return "learn";
 
   return "docs";
@@ -55,8 +53,6 @@ function groupKey(id: string, section: NavSection): string {
 }
 
 function humanize(key: string): string {
-  if (key === "api") return "API";
-
   const text = key.replace(/-/g, " ");
 
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -65,7 +61,10 @@ function humanize(key: string): string {
 export async function getDocs(): Promise<DocEntry[]> {
   return getCollection(
     "docs",
-    ({ data }) => import.meta.env.DEV || !data.draft,
+    ({ id, data }) =>
+      id !== "api" &&
+      !id.startsWith("api/") &&
+      (import.meta.env.DEV || !data.draft),
   );
 }
 
