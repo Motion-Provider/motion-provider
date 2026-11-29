@@ -59,7 +59,6 @@ export function WorkspacePanel() {
       onSave={save}
       onExport={() => actions.openDialog("export")}
       onOpen={() => actions.openDialog("saved")}
-      onResetAnimations={() => actions.openDialog("resetAnimations")}
     />
   );
 }
@@ -92,6 +91,8 @@ export function InspectorPanel() {
         )
       }
       canRandomizeAll={state.markup.layers.some(isBulkAnimationLayer)}
+      onResetAnimations={() => actions.openDialog("resetAnimations")}
+      canResetAnimations={Object.keys(state.project.assignments).length > 0}
     />
   );
 }

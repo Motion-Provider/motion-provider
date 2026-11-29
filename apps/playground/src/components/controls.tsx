@@ -1,10 +1,9 @@
-"use client";
-
 import {
   Button,
   cn,
   Label,
   ListBox,
+  NumberField,
   Select,
   Slider,
   ToggleButton,
@@ -174,6 +173,8 @@ export function Range({
   max,
   min = 0,
   step = 0.01,
+  format = (value) => `${value.toFixed(2)} s`,
+  editable = false,
   onChange,
 }: {
   label: string;
@@ -181,11 +182,13 @@ export function Range({
   min?: number;
   max: number;
   step?: number;
+  format?: (value: number) => string;
+  editable?: boolean;
   onChange: (value: number) => void;
 }) {
   return (
     <Slider
-      value={value}
+      value={Math.min(value, max)}
       minValue={min}
       maxValue={max}
       step={step}
@@ -195,14 +198,31 @@ export function Range({
       className="mp-slider gap-x-1 gap-y-2"
     >
       <Label className="text-[13px] text-secondary-text">{label}</Label>
-      <Slider.Output
-        className={cn(
-          "w-max rounded border border-stroke bg-inset",
-          "px-1 py-0.5 font-mono text-[12px] whitespace-nowrap text-foreground",
-        )}
-      >
-        {() => `${value.toFixed(2)} s`}
-      </Slider.Output>
+      {editable ? (
+        <NumberField
+          aria-label={`${label} in seconds`}
+          value={value}
+          minValue={min}
+          formatOptions={{ maximumFractionDigits: 6, useGrouping: false }}
+          onChange={(next) => {
+            if (Number.isFinite(next))
+              onChange(Math.min(next, Number.MAX_SAFE_INTEGER / 1000));
+          }}
+        >
+          <NumberField.Group>
+            <NumberField.Input className="h-8 w-22 px-2 font-mono text-xs" />
+          </NumberField.Group>
+        </NumberField>
+      ) : (
+        <Slider.Output
+          className={cn(
+            "w-max rounded border border-stroke bg-inset",
+            "px-1 py-0.5 font-mono text-[12px] whitespace-nowrap text-foreground",
+          )}
+        >
+          {() => format(value)}
+        </Slider.Output>
+      )}
 
       <Slider.Track>
         <Slider.Fill />

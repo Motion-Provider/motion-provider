@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { TrashIcon } from "lucide-react";
 import {
   Dialog,
   ExportDialog,
@@ -87,8 +88,9 @@ export function PlaygroundDialogs() {
               <Button variant="ghost" onPress={actions.closeDialog}>
                 Cancel
               </Button>
-              <Button variant="danger" onPress={actions.resetAnimations}>
-                Reset animations
+              <Button variant="danger-soft" onPress={actions.resetAnimations}>
+                <TrashIcon className="size-4" />
+                <span>Reset animations</span>
               </Button>
             </>
           }

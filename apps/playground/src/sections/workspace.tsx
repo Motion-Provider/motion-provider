@@ -11,7 +11,7 @@ import {
   Layers,
   ListTree,
   PanelTop,
-  Plus,
+  PlusIcon,
   Save,
   Type,
 } from "lucide-react";
@@ -37,7 +37,6 @@ export function Workspace({
   onSave,
   onExport,
   onOpen,
-  onResetAnimations,
 }: {
   project: Project;
   layers: Layer[];
@@ -49,7 +48,6 @@ export function Workspace({
   onSave: () => void;
   onExport: () => void;
   onOpen: () => void;
-  onResetAnimations: () => void;
 }) {
   const [limit, setLimit] = useState(50);
   const assignments: Assignments = project.assignments;
@@ -59,10 +57,12 @@ export function Workspace({
       aria-label="Workspace"
       className="mp-panel @container/workspace lg:col-start-1 lg:row-[1/span_2]"
     >
-      <SectionTitle icon={PanelTop}>Workspace</SectionTitle>
+      <SectionTitle icon={PanelTop}>
+        <span>Workspace</span>
+      </SectionTitle>
 
       <div className="space-y-3 border-b border-stroke p-3.5">
-        <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-stroke bg-inset p-2.5">
+        <div className="flex min-w-0 items-center gap-2.5  p-2.5">
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-tint text-accent-text">
             <FileCode size={17} strokeWidth={1.7} />
           </span>
@@ -73,14 +73,6 @@ export function Workspace({
             <p className="mt-0.5 text-[12px] text-muted">HTML</p>
           </div>
         </div>
-
-        <Button
-          variant="outline"
-          className="min-h-9 w-full justify-center rounded-md text-sm"
-          onPress={onImport}
-        >
-          <Plus size={16} className="text-accent-text" /> Import HTML
-        </Button>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col px-2.5 py-3.5">
@@ -201,6 +193,7 @@ export function Workspace({
         </div>
         <Button
           size="sm"
+          variant="ghost"
           className="min-h-9 w-full gap-2 rounded-md font-semibold"
           onPress={onExport}
           isDisabled={!layers.length}
@@ -209,13 +202,12 @@ export function Workspace({
           Export code
         </Button>
         <Button
+          variant="primary"
           size="sm"
-          variant="outline"
-          className="h-9 w-full rounded-md px-1.5"
-          onPress={onResetAnimations}
-          isDisabled={Object.keys(assignments).length === 0}
+          className="w-full justify-center rounded-md text-sm"
+          onPress={onImport}
         >
-          Reset all animations
+          <PlusIcon className="size-4" /> Import
         </Button>
       </div>
     </Card>

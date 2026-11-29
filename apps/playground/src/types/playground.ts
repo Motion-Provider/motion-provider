@@ -35,24 +35,14 @@ export type Markup = {
   omitted: number;
 };
 
-export type Easing =
-  | "ease-out"
-  | "ease-in"
-  | "ease-in-out"
-  | "ease"
-  | "linear"
-  | "snappy"
-  | "smooth";
 export type Preset = Exclude<AnimationKeys, "default">;
 export type Stagger = Exclude<DelayLogic, "custom">;
 export type MotionSettings = {
   modes: Preset[];
   chainTarget?: "element";
-  transition: TransitionKeys | "custom";
+  transition: TransitionKeys;
   duration: number;
   delay: number;
-  easing: Easing;
-  easingProperty: "transition" | "ease" | "easing";
   endDelay: number;
   fill: NonNullable<MotionAnimationProps["fill"]>;
   split: "words" | "chars";

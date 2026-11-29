@@ -4,9 +4,8 @@ import type {
 } from "motion-provider";
 import { calculateDelays } from "motion-provider/catalog";
 import {
-  EASINGS,
   FILLS,
-  MAX_LAYER_DELAY,
+  MAX_BATCH_DELAY,
   MAX_MODES,
   ORDERS,
   PRESETS,
@@ -32,19 +31,13 @@ export const VOID_TAGS = new Set(
 );
 
 export function animationFor(settings: MotionSettings): MotionAnimationProps {
-  const curve = EASINGS[settings.easing].value;
   return {
     mode: settings.modes.length === 1 ? settings.modes[0]! : settings.modes,
     duration: settings.duration,
     delay: settings.delay,
     endDelay: settings.endDelay,
     fill: settings.fill,
-    ...(settings.transition !== "custom" && {
-      transition: settings.transition,
-    }),
-    ...(settings.easingProperty !== "transition" && {
-      [settings.easingProperty]: curve,
-    }),
+    transition: settings.transition,
   };
 }
 
@@ -207,7 +200,7 @@ export function randomizedLayers(
   const eligible = layers.filter(isBulkAnimationLayer);
   const step = Math.min(
     0.08,
-    MAX_LAYER_DELAY / Math.max(1, eligible.length - 1),
+    MAX_BATCH_DELAY / Math.max(1, eligible.length - 1),
   );
 
   return {
@@ -270,7 +263,8 @@ export function readProject(input: unknown, markup: Markup): Project | null {
           })
           .slice(0, MAX_MODES);
         const transition =
-          TRANSITIONS.find(({ id }) => id === saved.transition)?.id ?? "custom";
+          TRANSITIONS.find(({ id }) => id === saved.transition)?.id ??
+          defaults.transition;
         const settings: MotionSettings = {
           modes: modes.length ? modes : defaults.modes,
           chainTarget:
@@ -278,21 +272,18 @@ export function readProject(input: unknown, markup: Markup): Project | null {
               ? "element"
               : undefined,
           transition,
-          duration: numberBetween(saved.duration, 0.1, 3, defaults.duration),
-          delay: numberBetween(saved.delay, 0, MAX_LAYER_DELAY, defaults.delay),
-          easing:
-            typeof saved.easing === "string" &&
-            Object.hasOwn(EASINGS, saved.easing)
-              ? saved.easing
-              : defaults.easing,
-          easingProperty:
-            saved.easingProperty === "ease" ||
-            saved.easingProperty === "easing" ||
-            saved.easingProperty === "transition"
-              ? saved.easingProperty
-              : transition === "custom"
-                ? "easing"
-                : "transition",
+          duration: numberBetween(
+            saved.duration,
+            0,
+            Number.MAX_SAFE_INTEGER / 1000,
+            defaults.duration,
+          ),
+          delay: numberBetween(
+            saved.delay,
+            0,
+            Number.MAX_SAFE_INTEGER / 1000,
+            defaults.delay,
+          ),
           endDelay: numberBetween(saved.endDelay, -60, 60, defaults.endDelay),
           fill: FILLS.find(({ id }) => id === saved.fill)?.id ?? defaults.fill,
           split: saved.split === "chars" ? "chars" : "words",
