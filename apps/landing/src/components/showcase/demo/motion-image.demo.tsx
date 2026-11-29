@@ -1,3 +1,4 @@
+import image from "@assets/assets/backgrounds/motion-image-illustration.webp";
 import { MotionImage } from "motion-provider";
 import Image from "next/image";
 import { useState } from "react";
@@ -5,17 +6,13 @@ import data from "@/constants/showcase.data";
 import { cn } from "@/lib/utils";
 import type { ShowcaseComponentProps } from "@/types/showcase.type";
 
-const images = data
-  .map(({ imgSrc }, idx) => (idx < 4 ? imgSrc : null))
-  .filter((item) => item !== null) as string[];
+const images = data.slice(0, 4).map(({ imgSrc }) => imgSrc);
 
 export default function MotionImageDemo({
   className,
   controller,
 }: ShowcaseComponentProps) {
-  const [currentImg, setCurrentImg] = useState<string>(
-    "/assets/backgrounds/motion-image-illustration.webp",
-  );
+  const [currentImg, setCurrentImg] = useState(image);
 
   return (
     <div
@@ -26,7 +23,7 @@ export default function MotionImageDemo({
     >
       <MotionImage
         config={{
-          img: currentImg,
+          img: currentImg.src,
           pieces: 49,
           delayLogic: "sinusoidal",
           duration: 1.5,
@@ -52,7 +49,7 @@ export default function MotionImageDemo({
             )}
             width={48}
             height={48}
-            key={src}
+            key={src.src}
           />
         ))}
       </div>

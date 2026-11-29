@@ -1,4 +1,10 @@
-﻿import type { ShowcaseItem } from "@/types/showcase.type";
+import chain from "@assets/assets/backgrounds/motion-chain-illustration.webp";
+import container from "@assets/assets/backgrounds/motion-container-illustration.webp";
+import image from "@assets/assets/backgrounds/motion-image-illustration.webp";
+import link from "@assets/assets/backgrounds/motion-link-illustration.webp";
+import motion from "@assets/assets/backgrounds/motion-motion-illustration.webp";
+import text from "@assets/assets/backgrounds/motion-text-illustration.webp";
+import type { ShowcaseItem } from "@/types/showcase.type";
 
 export default [
   {
@@ -7,7 +13,7 @@ export default [
     title: "<MotionContainer />",
     tagline: "Wrap anything. It animates on view.",
     desc: "A viewport-triggered wrapper. Drop it around any element, pick a preset, ship.",
-    imgSrc: "/assets/backgrounds/motion-container-illustration.webp",
+    imgSrc: container,
     snippet: `import { MotionContainer } from "motion-provider";
 
 <MotionContainer animation={{ mode: ["fadeIn", "filterBlurIn"] }}>
@@ -20,7 +26,7 @@ export default [
     title: "<MotionText />",
     tagline: "Split. Stagger. Reveal.",
     desc: "Breaks text into pieces and staggers a preset across them. Headlines stop being static, they're more like — ALIVE.",
-    imgSrc: "/assets/backgrounds/motion-text-illustration.webp",
+    imgSrc: text,
     snippet: `import { MotionText } from "motion-provider";
 
 <MotionText animation={{ mode: ["flash", "filterBlurIn"] }}
@@ -38,7 +44,7 @@ export default [
     title: "<MotionLink />",
     tagline: "Click. Hover. Tap.",
     desc: "Waits for reverse playback of existing animations before navigating. Wire it with useController() to perform seamless transitions between pages.",
-    imgSrc: "/assets/backgrounds/motion-link-illustration.webp",
+    imgSrc: link,
     snippet: `import {
   MotionText, 
   MotionContainer, 
@@ -89,7 +95,7 @@ export default function Page() {
     title: "<MotionImage />",
     tagline: "One image. Hundreds of pieces.",
     desc: "Fragments an image into a grid of tiles and animates each piece independently using deterministic algorithms.",
-    imgSrc: "/assets/backgrounds/motion-image-illustration.webp",
+    imgSrc: image,
     snippet: `import { MotionImage } from "motion-provider";
 
 <MotionImage
@@ -113,7 +119,7 @@ export default function Page() {
     title: "<MotionChain />",
     tagline: "Sequence without timelines.",
     desc: "Animates a group of elements or nodes in sequence. Auto-detects the order & timing.",
-    imgSrc: "/assets/backgrounds/motion-chain-illustration.webp",
+    imgSrc: chain,
     snippet: `import { MotionChain } from "motion-provider";
 import elements from "./data";
 
@@ -138,7 +144,7 @@ const animations: MotionAnimationProps[] = elements.map((_, idx) => ({
     title: "<Motion />",
     tagline: "Lighten up version of the container.",
     desc: "Unopinionated wrapper that feels eased. Best for lightweight and simple animations.",
-    imgSrc: "/assets/backgrounds/motion-motion-illustration.webp",
+    imgSrc: motion,
     snippet: `import { Motion } from "motion-provider";
 import { spin } from "@/motion/presets";
 

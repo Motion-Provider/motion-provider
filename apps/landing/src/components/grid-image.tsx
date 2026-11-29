@@ -1,3 +1,4 @@
+import adventure from "@assets/assets/backgrounds/motion-provider-adventure-illustration.webp";
 import { MotionImage } from "motion-provider";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAnimation } from "@/lib/motion";
@@ -13,7 +14,7 @@ export function GridImage() {
         {...imageAnimation}
         config={{
           ...imageAnimation.config,
-          img: "/assets/backgrounds/motion-provider-adventure-illustration.webp",
+          img: adventure.src,
           pieces: isMobile ? 36 : imageAnimation.config.pieces,
         }}
         wrapperClassName="top-0 left-0 z-10 absolute size-full aspect-video overflow-hidden"
