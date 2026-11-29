@@ -4,7 +4,7 @@ import {
   MotionChain,
   type TransitionKeys,
 } from "motion-provider";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { ModuleProps } from "../../types";
 import { shapeDefinitions } from "./data";
 
@@ -79,60 +79,66 @@ const shapes = shapeDefinitions.map((shape) => ({
   },
 }));
 
-export default function Component({ controller }: ModuleProps) {
+export default function Component({
+  controller,
+  renderControls,
+}: ModuleProps & { renderControls?: (controls: ReactNode) => ReactNode }) {
   const [selectedDelay, setSelectedDelay] = useState<Key | null>("sinusoidal");
   const [selectedTransition, setSelectedTransition] = useState<Key | null>(
     "gentle",
   );
 
+  const controls = (
+    <div className="grid w-full grid-cols-[repeat(2,minmax(0,8rem))] items-end gap-1">
+      <Select
+        className="w-full min-w-0"
+        placeholder="Select delay"
+        value={selectedDelay}
+        onChange={(v) => setSelectedDelay(v)}
+      >
+        <Label className="font-secondary text-xs">delayLogic</Label>
+        <Select.Trigger>
+          <Select.Value className="text-xs" />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox className="max-h-60 overflow-y-scroll text-xs">
+            {delayItems.map((delay) => (
+              <ListBox.Item key={delay} id={delay} textValue={delay}>
+                {delay}
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+      <Select
+        className="w-full min-w-0 text-xs"
+        placeholder="Select transition"
+        value={selectedTransition}
+        onChange={(v) => setSelectedTransition(v)}
+      >
+        <Label className="font-secondary text-xs">transition</Label>
+        <Select.Trigger>
+          <Select.Value className="text-xs" />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox className="max-h-60 overflow-y-scroll text-xs">
+            {transitionItems.map((delay) => (
+              <ListBox.Item key={delay} id={delay} textValue={delay}>
+                {delay}
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    </div>
+  );
+
   return (
     <div className="flex w-full min-w-0 flex-col items-center gap-2 p-3">
-      <div className="order-last grid w-full grid-cols-[repeat(2,minmax(0,8rem))] items-end justify-start gap-1">
-        <Select
-          className="w-full min-w-0"
-          placeholder="Select delay"
-          value={selectedDelay}
-          onChange={(v) => setSelectedDelay(v)}
-        >
-          <Label className="font-secondary text-xs">delayLogic</Label>
-          <Select.Trigger>
-            <Select.Value className="text-xs" />
-            <Select.Indicator />
-          </Select.Trigger>
-          <Select.Popover>
-            <ListBox className="max-h-60 overflow-y-scroll text-xs">
-              {delayItems.map((delay) => (
-                <ListBox.Item key={delay} id={delay} textValue={delay}>
-                  {delay}
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
-            </ListBox>
-          </Select.Popover>
-        </Select>
-        <Select
-          className="w-full min-w-0 text-xs"
-          placeholder="Select delay"
-          value={selectedTransition}
-          onChange={(v) => setSelectedTransition(v)}
-        >
-          <Label className="font-secondary text-xs">transition</Label>
-          <Select.Trigger>
-            <Select.Value className="text-xs" />
-            <Select.Indicator />
-          </Select.Trigger>
-          <Select.Popover>
-            <ListBox className="max-h-60 overflow-y-scroll text-xs">
-              {transitionItems.map((delay) => (
-                <ListBox.Item key={delay} id={delay} textValue={delay}>
-                  {delay}
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
-            </ListBox>
-          </Select.Popover>
-        </Select>
-      </div>
       <svg
         width={600}
         height={600}
@@ -171,6 +177,7 @@ export default function Component({ controller }: ModuleProps) {
           ))}
         </MotionChain>
       </svg>
+      {renderControls ? renderControls(controls) : controls}
     </div>
   );
 }

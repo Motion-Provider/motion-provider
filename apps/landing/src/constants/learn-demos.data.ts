@@ -44,7 +44,7 @@ export const learnDemos: Record<LearnCardItem["slug"], LearnDemo> = {
     title: "SVG path drawing",
     hint: "Change the timing, then replay.",
     columns: "lg:col-span-4",
-    load: () => import("@examples/learn/practicing-with-svgs/3"),
+    load: () => import("@/components/learn/svg-path-drawing-preview"),
   },
   "learn/designing-option-wheel/option-wheel": {
     title: "Option wheel",
