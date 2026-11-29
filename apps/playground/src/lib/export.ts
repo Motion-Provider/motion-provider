@@ -1,4 +1,5 @@
 import type { Markup, MarkupNode, Project } from "../types/playground";
+import { jsLiteral, jsxAttribute, jsxText } from "./jsx-source";
 import {
   animationFor,
   animationKindFor,
@@ -10,10 +11,6 @@ import {
   VOID_TAGS,
 } from "./motion";
 
-const json = (value: unknown) =>
-  JSON.stringify(value)
-    .replaceAll("\u2028", "\\u2028")
-    .replaceAll("\u2029", "\\u2029");
 const indent = (depth: number) => "  ".repeat(depth);
 
 const motionAttributes = new Set([
@@ -31,7 +28,7 @@ const motionAttributes = new Set([
 ]);
 
 function jsxProps(values: Record<string, unknown>, motion = false) {
-  const extra: Record<string, unknown> = {};
+  const extra: [string, unknown][] = [];
   const direct = Object.entries(values)
     .map(([name, value]) => {
       if (typeof value === "undefined") return "";
@@ -39,16 +36,18 @@ function jsxProps(values: Record<string, unknown>, motion = false) {
       const custom = name.startsWith("data-") || name.startsWith("aria-");
 
       if (!validName || (motion && !custom && !motionAttributes.has(name))) {
-        extra[name] = value;
+        extra.push([name, value]);
         return "";
       }
 
-      if (value === true) return ` ${name}`;
-      return ` ${name}={${json(value)}}`;
+      return ` ${jsxAttribute(name, value)}`;
     })
     .join("");
 
-  return direct + (Object.keys(extra).length ? ` {...${json(extra)}}` : "");
+  return (
+    direct +
+    (extra.length ? ` {...${jsLiteral(Object.fromEntries(extra))}}` : "")
+  );
 }
 
 export function exportComponent(project: Project, markup: Markup, origin = "") {
@@ -63,13 +62,13 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
 
     return (
       jsxProps(rest, motion) +
-      (style ? ` style={${json(style)} as CSSProperties}` : "")
+      (style ? ` style={${jsLiteral(style)} as CSSProperties}` : "")
     );
   }
 
   function render(node: MarkupNode, depth: number): string {
     const pad = indent(depth);
-    if (!isElement(node)) return node.trim() ? `${pad}{${json(node)}}` : "";
+    if (!isElement(node)) return node.trim() ? `${pad}${jsxText(node)}` : "";
 
     const layer = layers.get(node.id);
     const settings = project.assignments[node.id];
@@ -115,7 +114,7 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
       config.elementType = tag;
       config.config = { mode: settings.split, ...staggerFor(settings) };
 
-      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true)}>{${json(node.children.join(""))}}</MotionText>`;
+      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true)}>${jsxText(node.children.join(""))}</MotionText>`;
     }
     if (kind === "MotionChain") {
       const children = node.children.filter(isElement);
@@ -129,7 +128,7 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
 
       const items = children.map((child) => {
         if (layout.shared) {
-          return `${indent(depth + 2)}<>${child.children.map((item) => (typeof item === "string" ? `{${json(item)}}` : `\n${render(item, depth + 3)}\n${indent(depth + 2)}`)).join("")}</>`;
+          return `${indent(depth + 2)}<>${child.children.map((item) => (typeof item === "string" ? jsxText(item) : `\n${render(item, depth + 3)}\n${indent(depth + 2)}`)).join("")}</>`;
         }
         return render(
           layout.list ? { ...child, tag: "div" } : child,
@@ -167,13 +166,13 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
 
     if (children.every((node) => typeof node === "string")) {
       const content = children.join("");
-      return `${pad}<${tag}${props}>${content ? `{${json(content)}}` : ""}</${tag}>`;
+      return `${pad}<${tag}${props}>${content ? jsxText(content) : ""}</${tag}>`;
     }
 
     const content = children
       .map((node) =>
         typeof node === "string"
-          ? `${indent(depth + 1)}{${json(node)}}`
+          ? `${indent(depth + 1)}${jsxText(node)}`
           : render(node, depth + 1),
       )
       .join("\n");
@@ -184,13 +183,15 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
   const body = markup.nodes.map((node) => render(node, 3)).filter(Boolean);
 
   if (markup.styles.length)
-    body.unshift(`      <style>{${json(markup.styles.join("\n"))}}</style>`);
+    body.unshift(
+      `      <style>{${jsLiteral(markup.styles.join("\n"))}}</style>`,
+    );
 
   const styleImport = hasStyle
     ? 'import type { CSSProperties } from "react";\n'
     : "";
   const header = imports.size
-    ? `"use client";\n\n${styleImport}import { createMotionConfig, ${[...imports].sort().join(", ")} } from "motion-provider";\n\nexport const motionConfig = createMotionConfig(${JSON.stringify(registry, null, 2).replace(/"([A-Za-z_]\w*)":/g, "$1:")});\n\n`
+    ? `"use client";\n\n${styleImport}import { createMotionConfig, ${[...imports].sort().join(", ")} } from "motion-provider";\n\nexport const motionConfig = createMotionConfig(${jsLiteral(registry, true)});\n\n`
     : styleImport && `${styleImport}\n`;
 
   return `${header}export default function AnimatedComponent() {\n  return (\n    <>\n${body.join("\n")}\n    </>\n  );\n}\n`;
