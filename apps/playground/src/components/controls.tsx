@@ -74,9 +74,8 @@ export function Segmented<Value extends string>({
         if (item) onChange(item.id);
       }}
       className={cn(
-        "mp-segments inline-flex max-w-full shrink-0 items-center gap-0.5",
-        "rounded-full border border-stroke bg-inset",
-        "p-0.75",
+        "mp-glass mp-segments inline-flex max-w-full shrink-0 items-center",
+        "gap-0.5 rounded-full p-0.75",
       )}
     >
       {items.map(({ id, label: itemLabel, icon: Icon, iconOnly }) => (

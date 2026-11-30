@@ -29,13 +29,15 @@ body {
 @layer components {
   .mp-glass,
   .mp-panel,
+  .tabs:not(.tabs--secondary) > :is(.tabs__list-container, .tabs__list),
   .select__popover,
   .modal__dialog {
     border: 1px solid var(--glass-border);
   }
 
   .mp-glass,
-  .mp-panel {
+  .mp-panel,
+  .tabs:not(.tabs--secondary) > :is(.tabs__list-container, .tabs__list) {
     background-color: var(--surface);
     box-shadow: 0 2px 10px -5px var(--glass-shadow);
   }
@@ -63,6 +65,7 @@ body {
   @supports (backdrop-filter: blur(1px)) {
     .mp-glass,
     .mp-panel,
+    .tabs:not(.tabs--secondary) > :is(.tabs__list-container, .tabs__list),
     .select__popover,
     .select__trigger {
       background-color: var(--glass-surface);
@@ -96,10 +99,31 @@ body {
 
   .mp-segments .toggle-button {
     --toggle-button-fg: var(--muted);
-    --toggle-button-bg-selected: var(--segment);
-    --toggle-button-bg-selected-hover: var(--segment);
-    --toggle-button-bg-selected-pressed: var(--segment);
-    --toggle-button-fg-selected: var(--segment-foreground);
+    --toggle-button-bg-hover: color-mix(in oklab, var(--tint) 55%, transparent);
+    --toggle-button-bg-pressed: var(--tint);
+    --toggle-button-bg-selected: var(--tint);
+    --toggle-button-bg-selected-hover: var(--tint);
+    --toggle-button-bg-selected-pressed: var(--tint);
+    --toggle-button-fg-selected: var(--accent-text);
+  }
+
+  .tabs:not(.tabs--secondary) > :is(.tabs__list-container, .tabs__list) {
+    .tabs__indicator {
+      @apply bg-tint shadow-none;
+    }
+
+    .tabs__tab[aria-selected="true"] {
+      @apply text-accent-text;
+    }
+
+    @media (hover: hover) {
+      .tabs__tab:not([aria-selected="true"], [aria-disabled="true"]):is(
+          :hover,
+          [data-hovered="true"]
+        ) {
+        @apply bg-tint/55 opacity-100;
+      }
+    }
   }
 
   .mp-slider.slider[data-orientation="horizontal"] {
