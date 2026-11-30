@@ -4,7 +4,6 @@ import { MotionContainer, useController } from "motion-provider";
 import { lazy, Suspense, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { learnDemos } from "@/constants/learn-demos.data";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAnimation } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import IntersectionProvider from "@/providers/intersection.provider";
@@ -24,24 +23,12 @@ export function LearnCard({ card }: { card: LearnCardItem }) {
 
   const [Demo, setDemo] = useState(() => lazy(load));
   const controller = useController();
-  const isMobile = useIsMobile();
 
   const featured = card.slug === "cas-4";
   const draft = "draft" in card && card.draft;
 
-  const delay = isMobile
-    ? 0
-    : Object.keys(learnDemos).indexOf(card.slug) * 0.12;
-
   return (
-    <MotionContainer
-      elementType={animation.elementType}
-      animation={{
-        ...animation.animation,
-        delay,
-      }}
-      className={cn("min-w-0", columns)}
-    >
+    <MotionContainer {...animation} className={cn("min-w-0", columns)}>
       <article
         className={cn(
           "flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/65 backdrop-blur-xs",
