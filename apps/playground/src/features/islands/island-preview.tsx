@@ -12,7 +12,7 @@ import {
   useController,
 } from "motion-provider";
 import { useState } from "react";
-import { IconButton } from "@/components/controls";
+import { IconButton } from "../../components/controls";
 import type { IslandId, IslandSettings } from "./island-config";
 import {
   chainStyle,
@@ -27,7 +27,7 @@ import {
 
 function PreviewHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stroke px-4 py-2">
+    <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[color:var(--stroke,var(--border))] px-4 py-2">
       <h2 className="flex items-center gap-2.5 text-sm font-semibold">
         <Monitor
           size={17}
@@ -55,7 +55,13 @@ function ImageStatus({ children }: { children: string }) {
   );
 }
 
-function LinkDemo({ settings }: { settings: IslandSettings }) {
+function LinkDemo({
+  settings,
+  onInteract,
+}: {
+  settings: IslandSettings;
+  onInteract?: () => void;
+}) {
   const [view, setView] = useState<"overview" | "details">("overview");
   const controller = useController();
   const { animation } = exampleFor(settings);
@@ -63,9 +69,9 @@ function LinkDemo({ settings }: { settings: IslandSettings }) {
   const next = isOverview ? "details" : "overview";
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-stroke bg-surface shadow-lg">
+    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-[color:var(--stroke,var(--border))] bg-surface shadow-lg">
       <div
-        className="flex items-center gap-2 border-b border-stroke px-4 py-3 font-mono text-xs text-muted"
+        className="flex items-center gap-2 border-b border-[color:var(--stroke,var(--border))] px-4 py-3 font-mono text-xs text-muted"
         aria-hidden
       >
         <span className="size-2 rounded-full bg-accent" />/{view}
@@ -85,6 +91,7 @@ function LinkDemo({ settings }: { settings: IslandSettings }) {
         <MotionLink
           href={`#${next}`}
           controller={controller}
+          onClick={onInteract}
           timer={settings.wait * 1000}
           navigate={() => {
             controller.reset();
@@ -104,9 +111,13 @@ function LinkDemo({ settings }: { settings: IslandSettings }) {
 export function IslandPreview({
   id,
   settings,
+  stageClassName,
+  onInteract,
 }: {
   id: IslandId;
   settings: IslandSettings;
+  stageClassName?: string;
+  onInteract?: () => void;
 }) {
   const controller = useController();
   const playback = { trigger: true, controls: controller };
@@ -131,6 +142,7 @@ export function IslandPreview({
       : id !== "motion-image" || !!image.img;
 
   function replay() {
+    onInteract?.();
     if (interactive) {
       setReveal((current) => current + 1);
       return;
@@ -152,6 +164,7 @@ export function IslandPreview({
                   label={paused ? "Resume animation" : "Pause animation"}
                   isDisabled={!hasContent}
                   onPress={() => {
+                    onInteract?.();
                     if (paused) void controller.play();
                     else controller.pause();
                     setPaused(!paused);
@@ -162,6 +175,7 @@ export function IslandPreview({
                   label="Reverse animation"
                   isDisabled={!hasContent}
                   onPress={() => {
+                    onInteract?.();
                     void controller.reverse();
                     setPaused(false);
                   }}
@@ -181,7 +195,7 @@ export function IslandPreview({
           </>
         )}
       </PreviewHeader>
-      <div className={stageClass}>
+      <div className={cn(stageClass, stageClassName)}>
         {id === "motion-text" &&
           (hasContent ? (
             <div className="w-full max-w-xl wrap-anywhere">
@@ -283,7 +297,9 @@ export function IslandPreview({
               Enter an image URL to preview the tiles.
             </p>
           ))}
-        {id === "motion-link" && <LinkDemo settings={settings} />}
+        {id === "motion-link" && (
+          <LinkDemo settings={settings} onInteract={onInteract} />
+        )}
       </div>
     </>
   );

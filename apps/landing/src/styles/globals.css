@@ -3,6 +3,7 @@
 
 @source "../../../../docs/examples/learn";
 @source "../../../../docs/examples/cas-4.tsx";
+@source "../../../playground/src/features/islands/island-preview.tsx";
 
 :root {
   color-scheme: dark;

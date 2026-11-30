@@ -4,7 +4,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@assets/*": ["../../public/*"],
-      "@examples/*": ["../../docs/examples/*"]
+      "@examples/*": ["../../docs/examples/*"],
+      "@playground/*": ["../playground/src/*"]
     }
   },
   "include": [
