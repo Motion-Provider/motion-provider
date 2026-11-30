@@ -1,4 +1,6 @@
+import chainArtwork from "@assets/assets/backgrounds/motion-chain-illustration.webp";
 import sliderArtwork from "@assets/assets/backgrounds/motion-image-illustration.webp";
+import textArtwork from "@assets/assets/backgrounds/motion-text-illustration.webp";
 import type { StaticImageData } from "next/image";
 import galleryArtwork from "../../../docs/public/docs/learn/thumbnail-gallery/orbit-dive.webp";
 
@@ -16,7 +18,7 @@ export type MegaMenuGroup = {
   }[];
 };
 
-export const islandPresets = [
+const islandPresets = [
   {
     id: "motion-container",
     label: "MotionContainer",
@@ -31,11 +33,13 @@ export const islandPresets = [
     id: "motion-text",
     label: "MotionText",
     description: "Stagger words or characters.",
+    artwork: textArtwork,
   },
   {
     id: "motion-chain",
     label: "MotionChain",
     description: "Sequence a group of elements.",
+    artwork: chainArtwork,
   },
   {
     id: "motion-image",
@@ -49,15 +53,21 @@ export const islandPresets = [
   },
 ] as const;
 
-const islandLinks = islandPresets.map(({ id, ...link }) => ({
+export const islandLinks = islandPresets.map(({ id, ...link }) => ({
   ...link,
   href: `${playgroundUrl}/islands/${id}`,
 }));
 
-export const navigationMenus = [
-  {
-    label: "Docs",
-    groups: [
+export const workspaceLink = {
+  label: "Workspace",
+  href: playgroundUrl,
+  description: "Start a project from HTML or a template.",
+};
+
+export const docsMenu = {
+  label: "Docs",
+  columns: {
+    primary: [
       {
         title: "Documentation",
         links: [
@@ -83,6 +93,8 @@ export const navigationMenus = [
           },
         ],
       },
+    ],
+    secondary: [
       {
         title: "Learn by practicing",
         links: [
@@ -103,24 +115,50 @@ export const navigationMenus = [
       },
     ],
   },
+} satisfies { label: string; columns: MegaMenuColumns };
+
+export const navigationMenus = [
+  docsMenu,
   {
     label: "Playground",
-    groups: [
-      {
-        title: "Quick access",
-        links: [
-          {
-            label: "Workspace",
-            href: playgroundUrl,
-            description: "Start a project from HTML or a template.",
-          },
-          ...islandLinks.slice(0, 2),
-        ],
-      },
-      { title: "Island presets", links: islandLinks.slice(2) },
-    ],
+    columns: {
+      primary: [
+        {
+          title: "Quick access",
+          links: [workspaceLink],
+        },
+        {
+          title: "Ready Presets",
+          links: [
+            {
+              label: "Feature grid",
+              href: `${playgroundUrl}/?template=features`,
+            },
+            {
+              label: "Pricing cards",
+              href: `${playgroundUrl}/?template=pricing`,
+            },
+            {
+              label: "Image gallery",
+              href: `${playgroundUrl}/?template=gallery`,
+            },
+          ],
+        },
+      ],
+      secondary: [
+        {
+          title: "Island playgrounds",
+          links: islandLinks.filter((link) => "artwork" in link),
+        },
+      ],
+    },
   },
-] satisfies readonly { label: string; groups: readonly MegaMenuGroup[] }[];
+] satisfies readonly { label: string; columns: MegaMenuColumns }[];
+
+export type MegaMenuColumns = {
+  primary: readonly MegaMenuGroup[];
+  secondary: readonly MegaMenuGroup[];
+};
 
 export const homeLink = { label: "Home", href: "/" };
 export const faqLink = { label: "FAQ", href: "/#faq" };

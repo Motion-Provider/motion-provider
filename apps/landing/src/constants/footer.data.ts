@@ -1,9 +1,11 @@
 import type { FooterData } from "@/types/footer.type";
 import {
+  docsMenu,
   faqLink,
   githubUrl,
   homeLink,
-  navigationMenus,
+  islandLinks,
+  workspaceLink,
 } from "./navigation.data";
 
 export const FOOTER_DATA: FooterData = {
@@ -11,13 +13,24 @@ export const FOOTER_DATA: FooterData = {
   tagline: { lead: "Preset-driven.", accent: "Animated." },
   copyrightYear: 2026,
   groups: [
-    ...navigationMenus.map(({ label, groups }) => ({
-      id: label.toLowerCase(),
-      title: label,
-      links: groups.flatMap(({ links }) =>
+    {
+      id: "docs",
+      title: docsMenu.label,
+      links: [
+        ...docsMenu.columns.primary,
+        ...docsMenu.columns.secondary,
+      ].flatMap(({ links }) =>
         links.map(({ label, href }) => ({ label, href })),
       ),
-    })),
+    },
+    {
+      id: "playground",
+      title: "Playground",
+      links: [workspaceLink, ...islandLinks].map(({ label, href }) => ({
+        label,
+        href,
+      })),
+    },
     {
       id: "resources",
       title: "Resources",
