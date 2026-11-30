@@ -6,7 +6,14 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!README.md"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**", "out/**", "public/favicon/**"],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        "dist/**",
+        "out/**",
+        "public/favicon/**"
+      ],
       "cache": true
     },
     "dev": {
