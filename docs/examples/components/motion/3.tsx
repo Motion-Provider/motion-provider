@@ -1,19 +1,21 @@
 "use client";
 
 import { Motion, useController } from "motion-provider";
-import { heartbeat } from "motion-provider/presets";
+import { slideUp } from "motion-provider/presets";
 
 export default function ControllableBadge() {
   const controller = useController();
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <Motion
-        className="size-16 rounded-full bg-accent"
-        definition={heartbeat}
-        timing={{ duration: 0.8, iterations: 2 }}
-        controller={controller}
-      />
+      <div className="overflow-hidden">
+        <Motion
+          className="size-16 rounded-full bg-accent"
+          definition={slideUp}
+          timing={{ duration: 0.8, iterations: 2 }}
+          controller={controller}
+        />
+      </div>
       <div className="flex gap-2">
         <button
           type="button"

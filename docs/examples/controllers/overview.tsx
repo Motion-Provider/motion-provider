@@ -7,12 +7,9 @@ export default function OrderSummary() {
   return (
     <section
       aria-label="Order #0281"
-      className="w-full max-w-sm rounded-2xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg shadow-black/20"
+      className="w-full max-w-sm rounded-2xl p-4 text-sm text-foreground shadow-lg shadow-black/20"
     >
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-        Orders
-      </p>
-      <h3 className="mt-1 text-base font-semibold">Order #0281</h3>
+      <h3 className="mt-8 text-base font-semibold">Order #0281</h3>
       <p className="mt-1 text-xs text-muted">
         The payment and dispatch updates share playback.
       </p>

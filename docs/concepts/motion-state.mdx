@@ -61,13 +61,13 @@ export function Dot() {
 }
 ```
 
-<Registry slug="motion-state-custom-state" title="Custom state" description="A custom AnimationModule with a keyframe array" />
+<Registry slug="motion-state-custom-state" title="Custom state" description="A custom AnimationModule with a keyframe array" withButton />
 
 ### How each property resolves
 
 The engine reads every property found in `initial` or `animate` and builds one track per property.
 
-| You write | The engine does |
+| You write | The engine does |F
 | --- | --- |
 | Value in both halves | Animates from the `initial` value to the `animate` value |
 | Value only in `animate` | Applies it with no motion, there is nothing to start from |
@@ -140,7 +140,7 @@ export default function MixedState({ controller }: ModuleProps) {
 
 This renders,
 
-<Registry slug="mixed-state" title="Mixed state" description="Two presets and one custom state merged by mode" />
+<Registry slug="mixed-state" title="Mixed state" description="Two presets and one custom state merged by mode" withButton />
 
 The winning property replaces the other state's property **as a whole**. Arrays are never merged item by item. See [Mixing Presets](/concepts/mixing-presets/) for patterns.
 

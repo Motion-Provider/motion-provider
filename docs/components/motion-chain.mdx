@@ -34,7 +34,7 @@ export function WorkflowList() {
 }
 ```
 
-<Registry slug="components/motion-chain/shared-animation" title="Shared animation" />
+<Registry slug="components/motion-chain/shared-animation" title="Shared animation" withButton />
 
 Each child becomes an `li` inside the list. Keep the semantic parent in your own markup and let `MotionChain` provide the repeated item elements.
 
@@ -73,7 +73,7 @@ export function ProjectStages() {
 }
 ```
 
-<Registry slug="components/motion-chain/per-item-animations" title="Per-item animations" />
+<Registry slug="components/motion-chain/per-item-animations" title="Per-item animations" withButton />
 
 The `animations` array must contain exactly one definition for every child. Use stable React keys when the collection can be reordered; the component retains valid child keys on its generated elements.
 

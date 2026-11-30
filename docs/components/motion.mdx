@@ -34,7 +34,7 @@ export function RevealCard() {
 }
 ```
 
-<Registry slug="components/motion/1" title="Animate with an imported preset" />
+<Registry slug="components/motion/1" title="Animate with an imported preset" withButton />
 
 The component renders a `div` by default. Set `elementType` to a native HTML or SVG tag when the element has a different semantic role. Its regular DOM attributes, children, and ref are forwarded to the animated element.
 
@@ -75,7 +75,7 @@ export function CustomReveal() {
 }
 ```
 
-<Registry slug="components/motion/2" title="Custom AnimationModule" />
+<Registry slug="components/motion/2" title="Custom AnimationModule" withButton />
 
 The `initial` and `animate` objects are not timing configurations. Keep duration, delay, easing, iteration count, and playback direction in the separate `timing` prop. See [Motion State](/concepts/motion-state/) for property conversion, keyframe rules, and transform behavior.
 
@@ -122,7 +122,10 @@ export function ControllableBadge() {
       <Motion
         className="size-16 rounded-full bg-accent"
         definition={heartbeat}
-        timing={{ duration: 0.8, iterations: 2 }}
+        timing={{ 
+          duration: 0.8, 
+          iterations: 2 // <- the animation will iterate 2 times!
+          }}
         controller={controller}
       />
       <div className="flex gap-2">

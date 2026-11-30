@@ -121,7 +121,7 @@ Let's build the core layer and prepare the animations for CAS.
 
 This will create our baseline of CAS:
 
-<Registry slug="cas-2" title="CAS — animation implemented"/>
+<Registry slug="cas-2" title="CAS — animation implemented" withButton />
 
 Looks nice but we must add `delay` to make it look smooth. Now everything loads at the same time. This may disrupt the UX a bit and cause potential bugs depending on the user device.
 
@@ -183,7 +183,7 @@ Starting from the first visible element which our case is badge `span` and move 
 
 In CAS, its fair practice to not add `delay` to the first element which enter the viewport. The remaining ones, delayed 0.44 seconds apart.
 
-<Registry slug="cas-3" title="CAS — delay added"/>
+<Registry slug="cas-3" title="CAS — delay added" withButton />
 
 Lovely, it's now almost done as it looks ugly in the developer's scope. MP designed in mind to not make your JSX messy. That is why we have an easy way to pass animation registries down to your element that you already animated.  
 
@@ -304,7 +304,7 @@ export default function MarketingSection() {
 
 From 42 lines to 15 lines, that's a big DX improvement. The result is the same with the previous example:
 
-<Registry slug="cas-3" title="CAS — with registry"/>
+<Registry slug="cas-3" title="CAS — with registry" withButton />
 
 The images from my IDE while implementing the registry illustrate the type safety,
 
