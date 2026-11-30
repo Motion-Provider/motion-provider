@@ -1,26 +1,30 @@
 import type { FooterData } from "@/types/footer.type";
+import {
+  faqLink,
+  githubUrl,
+  homeLink,
+  navigationMenus,
+} from "./navigation.data";
 
 export const FOOTER_DATA: FooterData = {
   brand: "Motion Provider",
   tagline: { lead: "Preset-driven.", accent: "Animated." },
   copyrightYear: 2026,
   groups: [
-    {
-      id: "product",
-      title: "Product",
-      links: [
-        { label: "Documentation", href: "https://docs.motionprovider.dev" },
-        { label: "Playground", href: "https://playground.motionprovider.dev" },
-      ],
-    },
+    ...navigationMenus.map(({ label, groups }) => ({
+      id: label.toLowerCase(),
+      title: label,
+      links: groups.flatMap(({ links }) =>
+        links.map(({ label, href }) => ({ label, href })),
+      ),
+    })),
     {
       id: "resources",
       title: "Resources",
       links: [
-        {
-          label: "GitHub",
-          href: "https://github.com/Motion-Provider/motion-provider",
-        },
+        homeLink,
+        faqLink,
+        { label: "GitHub", href: githubUrl },
         {
           label: "npm",
           href: "https://www.npmjs.com/package/motion-provider",

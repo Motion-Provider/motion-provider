@@ -1,14 +1,22 @@
-﻿import { Sheet } from "@heroui/react";
-import { MenuIcon } from "lucide-react";
+﻿import { Disclosure, Popover, Sheet } from "@heroui/react";
+import { ChevronDownIcon, MenuIcon } from "lucide-react";
 import NextLink from "next/link";
-import { useState } from "react";
-import navigationData from "@/constants/navigation.data";
+import { useEffect, useState } from "react";
+import {
+  faqLink,
+  githubUrl,
+  homeLink,
+  type MegaMenuGroup,
+  navigationMenus,
+} from "@/constants/navigation.data";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { fontPrimary, fontSecondary } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { Scales } from "./container";
 import { GithubStar } from "./github-star";
 import { GithubIcon } from "./icons/github-icon";
 import Logo from "./logo";
+import { MegaMenuContent } from "./mega-menu-content";
 
 const FOCUS_RING = cn(
   "focus-visible:outline-none",
@@ -36,7 +44,7 @@ const NAV_LINK = cn(
 function Brand() {
   return (
     <NextLink
-      aria-label="Acme home"
+      aria-label="Motion Provider home"
       className={cn(
         "flex w-fit items-center gap-3 rounded-md",
         "text-foreground no-underline",
@@ -44,10 +52,68 @@ function Brand() {
         "motion-reduce:transition-none",
         FOCUS_RING,
       )}
-      href="/"
+      href={homeLink.href}
     >
       <Logo className="size-12" />
     </NextLink>
+  );
+}
+
+function DesktopMegaMenu({
+  label,
+  groups,
+}: {
+  label: string;
+  groups: readonly MegaMenuGroup[];
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const mobile = window.matchMedia("(width < 48rem)");
+    const closeOnMobile = ({ matches }: MediaQueryListEvent) => {
+      if (matches) setIsOpen(false);
+    };
+    mobile.addEventListener("change", closeOnMobile);
+    return () => mobile.removeEventListener("change", closeOnMobile);
+  }, [isOpen]);
+
+  return (
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger<"button">
+        render={(props) => <button {...props} type="button" />}
+        className={cn(
+          NAV_LINK,
+          "group inline-flex items-center gap-1 rounded-sm py-1 text-[11px] aria-expanded:text-foreground",
+        )}
+      >
+        {label}
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="size-3.5 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
+        />
+      </Popover.Trigger>
+      <Popover.Content
+        placement="bottom"
+        offset={24}
+        containerPadding={24}
+        className={cn(
+          fontPrimary.variable,
+          fontSecondary.variable,
+          "z-1000 w-[min(50rem,calc(100vw-3rem))] overflow-y-auto overscroll-contain",
+          "rounded-3xl border border-border bg-linear-to-br from-surface to-background font-primary shadow-xl",
+          "motion-reduce:animate-none!",
+        )}
+      >
+        <Popover.Dialog aria-label={label} className="p-5 lg:p-6">
+          <MegaMenuContent
+            groups={groups}
+            onNavigate={() => setIsOpen(false)}
+          />
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }
 
@@ -55,17 +121,19 @@ function DesktopNav() {
   return (
     <nav aria-label="Main navigation" className="hidden md:block">
       <ul className="flex items-center gap-6">
-        {navigationData.map((item) => (
-          <li key={item.href}>
-            <NextLink
-              className={cn(NAV_LINK, "block rounded-sm py-1 text-[11px]")}
-              href={item.href}
-              target={item.external ? "_blank" : "_self"}
-            >
-              {item.label}
-            </NextLink>
+        {navigationMenus.map(({ label, groups }) => (
+          <li key={label}>
+            <DesktopMegaMenu label={label} groups={groups} />
           </li>
         ))}
+        <li>
+          <NextLink
+            className={cn(NAV_LINK, "block rounded-sm py-1 text-[11px]")}
+            href={faqLink.href}
+          >
+            {faqLink.label}
+          </NextLink>
+        </li>
       </ul>
     </nav>
   );
@@ -96,7 +164,14 @@ function MobileMenu() {
         <Sheet isOpen={isOpen} onOpenChange={setIsOpen} placement="left">
           <Sheet.Backdrop variant="blur">
             <Sheet.Content className="w-[min(20rem,85vw)]">
-              <Sheet.Dialog aria-label="Navigation menu" className="glass">
+              <Sheet.Dialog
+                aria-label="Navigation menu"
+                className={cn(
+                  "glass bg-background/90! font-primary",
+                  fontPrimary.variable,
+                  fontSecondary.variable,
+                )}
+              >
                 <Sheet.Header>
                   <Sheet.Heading className="flex items-center gap-3 text-sm font-semibold uppercase tracking-tight">
                     <Logo />
@@ -105,25 +180,46 @@ function MobileMenu() {
                 <Sheet.Body>
                   <nav aria-label="Main navigation">
                     <ul className="flex flex-col">
-                      {navigationData.map((item) => (
+                      {navigationMenus.map(({ label, groups }) => (
                         <li
-                          className="border-b border-foreground/10 last:border-b-0"
-                          key={item.href}
+                          className="border-b border-foreground/10"
+                          key={label}
                         >
-                          <NextLink
-                            className={cn(
-                              NAV_LINK,
-                              "flex min-h-12 items-center text-xs",
-                            )}
-                            href={item.href}
-                            onClick={close}
-                            rel={item.external ? "noreferrer" : undefined}
-                            target={item.external ? "_blank" : "_self"}
-                          >
-                            {item.label}
-                          </NextLink>
+                          <Disclosure>
+                            <Disclosure.Heading>
+                              <Disclosure.Trigger
+                                className={cn(
+                                  NAV_LINK,
+                                  "flex min-h-12 w-full items-center justify-between rounded-sm text-xs",
+                                )}
+                              >
+                                {label}
+                                <Disclosure.Indicator />
+                              </Disclosure.Trigger>
+                            </Disclosure.Heading>
+                            <Disclosure.Content>
+                              <Disclosure.Body className="px-0! pt-2! pb-4!">
+                                <MegaMenuContent
+                                  groups={groups}
+                                  onNavigate={close}
+                                />
+                              </Disclosure.Body>
+                            </Disclosure.Content>
+                          </Disclosure>
                         </li>
                       ))}
+                      <li>
+                        <NextLink
+                          className={cn(
+                            NAV_LINK,
+                            "flex min-h-12 items-center text-xs",
+                          )}
+                          href={faqLink.href}
+                          onClick={close}
+                        >
+                          {faqLink.label}
+                        </NextLink>
+                      </li>
                     </ul>
                   </nav>
                 </Sheet.Body>
@@ -142,14 +238,14 @@ function GithubLink() {
 
   return (
     <NextLink
-      aria-label="Acme on GitHub"
+      aria-label="Motion Provider on GitHub"
       className={cn(
         OUTLINE_BUTTON,
         "gap-2 sm:w-auto sm:px-4 md:h-9",
         "font-mono text-xs uppercase tracking-widest relative",
         FOCUS_RING,
       )}
-      href="https://github.com/Motion-Provider/motion-provider"
+      href={githubUrl}
       rel="noreferrer"
       target="_blank"
     >
