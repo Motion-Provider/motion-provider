@@ -55,13 +55,7 @@ function ImageStatus({ children }: { children: string }) {
   );
 }
 
-function LinkDemo({
-  settings,
-  onInteract,
-}: {
-  settings: IslandSettings;
-  onInteract?: () => void;
-}) {
+function LinkDemo({ settings }: { settings: IslandSettings }) {
   const [view, setView] = useState<"overview" | "details">("overview");
   const controller = useController();
   const { animation } = exampleFor(settings);
@@ -91,7 +85,6 @@ function LinkDemo({
         <MotionLink
           href={`#${next}`}
           controller={controller}
-          onClick={onInteract}
           timer={settings.wait * 1000}
           navigate={() => {
             controller.reset();
@@ -111,13 +104,9 @@ function LinkDemo({
 export function IslandPreview({
   id,
   settings,
-  stageClassName,
-  onInteract,
 }: {
   id: IslandId;
   settings: IslandSettings;
-  stageClassName?: string;
-  onInteract?: () => void;
 }) {
   const controller = useController();
   const playback = { trigger: true, controls: controller };
@@ -142,7 +131,6 @@ export function IslandPreview({
       : id !== "motion-image" || !!image.img;
 
   function replay() {
-    onInteract?.();
     if (interactive) {
       setReveal((current) => current + 1);
       return;
@@ -164,7 +152,6 @@ export function IslandPreview({
                   label={paused ? "Resume animation" : "Pause animation"}
                   isDisabled={!hasContent}
                   onPress={() => {
-                    onInteract?.();
                     if (paused) void controller.play();
                     else controller.pause();
                     setPaused(!paused);
@@ -175,7 +162,6 @@ export function IslandPreview({
                   label="Reverse animation"
                   isDisabled={!hasContent}
                   onPress={() => {
-                    onInteract?.();
                     void controller.reverse();
                     setPaused(false);
                   }}
@@ -195,7 +181,7 @@ export function IslandPreview({
           </>
         )}
       </PreviewHeader>
-      <div className={cn(stageClass, stageClassName)}>
+      <div className={stageClass}>
         {id === "motion-text" &&
           (hasContent ? (
             <div className="w-full max-w-xl wrap-anywhere">
@@ -297,9 +283,7 @@ export function IslandPreview({
               Enter an image URL to preview the tiles.
             </p>
           ))}
-        {id === "motion-link" && (
-          <LinkDemo settings={settings} onInteract={onInteract} />
-        )}
+        {id === "motion-link" && <LinkDemo settings={settings} />}
       </div>
     </>
   );

@@ -19,11 +19,11 @@ export default function Home() {
       <TrustSignals />
       <DxComparisonSection />
       <LearnSection />
+      <PlaygroundSection />
       <PyramidSection />
       <ShowcaseSection />
       <EngineDiagramSection />
       <MetricsSection />
-      <PlaygroundSection />
       <FaqSection />
       <GallerySection />
     </>
