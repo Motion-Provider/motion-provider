@@ -1,23 +1,25 @@
 import { Tabs } from "@heroui/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { PlaygroundTopic } from "../../constants/playground-topics.data";
 import {
   usePlaygroundDispatch,
   usePlaygroundRotationEnabled,
   usePlaygroundTopic,
 } from "./playground.provider";
-import type { PlaygroundTopic } from "../../constants/playground-topics.data";
 
 const ROTATION_MS = 7_000;
 const VISIBLE_THRESHOLD = 0.35;
 
 export function PlaygroundStage() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  const [mediaReady, setMediaReady] = useState(false);
+
   const topic = usePlaygroundTopic();
   const rotationEnabled = usePlaygroundRotationEnabled();
   const dispatch = usePlaygroundDispatch();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const [mediaReady, setMediaReady] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -40,15 +42,19 @@ export function PlaygroundStage() {
         stopRotation();
         return;
       }
+
       if (timer !== undefined) return;
 
       animation = progress.animate(
         { transform: ["scaleX(0)", "scaleX(1)"] },
         { duration: ROTATION_MS, fill: "forwards" },
       );
+
       timer = window.setTimeout(() => {
         stopRotation();
+
         if (inView && !document.hidden) dispatch({ type: "advance" });
+
         syncRotation();
       }, ROTATION_MS);
     };
@@ -82,7 +88,7 @@ export function PlaygroundStage() {
       <div
         ref={progressRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-0.75 origin-left bg-accent [transform:scaleX(0)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-0.75 origin-left bg-accent transform-[scaleX(0)]"
       />
     </div>
   );

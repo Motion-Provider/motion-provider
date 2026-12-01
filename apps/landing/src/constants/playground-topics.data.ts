@@ -28,6 +28,7 @@ export const playgroundTopics: readonly [
     description:
       "Set the timing and sequence yourself so the same animation plays the way you designed it every time.",
     icon: ActivityIcon,
+    videoSrc: "/assets/videos/1.mkv",
   },
   {
     id: "import",
@@ -36,6 +37,7 @@ export const playgroundTopics: readonly [
     description:
       "Bring in your own markup or start with a ready-made layout, then animate the elements you want to move.",
     icon: ImportIcon,
+    videoSrc: "/assets/videos/2.mkv",
   },
   {
     id: "local",
@@ -44,6 +46,7 @@ export const playgroundTopics: readonly [
     description:
       "Build and preview animations in your browser as you iterate on your project.",
     icon: LaptopIcon,
+    videoSrc: "/assets/videos/3.mkv",
   },
   {
     id: "islands",
@@ -52,5 +55,6 @@ export const playgroundTopics: readonly [
     description:
       "Explore one Motion Provider component at a time and see how its settings affect the animation.",
     icon: LayersIcon,
+    videoSrc: "/assets/videos/4.mkv",
   },
 ];

@@ -74,7 +74,6 @@ function PlaygroundCopy() {
 
   return (
     <header className="grid">
-      {/* The longest topic sets the copy height so switching tabs keeps the media in place. */}
       {playgroundTopics.map(({ id, title, description }) => {
         const selected = id === activeId;
         return (
