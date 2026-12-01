@@ -16,6 +16,7 @@ import {
   Download,
   FileUp,
   FolderOpen,
+  ImportIcon,
   Link2,
   Terminal,
   Trash2,
@@ -128,7 +129,7 @@ export function ImportDialog({
             isDisabled={!html.trim()}
             isPending={pending}
           >
-            <CodeXml size={16} /> Load into sandbox
+            <ImportIcon /> Import
           </Button>
         </>
       }
@@ -138,7 +139,7 @@ export function ImportDialog({
         <Input maxLength={90} placeholder="Imported component" />
       </TextField>
 
-      <div className="grid gap-2">
+      <div className="grid gap-2 mt-4">
         <label htmlFor="source-html" className="text-sm font-medium">
           HTML markup
         </label>
@@ -158,7 +159,7 @@ export function ImportDialog({
         />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 mt-4">
         <input
           ref={input}
           type="file"
