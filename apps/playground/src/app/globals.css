@@ -10,7 +10,7 @@ body {
 .mp-shell {
   background-color: var(--background);
   background-image: radial-gradient(
-    ellipse at 16% 0%,
+    ellipse at top center,
     color-mix(in oklab, var(--accent) 9%, transparent),
     transparent 55rem
   );
@@ -52,6 +52,16 @@ body {
 
   .select__popover {
     @apply max-h-64 rounded-lg;
+  }
+
+  @media (hover: hover) {
+    .mp-animation-mode-option:is(:hover, [data-hovered="true"]) {
+      background-color: color-mix(
+        in oklab,
+        var(--accent-text) 12%,
+        transparent
+      );
+    }
   }
 
   .modal__dialog {
