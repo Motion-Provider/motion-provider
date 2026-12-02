@@ -85,7 +85,7 @@ The `initial` and `animate` objects are not timing configurations. Keep duration
 
 ## Timing
 
-The optional `timing` prop accepts a `Timing` object. All numeric time values use **seconds**; the engine converts them to the units required by WAAPI.
+The optional `timing` prop accepts a `TransitionConfig` object. Numeric time values use **seconds**. Motion Provider converts them to the units required by WAAPI.
 
 | Field | Purpose |
 | --- | --- |
@@ -99,7 +99,7 @@ The optional `timing` prop accepts a `Timing` object. All numeric time values us
 For example, `duration: 0.8` means 800 milliseconds. If `timing` is omitted, the engine uses its default timing values.
 
 <Callout type="note" title="Timing is not a transition preset">
-  `Motion` accepts a plain `Timing` object, not the named transition strings supported by `MotionContainer`. Import a preset for the state and describe its playback with `timing`.
+  `Motion` accepts an inline timing object. Import a preset for the state and describe its playback with `timing`. Use `MotionContainer` when you want a named transition.
 </Callout>
 
 ## Control playback
@@ -157,7 +157,7 @@ export function ControllableBadge() {
 | Prop | Description |
 | --- | --- |
 | `definition` | Required `AnimationModule` containing `initial` and `animate` states. |
-| `timing` | Optional `Timing` object for WAAPI playback. |
+| `timing` | Optional `TransitionConfig` object for WAAPI playback. |
 | `elementType` | Intrinsic HTML or SVG tag to render; defaults to `"div"`. |
 | `controller` | Declarative playback options or an `AnimationController` instance. |
 | `reducedMotion` | `"user"` (default), `"always"`, or `"never"`. |
@@ -181,7 +181,7 @@ Choose between the two single-element APIs based on how you want to describe mot
 | --- | --- |
 | You import a specific preset or define an `AnimationModule`. | You want to refer to presets by string name. |
 | You pass one module through `definition`. | You compose presets and modules through `animation.mode`. |
-| You provide a `Timing` object. | You can use named transitions or inline timing. |
+| You provide a `TransitionConfig` object. | You can use named transitions or inline timing. |
 | You want direct control over the state object. | You want the convenience of the preset registry. |
 
 Both components use the same WAAPI engine and share controller, reduced-motion, callback, and native-element behavior.
@@ -200,15 +200,15 @@ The default `reducedMotion="user"` policy respects the visitor's operating-syste
 
 ## API highlights
 
-| API | Import | Purpose |
-| --- | --- | --- |
-| `Motion` | `motion-provider` | Animate one native HTML or SVG element from a direct definition. |
-| `MotionProps` | `motion-provider` | Type the component's definition, timing, controller, and DOM props. |
-| `AnimationModule`, `MotionState`, `MotionValue` | `motion-provider` | Describe initial and destination styles, including keyframes. |
-| `Timing` | `motion-provider` | Type WAAPI duration, easing, delay, iterations, direction, and fill options. |
-| Presets such as `fadeUp`, `slideUp`, `heartbeat` | `motion-provider/presets` | Reuse individual, tree-shakeable animation modules. |
-| `AnimationController`, `useController()` | `motion-provider` | Type and create imperative playback controls. |
-| `useAnimationMixer()` | `motion-provider` | Combine imported modules into one `AnimationModule`. |
-| `useReducedMotion()` | `motion-provider` | Read the current system reduced-motion preference. |
+| API | Purpose |
+| --- | --- |
+| `Motion` | Animate one native HTML or SVG element from a direct definition. |
+| `MotionProps` | Type the component's definition, timing, controller, and DOM props. |
+| `AnimationModule`, `MotionState` | Describe initial and destination styles, including keyframes. |
+| `TransitionConfig` | Type WAAPI duration, easing, delay, iterations, direction, and fill options. |
+| Presets such as `fadeUp`, `slideUp`, `heartbeat` from `motion-provider/presets` | Reuse individual, tree-shakeable animation modules. |
+| `AnimationController`, `useController()` | Type and create imperative playback controls. |
+| `useAnimationMixer()` | Combine imported modules into one `AnimationModule`. |
+| `useReducedMotion()` | Read the current system reduced-motion preference. |
 
 For custom state structure and keyframe behavior, continue to [Motion State](/concepts/motion-state/). For preset composition and the registry-based alternative, see [MotionContainer](/components/motion-container/).

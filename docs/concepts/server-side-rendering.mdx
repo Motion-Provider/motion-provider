@@ -152,10 +152,10 @@ The server cannot read `prefers-reduced-motion`, so the HTML is identical for ev
 
 ## API highlights
 
-| API | Import | Server behavior |
-| --- | --- | --- |
-| `MotionContainer`, `MotionText`, `MotionChain`, `MotionImage`, `MotionLink`, `Motion` | `motion-provider` | Render HTML on the server, animate after hydration |
-| `createMotionConfig`, `createMotionRegistry`, `getAnimation` | `motion-provider` | Pure functions, safe in Server Components and Node |
-| Presets | `motion-provider/presets` | Plain data, no React |
-| `useController`, `useAnimationMixer` | `motion-provider` | Hooks, Client Components only |
-| `useReducedMotion` | `motion-provider` | Returns `false` as the server snapshot |
+| API | Server behavior |
+| --- | --- |
+| `MotionContainer`, `MotionText`, `MotionChain`, `MotionImage`, `MotionLink`, `Motion` | Render HTML on the server, animate after hydration |
+| `createMotionConfig`, `createMotionRegistry`, `getAnimation` | Pure functions, safe in Server Components and Node |
+| Presets from `motion-provider/presets` | Plain data, no React |
+| `useController`, `useAnimationMixer` | Hooks, Client Components only |
+| `useReducedMotion` | Returns `false` as the server snapshot |

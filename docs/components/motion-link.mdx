@@ -1,0 +1,73 @@
+---
+title: "MotionLink"
+description: "Reverse a shared animation or await an exit callback before following a link."
+order: 370
+draft: false
+---
+
+**`MotionLink` renders an anchor that can play an exit before navigating.** Pass the same controller to the link and the motion components that exit together. Use `onReverse` to wait for additional work and `navigate` to hand the destination to a client router.
+
+## Reverse the current view before leaving
+
+The summary and link share a controller. `trigger: true` plays the summary's entrance when it mounts. When the link is activated, the same controller reverses the animation and the browser navigates after it settles.
+
+```tsx
+"use client";
+
+import { MotionContainer, MotionLink, useController } from "motion-provider";
+
+export default function CheckoutSummary() {
+  const controls = useController();
+
+  return (
+    <section>
+      <MotionContainer
+        animation={{ mode: "fadeUp", duration: 0.4 }}
+        controller={{ controls, trigger: true }}
+      >
+        Your order is ready for review.
+      </MotionContainer>
+      <MotionLink href="/checkout" controller={controls}>
+        Review order
+      </MotionLink>
+    </section>
+  );
+}
+```
+
+In the preview, the navigation adapter updates the destination inside the demo. Select **Back to summary** to run the exit again.
+
+<Registry slug="components/motion-link/exit-navigation" title="Exit before navigation" />
+
+## Use a router
+
+`navigate` receives the original `href` after the exit. In a component that already has a router, pass a function such as `navigate={(href) => router.push(href)}`. The function may return a promise. By default, the link calls `window.location.assign(href)` after the exit.
+
+The exit runs for an unmodified primary activation of a same-origin HTTP or HTTPS link. Modifier clicks, alternate targets such as `_blank`, downloads, and external destinations keep their usual anchor behavior. The caller's `onClick` runs first and can veto the activation with `event.preventDefault()`. Supply a controller or an `onReverse` callback to enable the exit and router handoff.
+
+<Callout type="note" title="Keep the exit targets mounted">
+  Create the controller in a common Client Component. Keep the link and its animated targets mounted until the exit finishes. Unmounting the link during the exit abandons the pending navigation.
+</Callout>
+
+## Wait for additional exit work
+
+Return a promise from `onReverse` when an exit is driven by another component or browser animation. If both `controller` and `onReverse` are supplied, they start together and the link waits for both. A synchronous callback can use `timer` as a minimum wait. Prefer returning the real completion promise so a shorter or reduced-motion exit can navigate promptly.
+
+Repeated activations share one pending exit. If the exit exceeds `timeout`, the link reports `EXIT_TIMEOUT` through `onMotionError` and proceeds to navigation. An exit that throws or rejects before the timeout is reported and the current page stays active. Errors thrown by the router adapter are also reported.
+
+## API highlights
+
+| Prop | Behavior |
+| --- | --- |
+| `href` | Required destination. Also rendered on the underlying anchor. |
+| `controller` | The `AnimationController` whose registered animations reverse before navigation. |
+| `onReverse` | Optional exit callback. Return a promise to include its completion in the wait. |
+| `timer` | Minimum exit wait in milliseconds. Defaults to `0`. |
+| `timeout` | Maximum exit wait in milliseconds. Defaults to `10000`. |
+| `navigate` | Optional function that receives `href` and performs navigation. May return a promise. |
+| `onMotionError` | Receives an exit, timeout, or navigation error. |
+| Anchor props and `ref` | Standard anchor attributes and a ref to the `HTMLAnchorElement`. |
+
+`MotionLinkProps` types the anchor attributes and exit options. `timer` and `timeout` accept finite, non-negative numbers. Motion Provider's animation durations and delays use seconds.
+
+See [Controllers overview](/controllers/overview) for controller ownership and [onMotionError](/event-handlers/on-motion-error) for error reporting. Try changing exit timing in the [MotionLink Playground](https://playground.motionprovider.dev/islands/motion-link).

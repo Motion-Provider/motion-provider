@@ -259,14 +259,14 @@ These configuration errors should be handled by a React error boundary. `onMotio
 
 ## API highlights
 
-| API | Import | Purpose |
-| --- | --- | --- |
-| `MotionImage` | `motion-provider` | Render an accessible image with an animated tile grid. |
-| `MotionImageProps` | `motion-provider` | Type image loading, styling, animation, and controller props. |
-| `MotionImageConfigProps` | `motion-provider` | Type image source, tile count, interaction, and stagger config. |
-| `MotionAnimationProps` | `motion-provider` | Type the preset or module animation applied to each tile. |
-| `MotionChainConfigProps`, `DelayLogic` | `motion-provider` | Type the shared stagger options and delay algorithms. |
-| `AnimationController`, `useController()` | `motion-provider` | Coordinate tile playback from a Client Component. |
-| `useReducedMotion()` | `motion-provider` | Read the current system reduced-motion preference. |
+| API | Purpose |
+| --- | --- |
+| `MotionImage` | Render an accessible image with an animated tile grid. |
+| `MotionImageProps` | Type image loading, styling, animation, and controller props. |
+| `MotionImageConfigProps` | Type image source, tile count, interaction, and stagger config. |
+| `MotionAnimationProps` | Type the preset or module animation applied to each tile. |
+| `MotionChainConfigProps`, `DelayLogic` | Type the shared stagger options and delay algorithms. |
+| `AnimationController`, `useController()` | Coordinate tile playback from a Client Component. |
+| `useReducedMotion()` | Read the current system reduced-motion preference. |
 
 See [MotionChain](/components/motion-chain/) for stagger algorithms, [MotionContainer](/components/motion-container/) for the shared animation and controller options, and [Server-Side Rendering](/concepts/server-side-rendering/) for the server-to-client lifecycle.

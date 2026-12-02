@@ -53,7 +53,7 @@ const learnCards = [
   {
     title: "CAS — with controller",
     slug: "cas-4",
-    docId: "registry/cas-extended",
+    docId: "controllers/overview",
     withButton: false,
   },
 ] as const satisfies LearnCard[];

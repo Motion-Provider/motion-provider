@@ -87,8 +87,8 @@ export const docsMenu = {
             description: "Explore presets and animation modules.",
           },
           {
-            label: "Controlled Animation System",
-            href: `${docsUrl}/registry/cas-extended`,
+            label: "Animation controllers",
+            href: `${docsUrl}/controllers/overview`,
             description: "Coordinate playback with a shared controller.",
           },
         ],

@@ -1,0 +1,115 @@
+---
+title: "DOM Manipulation"
+description: "Animate React-owned HTML and SVG elements, and use Web Animations for nodes owned by other code."
+order: 510
+draft: false
+---
+
+**Motion Provider animates the HTML and SVG elements rendered by its React components.** Use `elementType` to choose the tag, a ref to access the rendered element, and a controller to issue playback commands. For existing nodes owned by a widget or another part of the application, use the browser's Web Animations API.
+
+## Choose the integration
+
+| Element ownership | Approach |
+| --- | --- |
+| React renders an HTML or SVG tag | Render `Motion` for direct definitions or `MotionContainer` for named presets. Set `elementType` to the tag you need. |
+| React renders a child you can wrap | Animate a Motion Provider wrapper. The child keeps its own markup and behavior. |
+| A widget or other code creates an existing DOM node | Animate that node with `Element.animate()` and clean up where you manage the widget. |
+
+Motion Provider's package exports its React components, hooks, and configuration helpers. The underlying `animateElement()` and `createController()` functions are internal. Use `useController()` to create a controller for React-rendered motion.
+
+## Animate a React-owned element
+
+This example renders a native `span` and replays its keyframes from a button. The initial and final scale match, so the indicator stays visible when idle. React handles the markup and Motion Provider attaches and cleans up the browser animation.
+
+```tsx
+"use client";
+
+import { Motion, useController } from "motion-provider";
+
+const pulse = {
+  initial: { scale: 1 },
+  animate: { scale: [1, 1.35, 1] },
+};
+
+export default function ConnectionStatus() {
+  const controls = useController();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          controls.reset();
+          void controls.play();
+        }}
+      >
+        Highlight connection
+      </button>
+      <p>
+        <Motion
+          elementType="span"
+          aria-hidden="true"
+          style={{ display: "inline-block", marginRight: "0.5rem" }}
+          definition={pulse}
+          timing={{ duration: 0.4 }}
+          controller={controls}
+        >
+          ●
+        </Motion>
+        Connected
+      </p>
+    </>
+  );
+}
+```
+
+<Registry slug="dom-manipulation/connection-status" title="Animate a native element" />
+
+For SVG, render an intrinsic tag such as `elementType="circle"` inside an `svg` and pass the attributes for that element, such as `cx`, `cy`, and `r`. Use a ref on `Motion` or `MotionContainer` for DOM tasks like focusing an element or measuring its bounds. Use the controller for playback and keep animation-owned CSS properties under a single owner.
+
+<Callout type="tip" title="Use a client boundary for browser work">
+  Motion components render the initial styles into the markup. Playback begins after React mounts or hydrates. Access DOM refs in an event handler or effect, and create controllers in the Client Component that owns the interaction.
+</Callout>
+
+## Animate an existing DOM node
+
+When another widget owns the target, attach a native animation after the widget creates it. In this example, a new click cancels the previous highlight and the widget's teardown cancels the effect and removes the event listener. The motion preference is read at activation. [Web Animations specification](https://www.w3.org/TR/web-animations-1/#animatable) · [W3C guidance on reduced motion](https://www.w3.org/WAI/WCAG21/Techniques/client-side-script/SCR40)
+
+```ts
+export function bindHighlight(button: HTMLButtonElement, target: Element) {
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let effect: Animation | undefined;
+
+  function highlight() {
+    effect?.cancel();
+    if (preference.matches) return;
+
+    effect = target.animate(
+      [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }],
+      { duration: 240, easing: "ease-out" },
+    );
+  }
+
+  button.addEventListener("click", highlight);
+
+  return () => {
+    button.removeEventListener("click", highlight);
+    effect?.cancel();
+  };
+}
+```
+
+Call the returned cleanup before discarding or replacing either node. Keep the resting styles in CSS so the element has a visible state independently of the effect. Native WAAPI duration and delay use milliseconds. Motion Provider timing uses seconds.
+
+## API highlights
+
+| API | Role |
+| --- | --- |
+| `Motion` | Render an HTML or SVG element and animate a direct `definition`. |
+| `MotionContainer` | Render an HTML or SVG element and resolve named presets from `animation.mode`. |
+| `useController()` | Coordinate playback from events without changing DOM styles yourself. |
+| `useReducedMotion()` | Read the user preference in React when implementing a custom effect. |
+| `Element.animate()` | Start a native animation on an existing browser element. |
+| `Animation.cancel()` | Stop a native effect and release its animated styles. |
+
+See [Components quick reference](/components/quick-reference), [Animation Controllers](/controllers/animation-controllers), and [useReducedMotion](/hooks/use-reduced-motion) for more examples.

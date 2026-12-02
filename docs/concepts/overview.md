@@ -14,4 +14,8 @@ Duration controls how long each animation plays. Delay holds its start, and easi
 
 ## Coordinate playback
 
-A [controller](/controllers/overview) can play, pause, reverse, and seek the animations registered with it. Use a [registry](/registry/overview) to give reusable configurations a name, then combine them with shared playback in a [controlled animation system](/registry/cas-extended).
+A [controller](/controllers/overview) can play, pause, reverse, and seek the animations registered with it. Use a [registry](/registry/overview) to give reusable configurations a name, and pass a shared controller to the components that should play together.
+
+## Work with HTML and SVG
+
+Motion Provider renders native elements in React. See [DOM Manipulation](/dom-manipulation/overview) for choosing an intrinsic tag, accessing a DOM ref, and animating an existing element with Web Animations.

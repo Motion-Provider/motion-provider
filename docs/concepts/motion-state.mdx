@@ -199,12 +199,12 @@ States compile while the component renders, so these errors throw during render.
 
 ## API highlights
 
-| API | Import | Role |
-| --- | --- | --- |
-| `MotionState` | `motion-provider` | Type of one half: properties mapped to values or keyframes |
-| `AnimationModule` | `motion-provider` | Type of a `{ initial, animate }` pair |
-| `Motion` | `motion-provider` | Plays a state passed through `definition` |
-| `MotionContainer` | `motion-provider` | Resolves `animation.mode` into a merged state |
-| `useAnimationMixer` | `motion-provider` | Returns the merged `AnimationModule` |
-| Presets | `motion-provider/presets` | 69 ready-made, tree-shakeable states |
-| `createMotionConfig` | `motion-provider` | Centralizes states inside registry entries |
+| API | Role |
+| --- | --- |
+| `MotionState` | Type of one half: properties mapped to values or keyframes |
+| `AnimationModule` | Type of a `{ initial, animate }` pair |
+| `Motion` | Plays a state passed through `definition` |
+| `MotionContainer` | Resolves `animation.mode` into a merged state |
+| `useAnimationMixer` | Returns the merged `AnimationModule` |
+| Presets from `motion-provider/presets` | 69 ready-made, tree-shakeable states |
+| `createMotionConfig` | Centralizes states inside registry entries |
