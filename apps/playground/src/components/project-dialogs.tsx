@@ -11,21 +11,19 @@ import {
 } from "@heroui/react";
 import {
   Clipboard,
-  CodeXml,
   Copy,
   Download,
   FileUp,
   FolderOpen,
   ImportIcon,
   Link2,
-  Terminal,
   Trash2,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { fileName } from "../lib/export";
-import { downloadText, pack } from "../lib/transfer";
-import type { Draft, Project } from "../types/playground";
-import { Segmented } from "./controls";
+import { downloadText } from "../lib/transfer";
+import type { Draft, ExportStyling, Project } from "../types/playground";
+import { SnippetStyling } from "./controls";
 
 export function Dialog({
   title,
@@ -214,66 +212,24 @@ export function ImportDialog({
 export function ExportDialog({
   project,
   source,
+  styling,
+  onStyling,
   onCopy,
   onShare,
   onClose,
 }: {
   project: Project;
   source: string;
-  onCopy: (value: string, message?: string) => void;
+  styling: ExportStyling;
+  onStyling: (styling: ExportStyling) => void;
+  onCopy: (value: string) => void;
   onShare: () => Promise<void>;
   onClose: () => void;
 }) {
-  const [mode, setMode] = useState<"file" | "cli">("file");
-  const [transfer, setTransfer] = useState<{
-    source: string;
-    command?: string;
-    hash?: string;
-    error?: string;
-  }>();
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState("");
 
   const name = fileName(project);
-
-  useEffect(() => {
-    if (mode !== "cli") return;
-
-    let cancelled = false;
-    const packageUrl = new URL("/api/motion-cli.tgz", window.location.origin)
-      .href;
-
-    void pack(source)
-      .then((code) => {
-        if (cancelled) return;
-
-        if (code.length > 100_000) {
-          setTransfer({
-            source,
-            error:
-              "This component is too large for a shell argument. Download the TSX file.",
-          });
-          return;
-        }
-
-        setTransfer({
-          source,
-          hash: code.slice(0, 64),
-          command: `npx --yes --package="${packageUrl}" motion-playground "${code}" "src/components/${name}"`,
-        });
-      })
-      .catch(() => {
-        if (!cancelled)
-          setTransfer({
-            source,
-            error: "Could not generate the CLI command in this browser.",
-          });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, source, name]);
 
   async function share() {
     setSharing(true);
@@ -292,8 +248,6 @@ export function ExportDialog({
     }
   }
 
-  const ready = transfer?.source === source ? transfer : undefined;
-
   return (
     <Dialog
       title="Export code"
@@ -305,97 +259,35 @@ export function ExportDialog({
         </Button>
       }
     >
-      <Segmented
-        label="Export method"
-        value={mode}
-        onChange={setMode}
-        items={[
-          { id: "file", label: "TSX file", icon: CodeXml },
-          { id: "cli", label: "CLI command", icon: Terminal },
-        ]}
-      />
+      <div>
+        <SnippetStyling value={styling} onChange={onStyling} />
+      </div>
 
-      {mode === "file" ? (
-        <div className="grid gap-3">
-          <code
-            className={cn(
-              "overflow-hidden rounded-lg border border-stroke bg-inset",
-              "p-3 font-mono text-sm text-ellipsis",
-            )}
-          >
-            {name}
-          </code>
+      <code className="truncate rounded-lg border border-stroke bg-inset p-3 font-mono text-sm">
+        {name}
+      </code>
 
-          <div className="flex flex-wrap gap-2">
-            <Button onPress={() => downloadText(name, source)}>
-              <Download size={16} /> Download TSX
-            </Button>
-            <Button variant="outline" onPress={() => onCopy(source)}>
-              <Copy size={16} /> Copy code
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          {ready?.error ? (
-            <p role="alert" className="text-sm text-danger">
-              {ready.error}
-            </p>
-          ) : ready?.command ? (
-            <>
-              <p className="text-sm text-muted">
-                Run this command from the root of your project.
-              </p>
-              <TextArea
-                aria-label="CLI command"
-                readOnly
-                value={ready.command}
-                className={cn(
-                  "scrollbar min-h-28 resize-y break-all",
-                  "font-mono text-[13px]",
-                )}
-              />
-
-              <p className="min-w-0 truncate text-[12px] text-muted">
-                Export hash{" "}
-                <code className="ml-2 font-mono" title={ready.hash}>
-                  {ready.hash}
-                </code>
-              </p>
-              <Button
-                className="w-fit"
-                // biome-ignore lint/style/noNonNullAssertion: error internally handled
-                onPress={() => onCopy(ready.command!, "CLI command copied.")}
-              >
-                <Copy size={16} /> Copy command
-              </Button>
-            </>
-          ) : (
-            <p role="status" className="text-sm text-muted">
-              Generating the export command…
-            </p>
-          )}
-        </div>
-      )}
-
-      <div className="grid gap-2 border-t border-stroke pt-4">
+      <div className="flex flex-wrap gap-2">
+        <Button onPress={() => downloadText(name, source)}>
+          <Download size={16} /> Download TSX
+        </Button>
+        <Button variant="outline" onPress={() => onCopy(source)}>
+          <Copy size={16} /> Copy code
+        </Button>
         <Button
           variant="outline"
-          className="w-fit"
           isPending={sharing}
           onPress={() => void share()}
         >
           <Link2 size={16} /> Copy project link
         </Button>
-        <p className="text-[13px] text-muted">
-          The link includes this project’s HTML and motion settings.
-        </p>
-        {shareError && (
-          <p role="alert" className="text-sm text-danger">
-            {shareError}
-          </p>
-        )}
       </div>
+
+      {shareError && (
+        <p role="alert" className="text-sm text-danger">
+          {shareError}
+        </p>
+      )}
     </Dialog>
   );
 }

@@ -5,13 +5,13 @@ import { ArrowLeft, Code2, Copy, Download } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
-import { Segmented } from "@/components/controls";
+import { SnippetStyling } from "@/components/controls";
 import { PlaygroundHeader } from "@/features/playground-header";
 import { PlaygroundLayout } from "@/features/playground-layout";
 import { useCopy } from "@/hooks/use-clipboard";
 import { randomized } from "@/lib/motion";
 import { downloadText } from "@/lib/transfer";
-import type { MotionSettings } from "@/types/playground";
+import type { ExportStyling, MotionSettings } from "@/types/playground";
 import {
   ISLANDS,
   type IslandId,
@@ -19,11 +19,7 @@ import {
   initialIslandSettings,
 } from "./island-config";
 import { IslandContentSettings, IslandMotionSettings } from "./island-controls";
-import {
-  exportIsland,
-  type IslandExportMode,
-  type IslandExportStyling,
-} from "./island-export";
+import { exportIsland, type IslandExportMode } from "./island-export";
 import { IslandPreview } from "./island-preview";
 
 const CodePane = dynamic(() =>
@@ -35,11 +31,6 @@ const exportModes = [
   { id: "component", label: "Component JSX" },
 ] as const;
 
-const exportStyles = [
-  { id: "css", label: "CSS" },
-  { id: "tailwind", label: "Tailwind CSS" },
-] as const;
-
 function IslandExport({
   id,
   settings,
@@ -48,7 +39,7 @@ function IslandExport({
   settings: IslandSettings;
 }) {
   const [mode, setMode] = useState<IslandExportMode>("module");
-  const [styling, setStyling] = useState<IslandExportStyling>("css");
+  const [styling, setStyling] = useState<ExportStyling>("css");
   const copy = useCopy();
   const source = exportIsland(id, settings, mode, styling);
 
@@ -87,12 +78,7 @@ function IslandExport({
                   </Tabs.List>
                 </Tabs.ListContainer>
                 <div className="mt-3">
-                  <Segmented
-                    label="Snippet styling"
-                    value={styling}
-                    items={exportStyles}
-                    onChange={setStyling}
-                  />
+                  <SnippetStyling value={styling} onChange={setStyling} />
                 </div>
                 {exportModes.map(({ id: format }) => (
                   <Tabs.Panel

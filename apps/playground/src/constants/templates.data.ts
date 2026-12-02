@@ -1,7 +1,7 @@
 import type { Markup, Project } from "../types/playground";
 import { settingsFor } from "./motion.config";
 
-const exampleStyles = `<style>
+export const templateStyles = `
   .mp-example, .mp-example *, .mp-example *::before, .mp-example *::after { box-sizing: border-box; }
   .mp-example { background: #131110; color: #faf3ef; font-family: system-ui, sans-serif; padding: clamp(24px, 7vw, 72px); min-height: 100vh; display: grid; align-content: center; gap: 20px; }
   .mp-example :is(h1,h2,h3,p,ul,ol) { margin: 0; }
@@ -27,7 +27,7 @@ const exampleStyles = `<style>
   .mp-price { color: #ff9b70; font-size: 27px; font-weight: 700; letter-spacing: -.04em; }
   .mp-media { width: 100%; max-width: 380px; aspect-ratio: 1.7; object-fit: cover; border-radius: 8px; }
   .mp-nav { justify-content: space-between; border-bottom: 1px solid #40342e; padding-bottom: 14px; }
-</style>`;
+`;
 
 export const TEMPLATES = [
   {
@@ -170,7 +170,7 @@ export type Template = (typeof TEMPLATES)[number];
 export const STARTER = TEMPLATES[0];
 
 export function templateHtml(template: Template) {
-  return `${exampleStyles}\n${template.html}`;
+  return `<style>${templateStyles}</style>\n${template.html}`;
 }
 
 export function templateProject(template: Template, markup: Markup): Project {

@@ -1,7 +1,9 @@
 ---
 title: "Designing Micro Animations"
 description: ""
-order: 20
+tutorial:
+  difficulty: 3
+  outcome: "Animate a button on hover"
 draft: false
 ---
 
@@ -96,7 +98,7 @@ Starting from the label which is `string` typed, perfect candidate to be animate
 
 A bulk animation via `mode: "chars"` and `delayLogic: "sinusoidal"`. Triggering the animation might produce visuals that are specific to our CTA button.
 
-Next, our SVG can be rendered using `<MotionChain />` for the `path` elements that we already practiced with [in the previous chapter](learn/practicing-with-svgs), 
+Next, render the SVG `path` elements with `<MotionChain />`.
 
 ```tsx
 function Icon({

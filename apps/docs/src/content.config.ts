@@ -15,6 +15,12 @@ const docs = defineCollection({
       description: z.string().max(200).default(""),
       order: z.number().int().nonnegative().default(1000),
       draft: z.boolean().default(false),
+      tutorial: z
+        .object({
+          difficulty: z.number().int().min(1).max(10),
+          outcome: z.string().trim().min(1),
+        })
+        .optional(),
     })
     .strict(),
 });

@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import Nav from "../components/Nav.astro";
 import NavTree from "../components/NavTree.astro";
 import Toc from "../components/Toc.astro";
-import type { NavGroup, NavItem, NavSection } from "../lib/docs";
+import type { DocEntry, NavGroup, NavItem, NavSection } from "../lib/docs";
 import BaseLayout from "./BaseLayout.astro";
 
 interface BaseProps {
@@ -19,6 +19,7 @@ interface BaseProps {
 interface DocProps extends BaseProps {
   landing?: false | undefined;
   headings: readonly MarkdownHeading[];
+  tutorial?: DocEntry["data"]["tutorial"];
   prev?: NavItem | undefined;
   next?: NavItem | undefined;
 }
@@ -94,7 +95,19 @@ const doc = props.landing ? undefined : props;
             <div class="md:bg-accent/20 blur-3xl -top-24 hidden -translate-x-1/2 left-1/2 md:block absolute w-72 h-32"></div>
 
             <article data-pagefind-body class="prose docs-prose max-w-none tracking-tight">
-              <h1>{title}</h1>
+              {doc.tutorial ? (
+                <header class="grid gap-x-5 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                  <h1>{title}</h1>
+                  <div class="not-prose row-start-1 max-w-50 justify-self-end rounded-md border border-accent/25 bg-accent/5 px-3 py-2 text-right sm:col-start-2">
+                    <span class="block font-secondary text-xs font-medium tabular-nums text-accent">
+                      Difficulty {doc.tutorial.difficulty}/10
+                    </span>
+                    <span class="mt-0.5 block text-xs text-muted">{doc.tutorial.outcome}</span>
+                  </div>
+                </header>
+              ) : (
+                <h1>{title}</h1>
+              )}
               <slot />
             </article>
 

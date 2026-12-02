@@ -55,7 +55,6 @@ function Brand() {
       href={homeLink.href}
     >
       <Logo className="size-12" />
-      <NavLinkArrow className="absolute top-0 left-full" />
     </NextLink>
   );
 }
@@ -78,10 +77,14 @@ function DesktopMegaMenu({
   useEffect(() => {
     if (!isOpen) return;
 
+    const controller = new AbortController();
+
     const mobile = window.matchMedia("(width < 48rem)");
+
     const closeOnMobile = ({ matches }: MediaQueryListEvent) => {
       if (matches) onOpenChange(false);
     };
+
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (
         event.target instanceof Node &&
@@ -90,6 +93,7 @@ function DesktopMegaMenu({
         onOpenChange(false);
       }
     };
+
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
 
@@ -99,15 +103,17 @@ function DesktopMegaMenu({
       onOpenChange(false);
     };
 
-    mobile.addEventListener("change", closeOnMobile);
-    document.addEventListener("pointerdown", closeOnOutsidePress);
-    document.addEventListener("keydown", closeOnEscape);
+    mobile.addEventListener("change", closeOnMobile, {
+      signal: controller.signal,
+    });
+    document.addEventListener("pointerdown", closeOnOutsidePress, {
+      signal: controller.signal,
+    });
+    document.addEventListener("keydown", closeOnEscape, {
+      signal: controller.signal,
+    });
 
-    return () => {
-      mobile.removeEventListener("change", closeOnMobile);
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
+    return () => controller.abort();
   }, [isOpen, onOpenChange]);
 
   return (
@@ -148,7 +154,7 @@ function DesktopMegaMenu({
         />
       </button>
       <div
-        className="absolute top-full left-1/2 w-full max-w-[50rem] -translate-x-1/2 pt-2"
+        className="absolute top-full left-1/2 w-full max-w-200 -translate-x-1/2 pt-2"
         hidden={!isOpen}
         id={panelId}
       >
@@ -191,7 +197,6 @@ function DesktopNav() {
             href={faqLink.href}
           >
             {faqLink.label}
-            <NavLinkArrow />
           </NextLink>
         </li>
       </ul>
@@ -313,7 +318,6 @@ function GithubLink() {
       <GithubIcon />
       <span className="hidden sm:inline">GitHub</span>
       {!isMobile && <GithubStar />}
-      <NavLinkArrow className="absolute top-0 right-0" />
     </NextLink>
   );
 }

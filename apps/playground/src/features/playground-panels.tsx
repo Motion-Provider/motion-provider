@@ -17,7 +17,8 @@ import {
 
 export function PreviewPanel() {
   const { state, actions } = usePlayground();
-  const { active, total, playback, utilities, code } = usePlaygroundRuntime();
+  const { active, total, playback, utilities, code, styling, setStyling } =
+    usePlaygroundRuntime();
   const copy = useCopy();
 
   return (
@@ -31,6 +32,8 @@ export function PreviewPanel() {
       view={state.view}
       css={utilities.css}
       code={code}
+      styling={styling}
+      onStyling={setStyling}
       device={state.device}
       before={state.before}
       onSelect={actions.select}

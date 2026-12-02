@@ -10,17 +10,12 @@ export default defineConfig({
   site: "https://docs.motionprovider.dev",
   output: "static",
   trailingSlash: "never",
-
   build: { format: "directory" },
-
   integrations: [mdx(), react(), sitemap()],
-
   prefetch: { prefetchAll: true },
-
   markdown: {
     shikiConfig: { theme: syntaxTheme },
   },
-
   fonts: [
     {
       name: "Sora",
@@ -31,7 +26,6 @@ export default defineConfig({
 
       display: "swap",
     },
-
     {
       name: "Geist Mono",
       cssVariable: "--font-secondary",
@@ -42,6 +36,5 @@ export default defineConfig({
       display: "swap",
     }
   ],
-
   vite: { plugins: [tailwindcss()] },
 });

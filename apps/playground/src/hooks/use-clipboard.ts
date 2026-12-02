@@ -4,11 +4,11 @@ import { copyText, pack } from "../lib/transfer";
 
 const MAX_SHARE_TOKEN_LENGTH = 12_000;
 
-export function useCopy(): (value: string, message?: string) => Promise<void> {
-  return async (value, message = "Code copied.") => {
+export function useCopy(): (value: string) => Promise<void> {
+  return async (value) => {
     try {
       await copyText(value);
-      report(message);
+      report("Code copied.");
     } catch {
       report("Clipboard access failed.", true);
     }

@@ -106,11 +106,10 @@ export const docsMenu = {
           },
           {
             label: "Image slider",
-            href: `${docsUrl}/learn/dynamic-animations/image-slider`,
+            href: `${docsUrl}/learn/image-slider`,
             description: "Build a stack of animated photos.",
             artwork: sliderArtwork,
           },
-          { label: "All tutorials", href: `${docsUrl}/learn` },
         ],
       },
     ],

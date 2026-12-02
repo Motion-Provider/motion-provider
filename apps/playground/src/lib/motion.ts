@@ -75,7 +75,6 @@ export function nodeProps(
   node: ElementNode,
 ): Record<string, Attribute | Record<string, string> | undefined> {
   const { "data-motion-name": _name, ...attributes } = node.attributes;
-  // React controls these fields when they are supplied as value or checked.
   const { checked, value, ...rest } = attributes;
   const field = ["input", "select", "textarea"].includes(node.tag);
 
@@ -210,7 +209,6 @@ export function randomizedLayers(
         id,
         {
           ...randomized(assignments[id] ?? settingsFor(kind), bulkPresets),
-          // Bulk delay belongs to the chain element. Its children have their own layer eligibility.
           chainTarget: kind === "MotionChain" ? "element" : undefined,
           delay: Math.round(index * step * 1000) / 1000,
           interaction: "auto",
@@ -256,15 +254,18 @@ export function readProject(input: unknown, markup: Markup): Project | null {
         const rawModes: unknown[] = Array.isArray(saved.modes)
           ? saved.modes
           : ["preset" in saved ? saved.preset : undefined];
+
         const modes = [...new Set(rawModes)]
           .flatMap((value) => {
             const preset = PRESETS.find(({ id }) => id === value);
             return preset ? [preset.id] : [];
           })
           .slice(0, MAX_MODES);
+
         const transition =
           TRANSITIONS.find(({ id }) => id === saved.transition)?.id ??
           defaults.transition;
+
         const settings: MotionSettings = {
           modes: modes.length ? modes : defaults.modes,
           chainTarget:

@@ -153,6 +153,7 @@ export default function ImageSlider() {
               }}
               className="absolute inset-0 m-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl"
             >
+              {/** biome-ignore lint/performance/noImgElement: falan filan */}
               <img
                 src={slide.src}
                 alt={slide.alt}
@@ -170,10 +171,8 @@ export default function ImageSlider() {
                     aria-hidden="true"
                     className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent"
                   />
-
-                  <span className="absolute top-3 right-3 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-xs font-medium tabular-nums text-white">
-                    {String(index + 1).padStart(2, "0")} /{" "}
-                    {String(TOTAL).padStart(2, "0")}
+                  <span className="absolute top-3 right-3 rounded-full border border-white/20  px-3 py-1 text-xs font-medium tabular-nums ">
+                    {String(index + 1)} / {String(TOTAL)}
                   </span>
 
                   <figcaption className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
@@ -222,10 +221,6 @@ export default function ImageSlider() {
       </div>
 
       <div className="mt-4 flex items-center justify-end gap-2">
-        <span className="mr-auto text-[10px] font-medium tracking-widest text-muted uppercase">
-          The collection
-        </span>
-
         {([-1, 1] as const).map((direction) => (
           <button
             key={direction}

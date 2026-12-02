@@ -33,7 +33,7 @@ function ExportDialogContainer() {
     state: { project },
     actions,
   } = usePlayground();
-  const { code } = usePlaygroundRuntime();
+  const { code, styling, setStyling } = usePlaygroundRuntime();
   const copy = useCopy();
   const share = useShareLink();
 
@@ -41,6 +41,8 @@ function ExportDialogContainer() {
     <ExportDialog
       project={project}
       source={code}
+      styling={styling}
+      onStyling={setStyling}
       onCopy={copy}
       onShare={share}
       onClose={actions.closeDialog}

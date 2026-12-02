@@ -7,6 +7,7 @@ import type {
 import { transitions } from "motion-provider/catalog";
 import type { CSSProperties } from "react";
 import { jsLiteral, jsxAttribute, jsxText } from "@/lib/jsx-source";
+import type { ExportStyling } from "@/types/playground";
 import {
   ISLANDS,
   type IslandId,
@@ -40,7 +41,6 @@ function attributes(props: Record<string, unknown>, spaces = 6) {
 }
 
 export type IslandExportMode = "module" | "component";
-export type IslandExportStyling = "css" | "tailwind";
 
 function changed<T>(value: T, initial: T) {
   return value === initial || value === 0 ? undefined : value;
@@ -106,9 +106,7 @@ function component(
     );
   }
 
-  return `"use client";
-
-import { ${name} } from "motion-provider";
+  return `import { ${name} } from "motion-provider";
 
 ${prelude}export default function ${name}Example() {
   return (
@@ -122,7 +120,7 @@ export function exportIsland(
   id: IslandId,
   settings: IslandSettings,
   mode: IslandExportMode = "module",
-  styling: IslandExportStyling = "css",
+  styling: ExportStyling = "css",
 ): string {
   const { name } = ISLANDS[id];
   const {
@@ -366,9 +364,7 @@ const { rings, ringCss } = createRings(ringCount);`;
         );
       }
 
-      return `"use client";
-
-import { useState } from "react";
+      return `import { useState } from "react";
 import { MotionContainer, MotionLink, useController } from "motion-provider";
 
 export default function MotionLinkExample() {

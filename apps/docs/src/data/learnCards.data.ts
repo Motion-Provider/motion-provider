@@ -10,21 +10,21 @@ const learnCards = [
   {
     title: "Dynamically Animated Lists (type)",
     slug: "learn/animating-lists/animated-search-filter",
-    docId: "learn/dynamic-animations/animating-lists",
+    docId: "learn/animating-lists",
     withButton: false,
   },
 
   {
     title: "Micro Animations (hover)",
     slug: "learn/micro-animations/cta-button-micro",
-    docId: "learn/interactive-animations/micro-animations",
+    docId: "learn/micro-animations",
     withButton: false,
   },
 
   {
     title: "Path Draw Animations With SVGs (re-render)",
     slug: "learn/practicing-with-svgs/3",
-    docId: "learn/practicing-with-svgs/path-drawing-with-svgs",
+    docId: "learn/path-drawing-with-svgs",
     draft: true,
     withButton: true,
   },
@@ -32,7 +32,7 @@ const learnCards = [
   {
     title: "Option Wheel (scroll, drag, or arrow keys)",
     slug: "learn/designing-option-wheel/option-wheel",
-    docId: "learn/interactive-animations/designing-option-wheel",
+    docId: "learn/designing-option-wheel",
     withButton: false,
   },
 
@@ -46,7 +46,7 @@ const learnCards = [
   {
     title: "Image Slider (navigate between images)",
     slug: "learn/image-slider/image-slider",
-    docId: "learn/dynamic-animations/image-slider",
+    docId: "learn/image-slider",
     withButton: false,
   },
 

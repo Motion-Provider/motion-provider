@@ -19,4 +19,4 @@ Open `http://localhost:8312`. Use `npm run build -w playground` to build the pro
 - Paste rendered HTML or open an HTML file. The sandbox supports inline styles, embedded style blocks, and standard Tailwind utilities. Include any custom class definitions in a style block. Use absolute image URLs for assets hosted elsewhere.
 - Plain text tags can use `MotionText`. Rich text keeps its nested markup and can use `MotionContainer`. Images with a source can use `MotionImage`. Lists and repeated siblings can use `MotionChain`.
 - Drafts and saved projects stay in the current browser. A copied project link contains its HTML and animation settings.
-- **Export code** offers copy, download, or an npm executable. Run the generated command at the destination repository root. It verifies the export hash, writes the component to `src/components`, and preserves existing files. The command retrieves the executable from the running playground.
+- **Export code** lets you copy or download the TSX component with CSS or Tailwind CSS, or copy a project link.
