@@ -4,6 +4,7 @@ import NavigationButton from "@/components/NavigationButton.astro";
 import { cn } from "@/lib/cn";
 import Nav from "../components/Nav.astro";
 import NavTree from "../components/NavTree.astro";
+import PlaygroundPromo from "../components/PlaygroundPromo.astro";
 import Toc from "../components/Toc.astro";
 import type { DocEntry, NavGroup, NavItem, NavSection } from "../lib/docs";
 import BaseLayout from "./BaseLayout.astro";
@@ -128,20 +129,16 @@ const doc = props.landing ? undefined : props;
       }
     </main>
 
-    {
-      doc && (
-        <aside
-          aria-label="Page contents"
-          class={cn(
-            "mr-auto hidden min-w-min self-start xl:sticky xl:top-24",
-            "xl:block xl:mt-[calc(var(--nav-h)+2rem)]] xl:max-h-[calc(50dvh-var(--nav-h))]",
-            "py-2 overflow-hidden ",
-          )}
-        >
-          <Toc headings={doc.headings} />
-        </aside>
-      )
-    }
+    <aside
+      aria-label="Documentation sidebar"
+      class={cn(
+        "@container mx-auto w-full max-w-lg px-5 pb-12 lg:col-start-2",
+        doc && "xl:sticky xl:top-24 xl:col-start-3 xl:mx-0 xl:mt-16 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto xl:pr-5 xl:pb-3 xl:pl-1",
+      )}
+    >
+      {doc && <Toc headings={doc.headings} />}
+      <PlaygroundPromo />
+    </aside>
   </div>
 </BaseLayout>
 
