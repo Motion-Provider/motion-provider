@@ -1,7 +1,7 @@
 import { finite, invariant } from "./errors.js";
 import type { AnimationHandle, ScrollOptions } from "./types.js";
 
-/** @description Clamp and map an input range; exported for deterministic tests and custom drivers. */
+/** Map a value within `[start, end]` to `[0, 1]`, clamping values beyond either endpoint. */
 export function mapProgress(value: number, start = 0, end = 1): number {
   finite(start, "scroll.start");
   finite(end, "scroll.end");
@@ -201,7 +201,7 @@ const pools = new WeakMap<
   WeakMap<Element, ReturnType<typeof createScrollPool>>
 >();
 
-/** One passive listener and frame per source. Read geometry before seeking any handles. */
+/** Seek a handle as its source scrolls. Subscriptions share a frame that reads geometry before applying playback updates. */
 export function bindScroll(
   element: HTMLElement | SVGElement,
   handle: Pick<AnimationHandle, "seek">,

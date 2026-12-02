@@ -6,9 +6,9 @@ import type { Timing } from "../engine/types.js";
 import type { AnimationModule, MotionAnimationProps } from "../types.js";
 
 /**
- * @description Resolves the compatibility registry at the React adapter boundary,
- * never in the core engine.
+ * Resolve named and custom modes into a definition and merge timing overrides into the selected transition.
  *
+ * @returns The definition and timing consumed by the DOM animation engine.
  */
 export function resolveAnimation(animation: MotionAnimationProps): {
   definition: AnimationModule;

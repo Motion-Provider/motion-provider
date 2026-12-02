@@ -14,7 +14,7 @@ const aliases: Record<string, string> = {
   circInOut: "cubic-bezier(.85,0,.15,1)",
 };
 
-/** Named Motion easings become CSS curves without spring solver. */
+/** Resolve a named alias or Bézier tuple to a CSS easing string. Pass CSS strings through unchanged. */
 export function resolveEasing(easing: Easing = "ease-in-out"): string {
   if (typeof easing === "string") {
     invariant(easing.trim(), "INVALID_EASING", "Easing cannot be empty.");
@@ -35,7 +35,7 @@ export function resolveEasing(easing: Easing = "ease-in-out"): string {
   return `cubic-bezier(${easing.join(",")})`;
 }
 
-/** Normalize timing without truthiness defaults, preserving explicit zero durations/delays. */
+/** Validate timing, fill in defaults, and convert seconds to the milliseconds required by WAAPI. */
 export function resolveTiming(timing: Timing = {}): KeyframeAnimationOptions {
   const iterations = timing.iterations ?? 1;
 

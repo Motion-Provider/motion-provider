@@ -13,7 +13,7 @@ import type { MotionImageProps } from "../types.js";
 import { calculateDelays } from "../utils.js";
 import { useLatest } from "./use-latest.js";
 import { usePreparedAnimation } from "./use-prepared-animation.js";
-/** Tile effects live outside React state. Pointer activity only plays the affected handles. */
+/** Create staggered effects after the image is ready and expose playback for nearby tiles or the whole grid. */
 export function useImageGrid(
   ref: RefObject<HTMLDivElement | null>,
   ready: boolean,

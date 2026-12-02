@@ -9,9 +9,10 @@ import { calculateDelays } from "../utils.js";
 import { MotionElement } from "./motion.js";
 
 /**
- * Render one animated wrapper per child, retaining React keys through reordering.
- * Choose a shared animation or an animations array matching Children.toArray(children).
- * Stagger offsets are added independently to every item's explicit delay, including zero.
+ * Animate a group by rendering one wrapper per child and staggering their start times.
+ * Use a shared `animation` or pass one entry in `animations` for each renderable child.
+ *
+ * @see {@link MotionChainProps} for per-child timing and wrapper options.
  */
 export function MotionChain({
   animations,

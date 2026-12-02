@@ -11,7 +11,7 @@ const documents = new WeakMap<
   Map<Element | null, Map<string, Pool>>
 >();
 
-/** Share observers for matching options. Teardown releases targets, observers, and root references. */
+/** Observe visibility using a pool keyed by document, root, margin, and threshold. Returns cleanup for this subscription. */
 export function observeInView(
   element: Element,
   callback: (visible: boolean) => void,

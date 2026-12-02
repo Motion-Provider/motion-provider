@@ -1,5 +1,6 @@
 import type { AnimationModule } from "../engine/types.js";
 
+/** Reveal the element with a circle that expands from the left side. */
 export const clipCircle = {
   animate: {
     clipPath: "circle(120% at 50% 50%)",
@@ -9,6 +10,7 @@ export const clipCircle = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal the element from top to bottom by reducing its bottom inset. */
 export const clipDown = {
   animate: {
     clipPath: "inset(0 0 0% 0)",
@@ -18,6 +20,7 @@ export const clipDown = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a centered circular clip until it covers the element. */
 export const clipPop = {
   animate: {
     clipPath: "circle(150% at 50% 50%)",
@@ -27,6 +30,7 @@ export const clipPop = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal the element from bottom to top by reducing its top inset. */
 export const clipUp = {
   animate: {
     clipPath: "inset(0 0 0 0)",
@@ -36,6 +40,7 @@ export const clipUp = {
   },
 } as const satisfies AnimationModule;
 
+/** Cycle the background through red, green, and blue, then return to red. */
 export const colorShift = {
   animate: {
     backgroundColor: ["#ff0000", "#00ff88", "#0066ff", "#ff0000"],
@@ -45,11 +50,13 @@ export const colorShift = {
   },
 } as const satisfies AnimationModule;
 
+/** Empty definition for a phase that needs timing or a controller without changing styles. */
 export const defaultAnimation = {
   animate: {},
   initial: {},
 } as const satisfies AnimationModule;
 
+/** Fade into place while moving down from 30 pixels above. */
 export const fadeDown = {
   animate: {
     opacity: 1,
@@ -61,6 +68,7 @@ export const fadeDown = {
   },
 } as const satisfies AnimationModule;
 
+/** Transition from fully transparent to fully opaque. */
 export const fadeIn = {
   animate: {
     opacity: 1,
@@ -70,6 +78,7 @@ export const fadeIn = {
   },
 } as const satisfies AnimationModule;
 
+/** Fade into place from 30 pixels to the left. */
 export const fadeLeft = {
   animate: {
     opacity: 1,
@@ -81,6 +90,7 @@ export const fadeLeft = {
   },
 } as const satisfies AnimationModule;
 
+/** Transition from fully opaque to fully transparent. */
 export const fadeOut = {
   animate: {
     opacity: 0,
@@ -90,6 +100,7 @@ export const fadeOut = {
   },
 } as const satisfies AnimationModule;
 
+/** Fade into place from 30 pixels to the right. */
 export const fadeRight = {
   animate: {
     opacity: 1,
@@ -101,6 +112,7 @@ export const fadeRight = {
   },
 } as const satisfies AnimationModule;
 
+/** Fade into place while moving up from 30 pixels below. */
 export const fadeUp = {
   animate: {
     opacity: 1,
@@ -112,6 +124,7 @@ export const fadeUp = {
   },
 } as const satisfies AnimationModule;
 
+/** Bring the element into focus by reducing a 10-pixel blur to zero. */
 export const filterBlurIn = {
   animate: {
     filter: "blur(0px)",
@@ -121,6 +134,7 @@ export const filterBlurIn = {
   },
 } as const satisfies AnimationModule;
 
+/** Blur the element from sharp focus to a 10-pixel radius. */
 export const filterBlurOut = {
   animate: {
     filter: "blur(10px)",
@@ -130,6 +144,7 @@ export const filterBlurOut = {
   },
 } as const satisfies AnimationModule;
 
+/** Raise brightness from half intensity to its normal level. */
 export const filterBrightnessFade = {
   animate: {
     filter: "brightness(1)",
@@ -139,6 +154,7 @@ export const filterBrightnessFade = {
   },
 } as const satisfies AnimationModule;
 
+/** Increase contrast from half to its normal level. */
 export const filterContrastShift = {
   animate: {
     filter: "contrast(100%)",
@@ -148,6 +164,7 @@ export const filterContrastShift = {
   },
 } as const satisfies AnimationModule;
 
+/** Restore the element's colors from a fully grayscale state. */
 export const filterGrayscaleFade = {
   animate: {
     filter: "grayscale(0%)",
@@ -157,6 +174,7 @@ export const filterGrayscaleFade = {
   },
 } as const satisfies AnimationModule;
 
+/** Cycle colors through one full turn of the CSS hue wheel. */
 export const filterHueRotate = {
   animate: {
     filter: "hue-rotate(360deg)",
@@ -166,6 +184,7 @@ export const filterHueRotate = {
   },
 } as const satisfies AnimationModule;
 
+/** Transition from normal colors to fully inverted colors. */
 export const filterInvertColors = {
   animate: {
     filter: "invert(100%)",
@@ -175,6 +194,7 @@ export const filterInvertColors = {
   },
 } as const satisfies AnimationModule;
 
+/** Raise saturation from half to twice the original level. */
 export const filterSaturateIncrease = {
   animate: {
     filter: "saturate(200%)",
@@ -184,6 +204,7 @@ export const filterSaturateIncrease = {
   },
 } as const satisfies AnimationModule;
 
+/** Apply a full sepia filter to the element. */
 export const filterSepiaTone = {
   animate: {
     filter: "sepia(100%)",
@@ -193,6 +214,7 @@ export const filterSepiaTone = {
   },
 } as const satisfies AnimationModule;
 
+/** Fade out and back in once during a single iteration. */
 export const flash = {
   animate: {
     opacity: [1, 0, 1],
@@ -202,6 +224,7 @@ export const flash = {
   },
 } as const satisfies AnimationModule;
 
+/** Pulse up to 120% scale and return to the original size. */
 export const heartbeat = {
   animate: {
     scale: [1, 1.2, 1],
@@ -211,6 +234,7 @@ export const heartbeat = {
   },
 } as const satisfies AnimationModule;
 
+/** Scale to 110%. Supply a hover-driven trigger to play it on pointer entry. */
 export const hover = {
   animate: {
     scale: 1.1,
@@ -220,6 +244,7 @@ export const hover = {
   },
 } as const satisfies AnimationModule;
 
+/** Slide a horizontal gradient mask as the element settles into position. */
 export const maskGradient = {
   animate: {
     maskPosition: "0% 50%",
@@ -233,6 +258,7 @@ export const maskGradient = {
   },
 } as const satisfies AnimationModule;
 
+/** Sweep a dot-pattern mask while slightly shrinking the dots and settling the element. */
 export const maskGradientPerforate = {
   animate: {
     maskPosition: "0% 50%",
@@ -247,6 +273,7 @@ export const maskGradientPerforate = {
   },
 } as const satisfies AnimationModule;
 
+/** Apply a subtle two-degree tilt and a small increase in scale. */
 export const microWobble = {
   animate: {
     rotate: 2,
@@ -258,6 +285,7 @@ export const microWobble = {
   },
 } as const satisfies AnimationModule;
 
+/** Pulse a white and magenta text shadow, then restore the starting shadow. */
 export const neonGlow = {
   animate: {
     textShadow: [
@@ -271,6 +299,7 @@ export const neonGlow = {
   },
 } as const satisfies AnimationModule;
 
+/** Fade from zero opacity to full opacity without translating the element. */
 export const opacity = {
   animate: {
     opacity: 1,
@@ -280,6 +309,7 @@ export const opacity = {
   },
 } as const satisfies AnimationModule;
 
+/** Rotate from −45 degrees to the resting angle. */
 export const rotateClockwise = {
   animate: {
     rotate: 0,
@@ -289,6 +319,7 @@ export const rotateClockwise = {
   },
 } as const satisfies AnimationModule;
 
+/** Flip from −180 degrees around the horizontal axis to the resting angle. */
 export const rotateFlipX = {
   animate: {
     rotateX: 0,
@@ -298,6 +329,7 @@ export const rotateFlipX = {
   },
 } as const satisfies AnimationModule;
 
+/** Flip from −180 degrees around the vertical axis to the resting angle. */
 export const rotateFlipY = {
   animate: {
     rotateY: 0,
@@ -307,6 +339,7 @@ export const rotateFlipY = {
   },
 } as const satisfies AnimationModule;
 
+/** Rotate into place from −90 degrees. */
 export const rotateIn = {
   animate: {
     rotate: 0,
@@ -316,6 +349,7 @@ export const rotateIn = {
   },
 } as const satisfies AnimationModule;
 
+/** Rotate a quarter-turn from the resting angle. */
 export const rotateOut = {
   animate: {
     rotate: 90,
@@ -325,6 +359,7 @@ export const rotateOut = {
   },
 } as const satisfies AnimationModule;
 
+/** Roll in from a −120-degree rotation about the Z axis. */
 export const rotateRoll = {
   animate: {
     rotateZ: 0,
@@ -334,6 +369,7 @@ export const rotateRoll = {
   },
 } as const satisfies AnimationModule;
 
+/** Make one positive full turn around the Z axis. */
 export const rotating360 = {
   animate: {
     rotate: 360,
@@ -343,6 +379,7 @@ export const rotating360 = {
   },
 } as const satisfies AnimationModule;
 
+/** Grow from 80% scale to the original size. */
 export const scaleZoomIn = {
   animate: {
     scale: 1,
@@ -352,6 +389,7 @@ export const scaleZoomIn = {
   },
 } as const satisfies AnimationModule;
 
+/** Shrink from 120% scale to the original size. */
 export const scaleZoomOut = {
   animate: {
     scale: 1,
@@ -361,6 +399,7 @@ export const scaleZoomOut = {
   },
 } as const satisfies AnimationModule;
 
+/** Remove a 30-degree skew on the X axis. */
 export const skewX30 = {
   animate: {
     skewX: 0,
@@ -370,6 +409,7 @@ export const skewX30 = {
   },
 } as const satisfies AnimationModule;
 
+/** Remove a 45-degree skew on the X axis. */
 export const skewX45 = {
   animate: {
     skewX: 0,
@@ -379,6 +419,7 @@ export const skewX45 = {
   },
 } as const satisfies AnimationModule;
 
+/** Remove a 30-degree skew on the Y axis. */
 export const skewY30 = {
   animate: {
     skewY: 0,
@@ -388,6 +429,7 @@ export const skewY30 = {
   },
 } as const satisfies AnimationModule;
 
+/** Remove a 45-degree skew on the Y axis. */
 export const skewY45 = {
   animate: {
     skewY: 0,
@@ -397,6 +439,7 @@ export const skewY45 = {
   },
 } as const satisfies AnimationModule;
 
+/** Slide into place from one element height above. */
 export const slideDown = {
   animate: {
     y: 0,
@@ -406,6 +449,7 @@ export const slideDown = {
   },
 } as const satisfies AnimationModule;
 
+/** Slide into place from one element width to the right. */
 export const slideLeft = {
   animate: {
     x: 0,
@@ -415,6 +459,7 @@ export const slideLeft = {
   },
 } as const satisfies AnimationModule;
 
+/** Slide into place from one element width to the left. */
 export const slideRight = {
   animate: {
     x: 0,
@@ -424,6 +469,7 @@ export const slideRight = {
   },
 } as const satisfies AnimationModule;
 
+/** Slide into place from one element height below. */
 export const slideUp = {
   animate: {
     y: 0,
@@ -433,6 +479,7 @@ export const slideUp = {
   },
 } as const satisfies AnimationModule;
 
+/** Approach from the left in progressively shorter steps while fading in. */
 export const snailTrail = {
   animate: {
     opacity: [0, 0.3, 0.5, 0.8, 1],
@@ -444,6 +491,7 @@ export const snailTrail = {
   },
 } as const satisfies AnimationModule;
 
+/** Make one negative full turn around the Z axis. */
 export const spin = {
   animate: {
     rotate: -360,
@@ -453,6 +501,7 @@ export const spin = {
   },
 } as const satisfies AnimationModule;
 
+/** Flicker between transparent and opaque before ending at full opacity. */
 export const textShimmer = {
   animate: {
     opacity: [0, 1, 0, 0, 1],
@@ -462,6 +511,7 @@ export const textShimmer = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a diamond-shaped clip while scaling the element to its resting size. */
 export const transformClipDiamond = {
   animate: {
     clipPath: [
@@ -476,6 +526,7 @@ export const transformClipDiamond = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a pentagonal clip as the element straightens and reaches full scale. */
 export const transformClipPentagon = {
   animate: {
     clipPath: [
@@ -490,6 +541,7 @@ export const transformClipPentagon = {
   },
 } as const satisfies AnimationModule;
 
+/** Open a centered rectangular clip as the element briefly overshoots its resting scale. */
 export const transformClipSquare = {
   animate: {
     clipPath: [
@@ -505,6 +557,7 @@ export const transformClipSquare = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a star-shaped clip as the element straightens and reaches full scale. */
 export const transformClipStar = {
   animate: {
     clipPath: [
@@ -520,6 +573,7 @@ export const transformClipStar = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a triangular clip from its top point as the element settles. */
 export const transformClipTriangle = {
   animate: {
     clipPath: [
@@ -534,6 +588,7 @@ export const transformClipTriangle = {
   },
 } as const satisfies AnimationModule;
 
+/** Expand a six-point chevron clip while straightening and scaling the element. */
 export const transformClipVShaped = {
   animate: {
     clipPath: [
@@ -548,6 +603,7 @@ export const transformClipVShaped = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal downward from the top edge while removing a vertical skew. */
 export const transformMaskDown = {
   animate: {
     clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
@@ -559,6 +615,7 @@ export const transformMaskDown = {
   },
 } as const satisfies AnimationModule;
 
+/** Sweep a horizontal gradient mask while moving the element into place. */
 export const transformMaskGradient = {
   animate: {
     maskPosition: "0% 50%",
@@ -572,6 +629,7 @@ export const transformMaskGradient = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal leftward from the right edge while removing a horizontal skew. */
 export const transformMaskLeft = {
   animate: {
     clipPath: "polygon(0 0, 100% 0, 100% 100%, 0% 100%)",
@@ -583,6 +641,7 @@ export const transformMaskLeft = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal rightward from the left edge while removing a horizontal skew. */
 export const transformMaskRight = {
   animate: {
     clipPath: "polygon(100% 0, 0 0, 0 100%, 100% 100%)",
@@ -594,6 +653,7 @@ export const transformMaskRight = {
   },
 } as const satisfies AnimationModule;
 
+/** Unfold upward from the bottom edge using vertical scaling. */
 export const transformRevealUp = {
   animate: {
     transform: "scaleY(1) translateY(0%)",
@@ -605,6 +665,7 @@ export const transformRevealUp = {
   },
 } as const satisfies AnimationModule;
 
+/** Unfold downward from the top edge using vertical scaling. */
 export const transformRevealDown = {
   animate: {
     transform: "scaleY(1) translateY(0%)",
@@ -616,6 +677,7 @@ export const transformRevealDown = {
   },
 } as const satisfies AnimationModule;
 
+/** Unfold horizontally from the left edge while returning to the resting position. */
 export const transformRevealLeft = {
   animate: {
     transform: "scaleX(1) translateX(0%)",
@@ -627,6 +689,7 @@ export const transformRevealLeft = {
   },
 } as const satisfies AnimationModule;
 
+/** Unfold horizontally from the right edge while returning to the resting position. */
 export const transformRevealRight = {
   animate: {
     transform: "scaleX(1) translateX(0%)",
@@ -638,6 +701,7 @@ export const transformRevealRight = {
   },
 } as const satisfies AnimationModule;
 
+/** Bring text into focus while pulsing warm text shadows. */
 export const transformTextGlow = {
   animate: {
     filter: ["hue-rotate(-8deg) blur(3px)", "hue-rotate(6deg) blur(0px)"],
@@ -653,6 +717,7 @@ export const transformTextGlow = {
   },
 } as const satisfies AnimationModule;
 
+/** Sweep a translucent background highlight across the element while it settles. */
 export const transformTextGradient = {
   animate: {
     backgroundPosition: ["100% 50%", "0% 50%"],
@@ -667,6 +732,7 @@ export const transformTextGradient = {
   },
 } as const satisfies AnimationModule;
 
+/** Move from a negative 100-pixel offset on each axis to the origin. */
 export const translate3dIn = {
   animate: {
     transform: "translate3d(0px, 0px, 0px)",
@@ -676,6 +742,7 @@ export const translate3dIn = {
   },
 } as const satisfies AnimationModule;
 
+/** Move away from the origin by 100 pixels on each axis. */
 export const translate3dOut = {
   animate: {
     transform: "translate3d(100px, 100px, 100px)",
@@ -685,6 +752,7 @@ export const translate3dOut = {
   },
 } as const satisfies AnimationModule;
 
+/** Move into place along all three axes while making a full turn. */
 export const translate3dRotate = {
   animate: {
     transform: "translate3d(0px, 0px, 0px) rotate(360deg)",
@@ -694,6 +762,7 @@ export const translate3dRotate = {
   },
 } as const satisfies AnimationModule;
 
+/** Move into place from a depth offset while growing from half scale. */
 export const translate3dZoom = {
   animate: {
     transform: "translate3d(0px, 0px, 0px) scale(1)",
@@ -703,6 +772,7 @@ export const translate3dZoom = {
   },
 } as const satisfies AnimationModule;
 
+/** Animate width from zero to 85%. Use overflow clipping for a text reveal. */
 export const typingEffect = {
   animate: {
     width: "85%",
@@ -712,6 +782,7 @@ export const typingEffect = {
   },
 } as const satisfies AnimationModule;
 
+/** Reveal a normalized SVG stroke. Set `pathLength={1}` and a matching dash length on the element. */
 export const drawPath = {
   initial: {
     strokeDashoffset: "1",

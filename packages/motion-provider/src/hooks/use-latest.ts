@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Update after commit so abandoned concurrent renders cannot replace active callbacks. */
+/** Expose the latest committed value to effects without resubscribing when it changes. */
 export function useLatest<T>(value: T) {
   const ref = useRef(value);
 

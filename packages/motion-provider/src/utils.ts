@@ -1,13 +1,19 @@
 import { finite, invariant } from "./engine/errors.js";
 import type { DelayLogic } from "./types.js";
 
+/** Options shared by the single-item and batch stagger calculations. */
 interface DelayInput {
+  /** Algorithm used to calculate the offset. Defaults to `linear`. */
   delayLogic?: DelayLogic;
   index: number;
+  /** Base delay in seconds. Defaults to `0.1`. */
   baseDuration?: number;
+  /** Required with `custom`. Returns a delay in seconds for each zero-based index. */
   customLogic?: (index: number) => number;
   total?: number;
+  /** Seed for reproducible `shuffle` and `jitter` values. Defaults to `12345`. */
   seed?: number;
+  /** Upper bound for each delay in seconds. Defaults to `60`. */
   maxDelay?: number;
 }
 
@@ -18,7 +24,7 @@ function random(seed: number): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-/** Deterministic stagger in seconds. Negative wave values clamp to zero; growth is bounded. */
+/** Calculate one item's stagger delay in seconds and clamp it to `[0, maxDelay]`. */
 export function calculateDelay({
   delayLogic = "linear",
   index,
@@ -138,7 +144,19 @@ export function calculateDelay({
   }
   return Math.max(0, Math.min(maxDelay, value));
 }
-/** Compute once per group. Shuffle uses a seeded permutation, without duplicate ranks. */
+/**
+ * Compute stagger offsets for a group of items, in input order.
+ * `shuffle` assigns each item a different rank using a seeded permutation.
+ *
+ * @param count - Nonnegative integer number of items.
+ * @param config - Delay algorithm and its settings. Defaults to a linear stagger.
+ * @returns One nonnegative delay in seconds for each item.
+ * @throws If the count or settings are invalid or `custom` has no callback.
+ * @example
+ * ```ts
+ * calculateDelays(3, { baseDuration: 0.1 }); // [0, 0.1, 0.2]
+ * ```
+ */
 export function calculateDelays(
   count: number,
   config: Omit<DelayInput, "index" | "total"> = {},

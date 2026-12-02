@@ -1,4 +1,4 @@
-/** Abortable timer used for gallery holds and navigation timeouts. */
+/** Resolve after the given milliseconds or when the signal is aborted, releasing the timer in either case. */
 export function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (signal.aborted) {

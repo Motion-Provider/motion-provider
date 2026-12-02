@@ -1,5 +1,5 @@
 import { invariant } from "../engine/errors.js";
-/** Split graphemes (emoji/combining sequences stay whole), preserving all whitespace. */
+/** Preserve whitespace while tokenizing text into runs or graphemes. Fall back to code points when segmentation is unavailable. */
 export function splitText(
   text: string,
   mode: "chars" | "words" = "chars",

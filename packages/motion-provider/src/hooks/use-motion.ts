@@ -13,7 +13,7 @@ import type { MotionProps } from "../types.js";
 import { useLatest } from "./use-latest.js";
 import type { PreparedDefinition } from "./use-prepared-animation.js";
 
-/** Attach effects after commit; cleanup owns every animation, observer, and scroll subscription. */
+/** Give a mounted motion element its native animation and playback driver, with cleanup when either changes. */
 export function useMotion(
   ref: RefObject<HTMLElement | SVGElement | null>,
   compiled: PreparedDefinition,

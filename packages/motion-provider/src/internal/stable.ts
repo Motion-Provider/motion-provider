@@ -1,4 +1,4 @@
-/** Stable JSON identity for immutable data props; functions/DOM objects stay outside this key. */
+/** Serialize animation data for use as a React dependency key, with a marker that preserves `Infinity`. */
 export function dataKey(value: unknown): string {
   return JSON.stringify(value, (_key, item) => {
     if (item === Infinity)

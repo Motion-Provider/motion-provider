@@ -5,7 +5,7 @@ export const cssName = (name: string): string =>
     ? name
     : name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** Own only the properties this animation writes, including their original priority. */
+/** Track the affected inline properties so cleanup can restore their original values and priorities. */
 export function styleOwner(element: HTMLElement | SVGElement) {
   const saved = new Map<string, [string, string]>();
 

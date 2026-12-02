@@ -15,11 +15,13 @@ export function prepareAnimation(definition: AnimationModule) {
 }
 
 /**
- * @description Animate a DOM node using WAAPI. No React, requestAnimationFrame loop, or physics solver.
- * Completion promises resolve on cancellation as well as completion; disposal is idempotent.
+ * Animate an HTML or SVG element with the Web Animations API and return its playback handle.
+ * Playback promises resolve on completion or cancellation. Dispose the handle to release effects and restore inline styles.
  *
- * @description Keyframe/timing mistakes throw MotionError; unavailable/failed browser effects reveal the
- * destination state and report through onError. Finished effects persist until disposal.
+ * @param element - DOM element that owns the animation.
+ * @param definition - Initial styles and destination values or keyframes.
+ * @param options - Timing, autoplay, reduced-motion policy, and lifecycle callbacks.
+ * @throws {@link MotionError} for invalid keyframes, timing, or targets.
  */
 export function animateElement(
   element: HTMLElement | SVGElement,

@@ -1,3 +1,4 @@
+/** Supported stagger algorithm names, including `custom` for caller-supplied offsets. */
 export default [
   "linear",
   "exponential",

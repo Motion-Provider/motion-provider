@@ -1,6 +1,6 @@
 import * as presets from "../presets/index.js";
 
-/** Full string-name registry; use named presets with the lite component to omit unused presets. */
+/** Definitions used to resolve string mode names. Direct preset imports can bypass this catalog. */
 const animations = {
   clipCircle: presets.clipCircle,
   clipDown: presets.clipDown,

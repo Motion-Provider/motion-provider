@@ -5,10 +5,12 @@ import { invariant } from "../engine/errors.js";
 import { useImageGrid } from "../hooks/use-image-grid.js";
 import type { MotionImageProps } from "../types.js";
 /**
- * Display a responsive semantic image and an N×N grid of background slices. The real img
- * honors loading/srcSet/sizes and reserves layout; tiles use its selected currentSrc.
- * Hover/click reveals a 3×3 neighborhood without React renders. Enter/Space reveals all.
- * Supply dimensions/aspectRatio for stable layout, especially for lazy-loaded images.
+ * Reveal an image through a square grid of animated tiles.
+ * Tiles use the source chosen by the underlying responsive image. Set an aspect ratio on the wrapper to reserve space.
+ *
+ * Use `config.fn` for hover or click reveals. Enter and Space reveal the full grid.
+ *
+ * @see {@link MotionImageProps} for image attributes, grid settings, and callbacks.
  */
 export const MotionImage = forwardRef<HTMLDivElement, MotionImageProps>(
   function MotionImage(

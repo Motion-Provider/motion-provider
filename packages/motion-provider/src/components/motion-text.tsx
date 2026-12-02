@@ -5,9 +5,16 @@ import { splitText } from "../internal/text.js";
 import type { MotionTextProps } from "../types.js";
 import { MotionChain } from "./motion-chain.js";
 /**
- * Split text into graphemes or words while retaining whitespace and natural wrapping.
- * Assistive technology gets one unsplit copy; visual tokens are aria-hidden.
- * className styles each token; wrapperClassName and standard DOM props style the wrapper.
+ * Stagger the words or graphemes of a string while retaining whitespace.
+ * Assistive technology receives the complete string and the animated tokens are hidden from it.
+ *
+ * @see {@link MotionTextProps} for token and wrapper styling.
+ * @example
+ * ```tsx
+ * <MotionText elementType="h2" animation={{ mode: "fadeUp" }} config={{ mode: "words" }}>
+ *   Motion in practice
+ * </MotionText>
+ * ```
  */
 export function MotionText({
   animation,

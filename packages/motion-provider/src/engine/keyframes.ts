@@ -68,7 +68,7 @@ function compileTrack(
   return track;
 }
 
-/** Last mode wins for duplicate properties, matching the attached source's mixing semantics. */
+/** Merge initial and destination states independently, taking the last value for each duplicate property. */
 export function mixAnimations(
   modules: AnimationModule | readonly AnimationModule[],
 ): AnimationModule {
@@ -138,7 +138,7 @@ export interface CompiledAnimation {
   transformOffsets?: number[];
 }
 
-/** Compile independent property tracks; transform aliases are composed in a fixed order. */
+/** Convert an animation definition into WAAPI keyframes and compose transform aliases in a fixed order. */
 export function compileAnimation(module: AnimationModule): CompiledAnimation {
   invariant(
     module?.initial && module?.animate,
@@ -216,7 +216,7 @@ export function compileAnimation(module: AnimationModule): CompiledAnimation {
   };
 }
 
-/** Preserve independently spaced property tracks when transform aliases have unequal lengths. */
+/** Split evenly spaced property frames from transform frames when the composed transform needs explicit offsets. */
 export function compileTracks(
   compiled: CompiledAnimation,
 ): (PropertyIndexedKeyframes | Keyframe[])[] {
