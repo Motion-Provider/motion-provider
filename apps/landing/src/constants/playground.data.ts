@@ -1,26 +1,7 @@
-import {
-  ActivityIcon,
-  ImportIcon,
-  LaptopIcon,
-  LayersIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { ActivityIcon, ImportIcon, LaptopIcon, LayersIcon } from "lucide-react";
+import type { PlaygroundItem } from "@/types/playground.type";
 
-export type PlaygroundTopic = {
-  id: string;
-  label: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  videoSrc?: string;
-  poster?: string;
-  captionsSrc?: string;
-};
-
-export const playgroundTopics: readonly [
-  PlaygroundTopic,
-  ...PlaygroundTopic[],
-] = [
+export default [
   {
     id: "animate",
     label: "Animate",
@@ -28,7 +9,7 @@ export const playgroundTopics: readonly [
     description:
       "Set the timing and sequence yourself so the same animation plays the way you designed it every time.",
     icon: ActivityIcon,
-    videoSrc: "/assets/videos/1.mkv",
+    videoSrc: "/assets/videos/1.mp4",
   },
   {
     id: "import",
@@ -37,7 +18,7 @@ export const playgroundTopics: readonly [
     description:
       "Bring in your own markup or start with a ready-made layout, then animate the elements you want to move.",
     icon: ImportIcon,
-    videoSrc: "/assets/videos/2.mkv",
+    videoSrc: "/assets/videos/2.mp4",
   },
   {
     id: "local",
@@ -46,7 +27,7 @@ export const playgroundTopics: readonly [
     description:
       "Build and preview animations in your browser as you iterate on your project.",
     icon: LaptopIcon,
-    videoSrc: "/assets/videos/3.mkv",
+    videoSrc: "/assets/videos/3.mp4",
   },
   {
     id: "islands",
@@ -55,6 +36,6 @@ export const playgroundTopics: readonly [
     description:
       "Explore one Motion Provider component at a time and see how its settings affect the animation.",
     icon: LayersIcon,
-    videoSrc: "/assets/videos/4.mkv",
+    videoSrc: "/assets/videos/4.mp4",
   },
-];
+] as const satisfies readonly [PlaygroundItem, ...PlaygroundItem[]];
