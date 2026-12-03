@@ -1,5 +1,5 @@
 ﻿import { createContext, type ReactNode, use, useState } from "react";
-
+import type { SetStateProps } from "@/types";
 import {
   DEFAULT_COMPARISON_ID,
   DEFAULT_LIBRARY_ID,
@@ -8,7 +8,7 @@ import {
 } from "@/utils/comparison";
 
 type DxComparisonActions = {
-  setComparisonId: (id: DxComparisonID) => void;
+  setComparisonId: SetStateProps<DxComparisonID>;
   setLibraryId: (id: DxLibraryID) => void;
 };
 

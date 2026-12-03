@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+﻿import { Button } from "@heroui/react";
 import {
   ArrowUpRightIcon,
   CheckCheckIcon,
@@ -6,25 +6,23 @@ import {
 } from "lucide-react";
 import type { FC } from "react";
 import { cn } from "@/lib/utils";
-import type { DxComparisonID } from "@/types/dx-comparison.types";
+import type { SetStateProps } from "@/types";
 
-type DxComparisonButtonProps = {
-  id: DxComparisonID;
-  icon: LucideIcon;
-  label: string;
-  isActive: boolean;
-  onSelect: (id: DxComparisonID) => void;
-  className?: string;
-};
-
-export function DxComparisonButton({
+export function Tab<T>({
   id,
   icon: Icon,
   label,
   isActive,
   onSelect,
   className,
-}: DxComparisonButtonProps) {
+}: {
+  id: T;
+  icon: LucideIcon;
+  label: string;
+  isActive: boolean;
+  onSelect: SetStateProps<T>;
+  className?: string;
+}) {
   return (
     <Button
       variant="secondary"

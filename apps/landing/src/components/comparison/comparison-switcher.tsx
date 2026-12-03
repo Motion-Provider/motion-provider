@@ -5,7 +5,8 @@ import {
   useDxComparisonActions,
   useDxComparisonId,
 } from "@/providers/dx-feature.provider";
-import { DxComparisonButton } from "./comparison-button";
+import type { DxComparisonID } from "@/types/dx-comparison.types";
+import { Tab } from "../ui/tab";
 
 const animation = getAnimation("dxComparisonSwitcher");
 
@@ -16,7 +17,7 @@ export function DxComparisonSwitcher({ className }: { className?: string }) {
   return (
     <MotionChain {...animation} className={className}>
       {dxComparison.map((item) => (
-        <DxComparisonButton
+        <Tab<DxComparisonID>
           key={item.id}
           id={item.id}
           icon={item.icon}
