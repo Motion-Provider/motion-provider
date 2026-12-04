@@ -6,8 +6,8 @@ import type {
   MotionProps,
   MotionTextConfigProps,
 } from "motion-provider";
-import { transitions } from "motion-provider/catalog";
 import type { CSSProperties } from "react";
+import { transitions } from "@/lib/catalog";
 import { animationFor, staggerFor } from "../../lib/motion";
 import type { IslandSettings } from "./island-config";
 

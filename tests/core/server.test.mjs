@@ -1,22 +1,32 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
-import {
+import * as publicApi from "motion-provider";
+import { fadeIn } from "motion-provider/presets";
+
+// Use the same React instance as the library, even when npm nests workspace dependencies.
+const requireFromProvider = createRequire(new URL(import.meta.resolve("motion-provider")));
+const { createElement } = requireFromProvider("react");
+const { renderToString } = requireFromProvider("react-dom/server");
+
+const {
+	Motion,
 	MotionChain,
 	MotionContainer,
 	MotionImage,
 	MotionLink,
 	MotionText,
-} from "../../packages/motion-provider/dist/index.js";
+} = publicApi;
 
-test("all public components render without window/document and keep content visible", () => {
+test("all public components render their initial state without browser globals", () => {
 	assert.equal(typeof window, "undefined");
+	assert.equal(typeof document, "undefined");
 	const html = renderToString(
 		createElement(
 			"main",
 			null,
+			createElement(Motion, { definition: fadeIn, id: "lite" }, "Lite"),
 			createElement(
 				MotionContainer,
 				{
@@ -66,11 +76,29 @@ test("all public components render without window/document and keep content visi
 			),
 		),
 	);
-	assert.match(html, /Hello/);
+	assert.match(html, /<div id="lite" style="opacity:0">Lite<\/div>/);
+	assert.match(html, /<div id="box" style="opacity:0">Hello<\/div>/);
+	assert.match(html, /👋 Hello<\/span><span aria-hidden="true">/);
+	assert.match(html, />One<\/div><div style="opacity:0">Two<\/div>/);
 	assert.match(html, /alt="Photo"/);
-	assert.doesNotMatch(html, /style="opacity:0"/);
+	assert.match(html, /<a href="\/next">Next<\/a>/);
 });
-test("ESM exports preserve client boundaries and runtime has no dependencies", () => {
+test("the root ESM exports and client boundaries are preserved", () => {
+	assert.deepEqual(Object.keys(publicApi).sort(), [
+		"Motion",
+		"MotionChain",
+		"MotionContainer",
+		"MotionImage",
+		"MotionLink",
+		"MotionText",
+		"createMotionConfig",
+		"createMotionGetter",
+		"createMotionRegistry",
+		"getAnimation",
+		"useAnimationMixer",
+		"useController",
+		"useReducedMotion",
+	]);
 	const pkg = JSON.parse(
 		readFileSync(
 			new URL("../../packages/motion-provider/package.json", import.meta.url),
@@ -79,16 +107,18 @@ test("ESM exports preserve client boundaries and runtime has no dependencies", (
 	assert.deepEqual(pkg.dependencies ?? {}, {});
 	assert.equal(pkg.sideEffects, false);
 	for (const name of [
-		"motion",
-		"motion-container",
-		"motion-text",
-		"motion-chain",
-		"motion-image",
-		"motion-link",
+		"components/motion",
+		"components/motion-container",
+		"components/motion-text",
+		"components/motion-chain",
+		"components/motion-image",
+		"components/motion-link",
+		"hooks",
+		"hooks/use-reduced-motion",
 	]) {
 		assert.match(
 			readFileSync(
-				new URL(`../../packages/motion-provider/dist/components/${name}.js`, import.meta.url),
+			new URL(`../../packages/motion-provider/dist/${name}.js`, import.meta.url),
 				"utf8",
 			),
 			/^['"]use client['"];/,

@@ -2,7 +2,7 @@ import type {
   MotionAnimationProps,
   MotionChainConfigProps,
 } from "motion-provider";
-import { calculateDelays } from "motion-provider/catalog";
+import { calculateDelays } from "@/lib/catalog";
 import {
   FILLS,
   MAX_BATCH_DELAY,

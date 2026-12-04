@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { build } from "esbuild";
+import { build, version } from "esbuild";
 
 const PKG_ROOT = fileURLToPath(
 	new URL("../../packages/motion-provider/", import.meta.url),
@@ -10,6 +10,11 @@ const PKG_ROOT = fileURLToPath(
 const DIST_ENTRY = path.join(PKG_ROOT, "dist", "index.js");
 const OUT_DIR = path.join(PKG_ROOT, "out");
 const OUT = path.join(OUT_DIR, "bunle-sizes.json");
+const baseline = JSON.parse(
+	readFileSync(new URL("./size-baseline.json", import.meta.url), "utf8"),
+);
+const WARN_PERCENT = 5;
+const FAIL_PERCENT = 10;
 
 if (!existsSync(DIST_ENTRY)) {
 	throw new Error(
@@ -51,18 +56,23 @@ for (const [name, source] of Object.entries(cases)) {
 			.filter(([, value]) => value.bytesInOutput > 0)
 			.map(([inputPath]) => inputPath),
 	);
-	if (inputs.some((p) => /node_modules\/(motion|framer-motion)/.test(p)))
-		throw new Error("Animation dependency leaked");
+	const animationDependency = Object.keys(result.metafile.inputs).find((p) =>
+		/node_modules\/(?:motion|framer-motion|motion-dom|motion-utils)(?:\/|$)/.test(
+			p.replaceAll(path.sep, "/"),
+		),
+	);
+	if (animationDependency)
+		throw new Error(`${name}: unexpected animation dependency ${animationDependency}`);
 	if (
 		name === "Config getter only" &&
 		inputs.some((p) => /components|presets/.test(p))
 	)
-		throw new Error("Server helper did not shake");
+		throw new Error(`${name}: server helper includes components or presets`);
 	if (
 		name === "MotionContainer + full preset registry" &&
 		inputs.some((p) => /motion-(image|movie|text|chain|link)\.js/.test(p))
 	)
-		throw new Error("Unused component did not shake");
+		throw new Error(`${name}: bundle includes an unused component`);
 	rows.push({
 		entry: name,
 		minifiedBytes: code.byteLength,
@@ -77,6 +87,7 @@ writeFileSync(
 		{
 			reactExcluded: true,
 			tool: "esbuild",
+			versions: { esbuild: version, node: process.versions.node, zlib: process.versions.zlib },
 			measurements: rows,
 		},
 		null,
@@ -84,3 +95,22 @@ writeFileSync(
 	)}\n`,
 );
 console.table(rows);
+
+for (const row of rows) {
+	for (const metric of ["minifiedBytes", "gzipBytes"]) {
+		const previous = baseline[row.entry]?.[metric];
+		if (!Number.isSafeInteger(previous) || previous <= 0) {
+			throw new Error(`${row.entry}: missing or invalid ${metric} in size-baseline.json`);
+		}
+		const current = row[metric];
+		const growth = (current - previous) * 100;
+		const percent = (growth / previous).toFixed(2);
+		const measurement = `${row.entry} ${metric}: ${previous} → ${current} bytes (+${percent}%)`;
+		if (growth > previous * FAIL_PERCENT) {
+			console.error(`FAIL ${measurement} exceeds the ${FAIL_PERCENT}% budget. Review the bundle before updating size-baseline.json.`);
+			process.exitCode = 1;
+		} else if (growth > previous * WARN_PERCENT) {
+			console.warn(`WARN ${measurement} exceeds the ${WARN_PERCENT}% warning threshold.`);
+		}
+	}
+}

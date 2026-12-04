@@ -1,0 +1,21 @@
+---
+import Animated from "../../animated.jsx";
+
+const probe = Astro.url.searchParams.get("probe");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Motion Provider Astro fixture</title>
+  </head>
+  <body>
+    <main data-astro-request={probe}>
+      <Animated client:load id="astro-load-animation" />
+      <div style="margin-top: 150vh">
+        <Animated client:visible id="astro-visible-animation" />
+      </div>
+    </main>
+  </body>
+</html>

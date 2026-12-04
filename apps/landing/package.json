@@ -16,18 +16,18 @@
   "dependencies": {
     "@heroui/react": "^3.2.6",
     "@heroui/styles": "^3.2.6",
+    "@motion/ui": "*",
     "@shikijs/core": "^4.5.0",
     "@shikijs/engine-javascript": "^4.5.0",
     "@shikijs/langs": "^4.5.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.48.0",
-    "next": "^16.4.3",
+    "motion-provider": "*",
+    "next": "^16.5.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-error-boundary": "^6.1.6",
-    "tailwind-merge": "^3.7.0",
-    "motion-provider": "*",
-    "@motion/ui": "*"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@motion/typescript-config": "*",

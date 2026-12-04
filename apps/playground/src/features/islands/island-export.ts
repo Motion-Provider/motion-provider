@@ -4,8 +4,8 @@ import type {
   MotionChainConfigProps,
   MotionTextConfigProps,
 } from "motion-provider";
-import { transitions } from "motion-provider/catalog";
 import type { CSSProperties } from "react";
+import { transitions } from "@/lib/catalog";
 import { jsLiteral, jsxAttribute, jsxText } from "@/lib/jsx-source";
 import type { ExportStyling } from "@/types/playground";
 import {

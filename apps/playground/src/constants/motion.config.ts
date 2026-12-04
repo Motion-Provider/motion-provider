@@ -1,9 +1,5 @@
 import type { TransitionKeys } from "motion-provider";
-import {
-  animationModes,
-  delayLogics,
-  transitions,
-} from "motion-provider/catalog";
+import { animationModes, delayLogics, transitions } from "@/lib/catalog";
 import type { ComponentKind, MotionSettings } from "../types/playground";
 
 function option<T extends string>(id: T) {

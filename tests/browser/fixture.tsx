@@ -1,4 +1,4 @@
-import { Profiler, StrictMode } from "react";
+import { Profiler, StrictMode, useEffect } from "react";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import animations from "../../packages/motion-provider/dist/constants/animations.js";
 import transitions from "../../packages/motion-provider/dist/constants/transitions.js";
@@ -11,7 +11,6 @@ import {
   MotionImage,
   MotionLink,
   MotionText,
-  useController,
 } from "../../packages/motion-provider/dist/index.js";
 
 const host = document.getElementById("root") as HTMLElement;
@@ -19,16 +18,19 @@ let root: Root | undefined;
 const metrics = {
   commits: 0,
   completions: 0,
-  indices: [] as number[],
+  lifecycleRevision: -1,
   navigations: [] as string[],
   errors: [] as string[],
 };
 const controller = createController();
 const svg = (color: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="${color}"/></svg>`)}`;
-const images = [svg("red"), svg("blue")];
+const images = [svg("red"), svg("blue")] as const;
 function Suite({ name, revision = 0 }: { name: string; revision?: number }) {
-  const hookController = useController();
+  useEffect(() => {
+    if (name === "lifecycle") metrics.lifecycleRevision = revision;
+  }, [name, revision]);
+
   const common = {
     onMotionError: (error: Error) => metrics.errors.push(error.message),
   };
@@ -192,7 +194,7 @@ function Suite({ name, revision = 0 }: { name: string; revision?: number }) {
               duration: 0.12,
             }}
             config={{
-              img: images[revision % 2]!,
+              img: images[revision % 2 === 0 ? 0 : 1],
               pieces: 4,
               duration: 0.01,
               fn: "hover",
@@ -294,6 +296,9 @@ Object.assign(window, {
         >
           Hydrated
         </MotionContainer>,
+        {
+          onRecoverableError: (error) => metrics.errors.push(String(error)),
+        },
       );
     },
   },

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as presets from "motion-provider/presets";
 import { createMotionConfig, createMotionRegistry } from "../../packages/motion-provider/dist/config.js";
 import animations from "../../packages/motion-provider/dist/constants/animations.js";
 import delays from "../../packages/motion-provider/dist/constants/delays.js";
@@ -17,12 +18,13 @@ import {
 import { splitText } from "../../packages/motion-provider/dist/internal/text.js";
 import { calculateDelay, calculateDelays } from "../../packages/motion-provider/dist/utils.js";
 
-test("all 70 source presets and 30 transitions compile", () => {
-	assert.equal(Object.keys(animations).length, 70);
-	for (const definition of Object.values(animations))
-		assert.doesNotThrow(() => compileTracks(compileAnimation(definition)));
-	for (const timing of Object.values(transitions))
-		assert.doesNotThrow(() => resolveTiming(timing));
+test("the public presets match the registry and all animations and transitions compile", () => {
+	const { defaultAnimation, ...namedPresets } = presets;
+	assert.deepEqual(animations, { ...namedPresets, default: defaultAnimation });
+	for (const [name, definition] of Object.entries(animations))
+		assert.doesNotThrow(() => compileTracks(compileAnimation(definition)), name);
+	for (const [name, timing] of Object.entries(transitions))
+		assert.doesNotThrow(() => resolveTiming(timing), name);
 });
 test("timing preserves zero and converts seconds exactly", () => {
 	const t = resolveTiming({
