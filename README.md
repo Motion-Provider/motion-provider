@@ -33,7 +33,9 @@
 </p>
 
 <center>
-Motion Provider is an open-source animation library for React and the DOM. It provides typed animation presets, React components, and playback controls built on the Web Animations API(WAAPI).
+  <p>
+    Motion Provider is an open-source animation library for React and the DOM. It provides typed animation presets, React components, and playback controls built on the Web Animations API(WAAPI).
+  </p>
 </center>
 
 ## Install the library
