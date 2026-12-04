@@ -1,4 +1,4 @@
-<h1 align="center"><img width="50" height="50" alt="Motion Provider logo" src="./public/brand-lockup.png" /><br />Motion Provider (Beta)</h1>
+<h1 align="center"><img width="450" alt="Motion Provider logo" src="./public/brand-lockup.png" /><br />Motion Provider (Beta)</h1>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/dm/motion-provider?color=A36439&label=npm" alt="npm downloads per month"></a>
