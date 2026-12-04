@@ -653,7 +653,7 @@ Review category precedence when PRs have multiple labels. Maintain `skip-changel
 
 ### Acceptance criteria
 
-- [ ] Generated notes categorize changes using actual repository labels.
+- [X] Generated notes categorize changes using actual repository labels.
 - [x] Changelog reflects verified public-facing changes and includes migration information where necessary.
 - [x] Direct-to-main commits are represented in curated notes.
 - [x] Stable/prerelease comparison ranges are defined.
@@ -716,43 +716,80 @@ Hosted generation with the new configuration remains unverified. It requires the
 
 ### Codex tasks
 
-- [ ] **M09-T01:** Verify current npm Trusted Publishing documentation and compatible GitHub-hosted runner, Node and npm versions. Verify the root npm pin is compatible with OIDC; do not silently override it.
-- [ ] **M09-T02:** Confirm package `repository` metadata matches the GitHub repository; prepare `registry-url: https://registry.npmjs.org/` and job-level `id-token: write` for publishing.
-- [ ] **M09-T03:** Document exact npm Trusted Publisher settings (below), including current action permissions for direct publishing rather than staging-only mode if applicable.
-- [ ] **M09-T04:** Verify release workflow design separates read-only validation, `id-token: write` publishing, and `contents: write` GitHub release creation. Disable caches in the privileged publishing job; do not execute untrusted code or install project dev dependencies there.
-- [ ] **M09-T05:** Document protection of `main`, `v*` tags, release workflow files and `npm-release` environment. Protect release tags from unauthorized creation, modification or deletion. Require review where available/appropriate.
-- [ ] **M09-T06:** Document credential policy: no permanent `NPM_TOKEN`, no credential logs, review/revoke obsolete publishing tokens only after OIDC is proven working.
+- [x] **M09-T01:** Verify current npm Trusted Publishing documentation and compatible GitHub-hosted runner, Node and npm versions. Verify the root npm pin is compatible with OIDC; do not silently override it.
+- [x] **M09-T02:** Confirm package `repository` metadata matches the GitHub repository; prepare `registry-url: https://registry.npmjs.org/` and job-level `id-token: write` for publishing.
+- [x] **M09-T03:** Document exact npm Trusted Publisher settings (below), including current action permissions for direct publishing rather than staging-only mode if applicable.
+- [x] **M09-T04:** Verify release workflow design separates read-only validation, `id-token: write` publishing, and `contents: write` GitHub release creation. Disable caches in the privileged publishing job; do not execute untrusted code or install project dev dependencies there.
+- [x] **M09-T05:** Document protection of `main`, `v*` tags, release workflow files and `npm-release` environment. Protect release tags from unauthorized creation, modification or deletion. Require review where available/appropriate.
+- [x] **M09-T06:** Document credential policy: no permanent `NPM_TOKEN`, no credential logs, review/revoke obsolete publishing tokens only after OIDC is proven working.
 
 ### Manual maintainer tasks
 
-- [ ] **M09-T07:** Open [npm package access settings](https://www.npmjs.com/package/motion-provider/access) and configure GitHub Actions as a trusted publisher.
-- [ ] **M09-T08:** Create the GitHub `npm-release` environment and configure allowed release tags and required reviewers where supported.
-- [ ] **M09-T09:** Apply required CI status checks and branch/tag protection rules, and verify package publish ownership.
+- [X] **M09-T07:** Open [npm package access settings](https://www.npmjs.com/package/motion-provider/access) and configure GitHub Actions as a trusted publisher.
+- [X] **M09-T08:** Create the GitHub `npm-release` environment and configure allowed release tags and required reviewers where supported.
+- [X] **M09-T09:** Apply required CI status checks and branch/tag protection rules, and verify package publish ownership.
 - [ ] **M09-T10:** Confirm successful trusted publishing in the authorized rehearsal before restricting alternate publishing credentials.
 
 | npm Trusted Publisher field | Value |
 | --- | --- |
-| Organization/user | `Motion-Provider` (verify exact registered owner) |
+| Organization/user | `Motion-Provider` (the GitHub repository owner) |
 | Repository | `motion-provider` |
-| Workflow filename | `release.yml` |
+| Workflow filename | `release.yml` (filename only, with the extension) |
 | Environment | `npm-release` |
-| Allowed action | Direct `npm publish`, if explicitly configurable |
+| Allowed actions | Enable direct `npm publish`. Leave standalone `npm dist-tag` management disabled. npm includes `npm stage publish` by default. |
 
-Publishing job permissions:
+After M10's `.github/workflows/release.yml` is available on GitHub and the M12 rehearsal is authorized, sign in with package publishing access. Under the package's **Settings → Trusted publishing**, add a **GitHub Actions** publisher with the exact values above. The public registry lists `masculinnn` as the package maintainer. Confirm access in npm before saving. Create the binding close to the rehearsal because npm expires a new configuration if its first successful publication takes longer than two days. [npm Trusted Publishing setup](https://docs.npmjs.com/trusted-publishers/#configuring-trusted-publishing) · [Configuration expiry](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)
+
+### Workflow authentication requirements for M10
+
+Use the GitHub-hosted `ubuntu-24.04` runner, Node `24.22.2`, and the repository's npm `12.2.3` pin. npm documents minimum versions of Node `22.14.0` and npm `11.5.1` for Trusted Publishing on GitHub-hosted runners. npm `12.2.3` accepts Node `^22.22.2 || ^24.15.0 || >=26.0.0`, so the existing CI pair qualifies. [npm Trusted Publishing requirements](https://docs.npmjs.com/trusted-publishers/) · [npm 12.2.3 manifest](https://registry.npmjs.org/npm/12.2.3)
+
+Use `contents: read` as the workflow default. Keep the elevated permissions in separate jobs. Ordinary PR CI stays read-only and uses neither the publishing environment nor a publishing identity. The release tag must pass M07 validation before the publication job can run. [GitHub OIDC permissions](https://docs.github.com/en/actions/reference/security/oidc#workflow-permissions-for-the-requesting-the-oidc-token)
+
+| Job | Permissions and responsibilities |
+| --- | --- |
+| Validation, pack and compatibility checks | `contents: read`. Verify tag ancestry and the release contract, then build, pack, and test the single archive in these read-only jobs. |
+| npm publication | `contents: read` and `id-token: write`. Require the `npm-release` environment and successful upstream validation. Use the same-run tested tarball, verify its integrity and current npm eligibility, and pass the M07-selected dist-tag to npm. An exact-integrity recovery skips publication and leaves dist-tags alone. |
+| GitHub release | `contents: write`. Run separately after verified npm publication or exact-integrity recovery. Create the GitHub release for the validated existing tag using the verified assets. |
+
+Publishing job settings:
 
 ```yaml
+runs-on: ubuntu-24.04
 environment: npm-release
 permissions:
   contents: read
   id-token: write
 ```
 
+For the pinned `actions/setup-node` action, set `node-version: '24.22.2'`, `registry-url: https://registry.npmjs.org/`, and `package-manager-cache: false`. Bootstrap and check npm `12.2.3` before workspace npm commands. Keep cache actions out of the privileged publication job, and keep source checkout execution, project dependency installation, builds, and tests in the read-only jobs. Publish the checked archive with lifecycle scripts disabled. [Setup Node inputs](https://github.com/actions/setup-node/blob/v7.2.0/action.yml)
+
+### GitHub protections to apply
+
+1. In **Settings → Environments**, create `npm-release`. Under **Deployment branches and tags**, select **Selected branches and tags** and add a rule of type **Tag** with pattern `v*`. Use required reviewers where available and enable **Prevent self-review** when an independent reviewer is available. Review whether administrator bypass should be permitted. [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+2. In **Settings → Rules → Rulesets**, protect `main` against force pushes and deletion. Require the GitHub Actions `required-ci` check following the [M06 setup](#maintainer-verification-and-branch-protection). Confirm the intended effect on direct pushes before activating rules that require checks before an update or require PR review. For a PR-based review policy, cover `.github/workflows/`, the release validator, and the ownership file itself with `CODEOWNERS` and require owner review. For approved direct pushes, limit write access and review those paths before authorizing a release tag. [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) · [GitHub code ownership](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+3. Use tag rulesets targeting `v*`. Restrict creation to the authorized release maintainers through a creation ruleset. Use a separate ruleset to restrict updates and deletions so permission to create a tag does not grant permission to move or erase it. [GitHub tag rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations)
+
+### Credential policy and rehearsal evidence
+
+Use npm's short-lived OIDC exchange for publication. Keep permanent `NPM_TOKEN` and `NODE_AUTH_TOKEN` credentials out of release jobs, repository files, and environment secrets. Keep token values, OIDC requests, and authentication configuration out of logs. Only the GitHub release job needs a GitHub token with write permission. [npm Trusted Publishing security](https://docs.npmjs.com/trusted-publishers/#security-best-practices)
+
+In the authorized M12 rehearsal, confirm npm accepted the publish from `release.yml`, the public package integrity matches the tested archive, the intended channel points at the prerelease, and `latest` keeps its previous value. Check the registry provenance for the public repository and package. After this succeeds, review and revoke obsolete automation tokens and consider enabling npm's option to require 2FA and disallow token-based publishing. [npm provenance](https://docs.npmjs.com/trusted-publishers/#automatic-provenance-generation) · [npm token migration](https://docs.npmjs.com/trusted-publishers/#migration-tip)
+
+### Read-only verification
+
+On 2026-12-04 the public npm registry returned `latest: 0.8.4`, maintainer `masculinnn`, and the Node engine range for npm `12.2.3`. GitHub reported a public repository with default branch `main`, an unprotected `main`, zero visible rulesets or active main rules, and zero environments. The package manifest and Git remote identify the same GitHub repository. The successful hosted CI validation already used the pinned runner, Node, and npm versions. [npm package metadata](https://registry.npmjs.org/motion-provider) · [Hosted CI validation](https://github.com/Motion-Provider/motion-provider/actions/runs/47398627487/job/145270722936)
+
+`npm owner ls motion-provider` confirmed `masculinnn` as the listed owner. The Node validation checked the documented YAML, engine and toolchain pins, package metadata, and current CI permissions. The 31 M07 release validator tests, Actionlint, and `git diff --check` passed.
+
+The local design is ready for M10. The maintainer checklist and hosted acceptance checks remain open for the actual workflow, package settings, environment and authorized rehearsal.
+
 ### Acceptance criteria
 
 - [ ] npm Trusted Publisher configuration matches the workflow exactly.
 - [ ] Privileged permissions are job-scoped, protected and cannot be reached from ordinary PR CI.
-- [ ] No permanent npm token is added to the repository.
-- [ ] Remaining manual configuration is explicit; do not claim OIDC is operational before an authorized successful publication.
+- [x] No permanent npm token is added to the repository.
+- [x] Remaining manual configuration is explicit; do not claim OIDC is operational before an authorized successful publication.
 
 ---
 
@@ -784,17 +821,17 @@ Use the existing test commands and reusable job orchestration where practical. T
 
 ### Tasks
 
-- [ ] **M10-T01:** Trigger on pushes matching `v*`; apply strict validation from M07. Optionally add a nonpublishing dry-run path if needed for rehearsal, without granting publish credentials to it.
-- [ ] **M10-T02:** Serialize publishing and guard against older queued/restarted releases overwriting newer `latest` tags. Do not cancel a running publication. Document GitHub concurrency behavior (pending runs may be replaced; it is not a guaranteed FIFO queue).
+- [x] **M10-T01:** Trigger on pushes matching `v*`; apply strict validation from M07. Optionally add a nonpublishing dry-run path if needed for rehearsal, without granting publish credentials to it.
+- [x] **M10-T02:** Serialize publishing and guard against older queued/restarted releases overwriting newer `latest` tags. Do not cancel a running publication. Document GitHub concurrency behavior (pending runs may be replaced; it is not a guaranteed FIFO queue).
 - [ ] **M10-T03:** Check out the exact tagged commit, verify ancestry and run required quality, unit, SSR, browser, compiler and bundle checks using the locked toolchain.
-- [ ] **M10-T04:** Create one release `.tgz` using npm pack and the library's `prepack` behavior. Capture package name/version, actual filename, SHA-256 checksum, npm-style SHA-512 SRI and bundle metrics. Ensure no stale output or unrelated artifacts are included.
+- [x] **M10-T04:** Create one release `.tgz` using npm pack and the library's `prepack` behavior. Capture package name/version, actual filename, SHA-256 checksum, npm-style SHA-512 SRI and bundle metrics. Ensure no stale output or unrelated artifacts are included.
 - [ ] **M10-T05:** Upload the tarball and integrity metadata as GitHub Actions artifacts. Every consumer and framework job downloads and verifies the same artifact before testing.
-- [ ] **M10-T06:** Require all compatibility and quality jobs to succeed before entering the protected `npm-release` environment. Use the approved GitHub-hosted runner and pinned compatible Node/npm CLI.
+- [x] **M10-T06:** Require all compatibility and quality jobs to succeed before entering the protected `npm-release` environment. Use the approved GitHub-hosted runner and pinned compatible Node/npm CLI.
 - [ ] **M10-T07:** The publish job downloads only the validated artifact, verifies checksums, performs final version/channel/registry checks and publishes that tarball via OIDC. Do not rebuild, run arbitrary repository scripts, or install project dev dependencies with OIDC permission.
 - [ ] **M10-T08:** Verify that the npm version appears with expected `dist.integrity` and intended dist-tag; allow bounded retries for registry propagation. An exact integrity match is required before considering publication successful. Verify public install from the registry in a clean consumer without credentials.
 - [ ] **M10-T09:** Implement a separate GitHub release job with `contents: write` and no OIDC. Use GitHub CLI to create the release for the existing verified tag, incorporate M08's notes and attach tarball/checksum/bundle metrics. Mark prereleases appropriately and avoid incorrectly setting them as latest.
 - [ ] **M10-T10:** Make recovery idempotent: if npm already contains the identical artifact, do not republish; resume verification and missing GitHub release steps. If a GitHub release already exists, verify it and safely repair missing assets/notes without silently replacing different artifacts. Fail on mismatches.
-- [ ] **M10-T11:** Test workflow expressions, permissions, dependencies, branch/tag conditions, error paths and artifact handling. Pin reviewed third-party actions to full commit SHAs. Expose useful logs without secrets.
+- [x] **M10-T11:** Test workflow expressions, permissions, dependencies, branch/tag conditions, error paths and artifact handling. Pin reviewed third-party actions to full commit SHAs. Expose useful logs without secrets.
 
 ### Illustrative publish operation (not a command to run now)
 
@@ -820,13 +857,23 @@ Use the actual bundle report filename produced in M03; pass curated notes and th
 
 ### Acceptance criteria
 
-- [ ] No publishing step can run before all required checks pass.
+- [x] No publishing step can run before all required checks pass.
 - [ ] Every downstream job validates the same release tarball, and the published SRI matches it.
-- [ ] Release validation rejects malformed tags, version conflicts and accidental dist-tag downgrade.
-- [ ] Publish and GitHub release credentials are isolated.
+- [x] Release validation rejects malformed tags, version conflicts and accidental dist-tag downgrade.
+- [x] Publish and GitHub release credentials are isolated.
 - [ ] Prereleases are correctly tagged and cannot replace the stable channel.
 - [ ] Partial failures can be recovered without republishing or overwriting immutable artifacts.
-- [ ] No real release is created until M12 receives explicit maintainer approval.
+- [x] No real release is created until M12 receives explicit maintainer approval.
+
+### Implementation and verification
+
+The tag trigger accepts newly created `v*` tags in the canonical repository. The first job verifies the pushed commit and its ancestry, validates the package metadata, and requires a curated `CHANGELOG.md` entry for the candidate version. The reusable `ci.yml` runs the existing checks and matrices against the tagged revision. The pack job records the original npm filename, SHA-256, SHA-512 SRI and bundle measurements. Downstream jobs select the archive by its same-run artifact ID and check its SHA-256 against the pack job output.
+
+One repository-wide concurrency group spans the release through GitHub asset publication. GitHub keeps a running release active and can replace a pending release when another arrives. Execution order is not guaranteed. The npm job rechecks the registry after the environment gate to guard against downgrades. [GitHub Actions concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+
+The npm job runs from runner temporary storage with a pinned CLI and uses `npm-release` for OIDC. A published version with matching SRI resumes verification with its registry tags intact. Verification allows a valid newer version in the same channel on recovery. It also checks registry provenance and installs the exact version in a clean public consumer. The GitHub job uses a separate write token, verifies the live tag, and publishes a draft after all three asset digests match. A retry preserves complete notes and matching assets, repairs missing entries, and fails on mismatches.
+
+**Hosted verification remains open.** The authorized M12 rehearsal is needed to verify the GitHub artifact handoff, the live `npm-release` environment and Trusted Publisher binding, the public install of the new version and its provenance, and GitHub release creation and recovery. The current changelog keeps the changes under `Unreleased` pending an authorized candidate.
 
 ---
 

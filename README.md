@@ -1,4 +1,4 @@
-<h1 align="center"><img width="450" alt="Motion Provider logo" src="./public/brand-lockup.png" /><br />Motion Provider (Beta)</h1>
+<h1 align="center"><img width="450" alt="Motion Provider logo" src="./public/brand-lockup.png" />
 
 <p align="center">
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/dm/motion-provider?color=A36439&label=npm" alt="npm downloads per month"></a>
@@ -6,9 +6,9 @@
   <img alt="NPM License" src="https://img.shields.io/npm/l/motion-provider?color=D1C311">
 </p>
 
-Motion Provider is an open-source animation library for React and the DOM. It provides typed animation presets, React components, and playback controls built on the Web Animations API.
-
-> This beta is under active development. Production use is discouraged.
+<center>
+Motion Provider is an open-source animation library for React and the DOM. It provides typed animation presets, React components, and playback controls built on the Web Animations API(WAAPI).
+</center>
 
 ## Install the library
 
