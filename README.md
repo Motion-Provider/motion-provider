@@ -32,6 +32,8 @@
   <img src="https://img.shields.io/badge/ESM-supported-F7DF1E" alt="ESM Support">
 </p>
 
+## Motion Provider 
+
 <center>
   <p>
     Motion Provider is an open-source animation library for React and the DOM. It provides typed animation presets, React components, and playback controls built on the Web Animations API(WAAPI).
