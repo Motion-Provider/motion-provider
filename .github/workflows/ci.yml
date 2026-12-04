@@ -6,6 +6,20 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        required: true
+    outputs:
+      artifact-id:
+        value: ${{ jobs.pack.outputs.artifact-id }}
+      filename:
+        value: ${{ jobs.pack.outputs.filename }}
+      sha256:
+        value: ${{ jobs.pack.outputs.sha256 }}
+      integrity:
+        value: ${{ jobs.pack.outputs.integrity }}
 
 permissions:
   contents: read
@@ -60,7 +74,9 @@ jobs:
         run: npm run build -w motion-provider
       - name: Read-only Biome checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run lint -w motion-provider
+        run: |
+          npm run lint -w motion-provider
+          npm exec -- biome check scripts/src/validate-release.mjs scripts/src/prepare-release-notes.mjs
       - name: Typecheck library and public type fixtures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -75,7 +91,7 @@ jobs:
           npm run --silent test:core -w @motion/tests | tee tests/out/core.tap
       - name: Release validator tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --test tests/release/validate-release.test.mjs
+        run: node --test tests/release/*.test.mjs
       - name: React Compiler and client boundaries
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:compiler -w motion-provider
@@ -126,26 +142,67 @@ jobs:
 
   pack:
     name: Pack library
+    needs: [validation, browser]
+    if: ${{ !cancelled() && (!inputs.release || (needs.validation.result == 'success' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      filename: ${{ steps.archive.outputs.filename }}
+      sha256: ${{ steps.archive.outputs.sha256 }}
+      integrity: ${{ steps.archive.outputs.integrity }}
     steps:
-      - *checkout
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ inputs.release && '0' || '1' }}
       - *setup-node
       - *install-npm
       - *install-dependencies
       - name: Build and pack with the library prepack hook
+        id: archive
         run: |
           artifact_dir="$RUNNER_TEMP/packed-provider"
           mkdir "$artifact_dir"
-          npm pack -w motion-provider --pack-destination "$artifact_dir"
-          cd "$artifact_dir"
-          archives=(*.tgz)
-          test "${#archives[@]}" -eq 1
-          mv -- "${archives[0]}" motion-provider.tgz
-          sha256sum motion-provider.tgz | tee SHA256SUMS
-      - name: Upload tarball and SHA-256 checksum
+          npm pack -w motion-provider --json --pack-destination "$artifact_dir" > "$RUNNER_TEMP/pack.json"
+          node --input-type=module - "$artifact_dir" <<'JS'
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import semver from 'semver';
+
+          const dir = process.argv[2];
+          const manifest = JSON.parse(readFileSync('packages/motion-provider/package.json', 'utf8'));
+          const packs = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, 'pack.json'), 'utf8'));
+          if (Object.keys(packs).join() !== 'motion-provider') throw new Error('Expected exactly one packed workspace.');
+          const pack = packs['motion-provider'];
+          const { name, version, filename, integrity, files } = pack;
+          if (name !== 'motion-provider' || version !== manifest.version ||
+              semver.valid(version) !== version || filename !== `${name}-${version}.tgz` ||
+              readdirSync(dir).join() !== filename ||
+              files.some(({ path }) => !/^(?:package\.json|README\.md|LICENSE|dist\/.+\.(?:js|d\.ts)(?:\.map)?|src\/.+\.tsx?)$/.test(path))) {
+            throw new Error('npm packed unexpected files or package metadata.');
+          }
+          const archive = readFileSync(join(dir, filename));
+          const sha256 = createHash('sha256').update(archive).digest('hex');
+          if (integrity !== `sha512-${createHash('sha512').update(archive).digest('base64')}`) {
+            throw new Error('npm pack SRI does not match the archive.');
+          }
+          writeFileSync(join(dir, 'SHA256SUMS.txt'), `${sha256}  ${filename}\n`);
+          writeFileSync(join(dir, 'package-integrity.json'), JSON.stringify({ name, version, filename, sha256, integrity }, null, 2) + '\n');
+          appendFileSync(process.env.GITHUB_OUTPUT, `filename=${filename}\nsha256=${sha256}\nintegrity=${integrity}\n`);
+          console.log(`Packed ${name}@${version}: ${sha256} / ${integrity}`);
+          JS
+      - name: Validate release archive and registry eligibility
+        if: ${{ inputs.release }}
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.filename }}
+        run: node scripts/src/validate-release.mjs --tarball "$RUNNER_TEMP/packed-provider/$ARCHIVE"
+      - name: Measure the packaged build
+        run: |
+          node scripts/src/size.mjs
+          cp packages/motion-provider/out/bunle-sizes.json "$RUNNER_TEMP/packed-provider/bundle-sizes.json"
+      - name: Upload tarball, integrity metadata, and bundle metrics
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -196,10 +253,16 @@ jobs:
       - &verify-tarball
         name: Verify the packed tarball
         working-directory: ${{ runner.temp }}/packed-provider
-        run: sha256sum --strict --check SHA256SUMS
+        env:
+          ARCHIVE: ${{ needs.pack.outputs.filename }}
+          SHA256: ${{ needs.pack.outputs.sha256 }}
+        run: |
+          printf '%s  %s\n' "$SHA256" "$ARCHIVE" | cmp - SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
       - name: Run isolated consumer
         env:
           MANAGER: ${{ matrix.manager }}
+          ARCHIVE: ${{ needs.pack.outputs.filename }}
         run: |
           mkdir -p tests/out
           node_args=()
@@ -207,7 +270,7 @@ jobs:
             node_args+=(--node "$CONSUMER_NODE")
           fi
           npm run test:distribution -w @motion/tests -- \
-            "$RUNNER_TEMP/packed-provider/motion-provider.tgz" "$MANAGER" "${node_args[@]}" \
+            "$RUNNER_TEMP/packed-provider/$ARCHIVE" "$MANAGER" "${node_args[@]}" \
             2>&1 | tee tests/out/consumer.log
       - name: Upload consumer report
         if: ${{ !cancelled() }}
@@ -239,10 +302,11 @@ jobs:
       - name: Run framework production checks
         env:
           FRAMEWORK: ${{ matrix.framework }}
+          ARCHIVE: ${{ needs.pack.outputs.filename }}
         run: |
           mkdir -p tests/out
           npm run test:frameworks -w @motion/tests -- \
-            "$RUNNER_TEMP/packed-provider/motion-provider.tgz" "$FRAMEWORK" \
+            "$RUNNER_TEMP/packed-provider/$ARCHIVE" "$FRAMEWORK" \
             2>&1 | tee tests/out/framework.log
       - name: Upload framework report
         if: ${{ !cancelled() }}

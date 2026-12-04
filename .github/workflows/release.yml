@@ -1,0 +1,387 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motion-provider-npm-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: '24.22.2'
+  NPM_VERSION: '12.2.3'
+  REGISTRY: https://registry.npmjs.org/
+
+jobs:
+  validate:
+    name: Validate release tag and prepare notes
+    if: ${{ github.repository == 'Motion-Provider/motion-provider' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      dist-tag: ${{ steps.tag.outputs.dist-tag }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+      filename: ${{ steps.tag.outputs.artifact-name }}
+      commit: ${{ steps.commit.outputs.commit }}
+      notes-id: ${{ steps.notes.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - &setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - &install-npm
+        name: Install pinned npm
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --global "npm@$NPM_VERSION" --registry "$REGISTRY" --ignore-scripts --no-audit --no-fund
+          test "$(npm --version)" = "$NPM_VERSION"
+      - name: Confirm checkout matches the pushed commit
+        id: commit
+        run: |
+          commit="$(git rev-parse --verify "HEAD^{commit}")"
+          test "$commit" = "$(git rev-parse --verify "$GITHUB_SHA^{commit}")"
+          printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      - name: Validate tag, package metadata and ancestry
+        id: tag
+        run: node scripts/src/validate-release.mjs --prepare
+      - name: Prepare curated notes and comparison tag
+        run: node scripts/src/prepare-release-notes.mjs --tag "$GITHUB_REF_NAME" --output "$RUNNER_TEMP/release-notes.json"
+      - name: Upload notes input
+        id: notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-notes.json
+          if-no-files-found: error
+          retention-days: 14
+
+  checks:
+    name: Test release and package
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  publish:
+    name: Publish tested tarball to npm
+    needs: [validate, checks]
+    if: >-
+      ${{ success() && needs.validate.outputs.notes-id != '' &&
+          needs.checks.outputs.filename == needs.validate.outputs.filename &&
+          needs.checks.outputs.artifact-id != '' && needs.checks.outputs.sha256 != '' &&
+          needs.checks.outputs.integrity != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      mode: ${{ steps.registry.outputs.mode }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - *install-npm
+      - &download-package
+        name: Download the tested package by artifact ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.checks.outputs.artifact-id }}
+          path: ${{ runner.temp }}/packed-provider
+      - &verify-package
+        name: Verify the tested package
+        working-directory: ${{ runner.temp }}/packed-provider
+        env:
+          ARCHIVE: ${{ needs.validate.outputs.filename }}
+          SHA256: ${{ needs.checks.outputs.sha256 }}
+        run: |
+          printf '%s  %s\n' "$SHA256" "$ARCHIVE" | cmp - SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
+      - &verify-tag
+        name: Verify the live GitHub tag still points to the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.validate.outputs.commit }}
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+
+          const { GITHUB_REPOSITORY, GITHUB_REF_NAME, COMMIT } = process.env;
+          function get(path) {
+            return JSON.parse(execFileSync('gh', ['api', 'repos/' + GITHUB_REPOSITORY + path], { encoding: 'utf8' }));
+          }
+          let { object } = get('/git/ref/tags/' + GITHUB_REF_NAME);
+          for (let depth = 0; object?.type === 'tag' && depth < 10; depth++) {
+            ({ object } = get('/git/tags/' + object.sha));
+          }
+          if (object?.type !== 'commit' || object.sha !== COMMIT) throw new Error('Release tag changed or is invalid.');
+          JS
+      - name: Recheck npm eligibility and publish or recover
+        id: registry
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          DIST_TAG: ${{ needs.validate.outputs.dist-tag }}
+          ARCHIVE: ${{ needs.validate.outputs.filename }}
+          INTEGRITY: ${{ needs.checks.outputs.integrity }}
+          REGISTRY_ACTION: publish
+        run: &registry |
+          export NPM_MODULE_ROOT
+          NPM_MODULE_ROOT="$(npm root --global)"
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { createRequire } from 'node:module';
+          import { join } from 'node:path';
+          import { setTimeout } from 'node:timers/promises';
+
+          const { VERSION, DIST_TAG, ARCHIVE, INTEGRITY, REGISTRY, RUNNER_TEMP, GITHUB_OUTPUT, REGISTRY_ACTION, VERIFY_MODE } = process.env;
+          // Use the pinned npm CLI's SemVer without installing project dependencies.
+          const semver = createRequire(join(process.env.NPM_MODULE_ROOT, 'npm', 'package.json'))('semver');
+          const name = 'motion-provider';
+          const match = VERSION.match(/^\d+\.\d+\.\d+(?:-(alpha|beta|rc)\.\d+)?$/);
+          const channel = { alpha: 'alpha', beta: 'beta', rc: 'next' };
+          if (!match || semver.valid(VERSION) !== VERSION || DIST_TAG !== (channel[match[1]] ?? 'latest') ||
+              ARCHIVE !== name + '-' + VERSION + '.tgz' || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(INTEGRITY)) {
+            throw new Error('Invalid validated release identity.');
+          }
+          function output(key, value) {
+            appendFileSync(GITHUB_OUTPUT, key + '=' + value + '\n');
+          }
+          async function getPackage() {
+            const response = await fetch(new URL(name, REGISTRY), {
+              headers: { accept: 'application/json', 'cache-control': 'no-cache' },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10_000),
+            }).catch((error) => {
+              if (REGISTRY_ACTION !== 'verify') throw error;
+            });
+            if (!response || (REGISTRY_ACTION === 'verify' &&
+                ([404, 429].includes(response.status) || response.status >= 500))) return undefined;
+            if (response.status !== 200) throw new Error('npm registry returned HTTP ' + response.status);
+            const data = await response.json();
+            const versions = Object.entries(data.versions ?? {});
+            const tags = data['dist-tags'];
+            if (data.name !== name || !versions.length ||
+                versions.some(([version, manifest]) => !semver.valid(version) || manifest?.version !== version) ||
+                !tags || typeof tags !== 'object' || Array.isArray(tags)) {
+              throw new Error('Invalid npm package metadata.');
+            }
+            const version = Object.hasOwn(data.versions, VERSION) ? data.versions[VERSION] : undefined;
+            if (version && version.dist?.integrity !== INTEGRITY) {
+              throw new Error('Published version has different SHA-512 integrity.');
+            }
+            const current = Object.hasOwn(tags, DIST_TAG) ? tags[DIST_TAG] : undefined;
+            if (current !== undefined && (!semver.valid(current) || !Object.hasOwn(data.versions, current))) {
+              throw new Error('Invalid registry version for ' + DIST_TAG);
+            }
+            return { version, current, versions };
+          }
+
+          if (REGISTRY_ACTION === 'publish') {
+            const archive = join(RUNNER_TEMP, 'packed-provider', ARCHIVE);
+            const sri = 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64');
+            if (sri !== INTEGRITY) throw new Error('Release tarball failed SRI verification.');
+            const { version, current, versions } = await getPackage();
+            if (version) {
+              console.log('Exact artifact is already published. Recovering without changing npm tags.');
+              output('mode', 'recover');
+            } else {
+              if ((current && !semver.gt(VERSION, current)) ||
+                  (DIST_TAG === 'latest' && versions.some(([v]) => !semver.prerelease(v) && semver.gt(v, VERSION)))) {
+                throw new Error('Release would downgrade ' + DIST_TAG);
+              }
+              execFileSync('npm', ['publish', archive, '--registry', REGISTRY, '--access', 'public',
+                '--tag', DIST_TAG, '--ignore-scripts'], { stdio: 'inherit' });
+              output('mode', 'published');
+            }
+          } else if (REGISTRY_ACTION === 'verify') {
+            if (!['published', 'recover'].includes(VERIFY_MODE)) throw new Error('Unknown publication result.');
+            for (let attempt = 1; attempt <= 8; attempt++) {
+              const { version, current } = (await getPackage()) ?? {};
+              const superseded = VERIFY_MODE === 'recover' && current && semver.gt(current, VERSION) &&
+                (semver.prerelease(current)?.[0] ?? null) === (semver.prerelease(VERSION)?.[0] ?? null);
+              const provenance = version?.dist?.attestations?.provenance?.predicateType;
+              if (version && typeof provenance === 'string' && provenance.startsWith('https://slsa.dev/provenance/') &&
+                  (current === VERSION || superseded)) {
+                console.log(name + '@' + VERSION + ' verified on npm with ' + DIST_TAG + ' pointing to ' + current);
+                output('latest', String(DIST_TAG === 'latest' && current === VERSION));
+                break;
+              }
+              if (attempt === 8) throw new Error('Expected npm integrity, channel or provenance did not propagate.');
+              console.log('Waiting for npm version, channel and provenance (attempt ' + attempt + '/8).');
+              await setTimeout(10_000);
+            }
+          } else {
+            throw new Error('Unknown registry action.');
+          }
+          JS
+
+  verify:
+    name: Verify npm and install from the public registry
+    needs: [validate, checks, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      latest: ${{ steps.registry.outputs.latest }}
+    steps:
+      - *setup-node
+      - *install-npm
+      - name: Verify npm integrity, channel and provenance
+        id: registry
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          DIST_TAG: ${{ needs.validate.outputs.dist-tag }}
+          ARCHIVE: ${{ needs.validate.outputs.filename }}
+          INTEGRITY: ${{ needs.checks.outputs.integrity }}
+          REGISTRY_ACTION: verify
+          VERIFY_MODE: ${{ needs.publish.outputs.mode }}
+        run: *registry
+      - name: Install and verify registry package in a clean consumer
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          INTEGRITY: ${{ needs.checks.outputs.integrity }}
+        run: |
+          unset NPM_TOKEN NODE_AUTH_TOKEN NPM_ID_TOKEN
+          export NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null
+          consumer="$(mktemp -d "$RUNNER_TEMP/registry-consumer.XXXXXX")"
+          cd "$consumer"
+          npm init --yes > /dev/null
+          npm install "motion-provider@$VERSION" react@19.2.8 --registry "$REGISTRY" --save-exact \
+            --cache "$consumer/.npm-cache" --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { Motion } from 'motion-provider';
+          import { fadeIn } from 'motion-provider/presets';
+          const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const entry = packages['node_modules/motion-provider'];
+          const { VERSION, INTEGRITY, REGISTRY } = process.env;
+          if (entry.version !== VERSION || entry.integrity !== INTEGRITY ||
+              entry.resolved !== REGISTRY + 'motion-provider/-/motion-provider-' + VERSION + '.tgz' ||
+              !Motion || !fadeIn) throw new Error('Installed registry package did not match the tested artifact.');
+          JS
+          npm audit signatures --registry "$REGISTRY" --cache "$consumer/.npm-cache"
+
+  github-release:
+    name: Create or recover GitHub release
+    needs: [validate, checks, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - *setup-node
+      - *download-package
+      - *verify-package
+      - *verify-tag
+      - name: Download curated notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.validate.outputs.notes-id }}
+          path: ${{ runner.temp }}/notes
+      - name: Publish notes and verified assets
+        working-directory: ${{ runner.temp }}/packed-provider
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ needs.validate.outputs.filename }}
+          COMMIT: ${{ needs.validate.outputs.commit }}
+          PRERELEASE: ${{ needs.validate.outputs.prerelease }}
+          LATEST: ${{ needs.verify.outputs.latest }}
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const { GITHUB_REF_NAME: tag, GH_REPO, RUNNER_TEMP, ARCHIVE, COMMIT, PRERELEASE, LATEST } = process.env;
+          const { commit, previousTag, changes, contributors, install } = JSON.parse(
+            readFileSync(join(RUNNER_TEMP, 'notes', 'release-notes.json'), 'utf8'));
+          if (commit !== COMMIT || !changes?.trim() || !install?.trim()) throw new Error('Missing validated release notes.');
+          if (!['true', 'false'].includes(PRERELEASE) || !['true', 'false'].includes(LATEST) ||
+              (PRERELEASE === 'true' && LATEST === 'true')) throw new Error('Invalid GitHub release channel.');
+
+          const base = 'repos/' + GH_REPO + '/releases';
+          const title = 'Motion Provider ' + tag;
+          const paths = [ARCHIVE, 'SHA256SUMS.txt', 'bundle-sizes.json'];
+          const expected = new Map(paths.map((path) => [
+            path, 'sha256:' + createHash('sha256').update(readFileSync(path)).digest('hex'),
+          ]));
+          function gh(...args) {
+            return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+          }
+          function releaseForTag() {
+            const releases = JSON.parse(gh('api', base, '--paginate', '--slurp')).flat()
+              .filter(({ tag_name }) => tag_name === tag);
+            if (releases.length > 1) throw new Error('Multiple GitHub releases for ' + tag);
+            return releases[0];
+          }
+          function missingAssets(release) {
+            const assets = JSON.parse(gh('api', base + '/' + release.id + '/assets', '--paginate', '--slurp')).flat();
+            const missing = new Map(expected);
+            for (const { name, state, digest } of assets) {
+              if (!expected.has(name)) continue;
+              if (!missing.has(name) || state !== 'uploaded' || expected.get(name) !== digest) {
+                throw new Error('Existing GitHub asset differs from the tested release: ' + name);
+              }
+              missing.delete(name);
+            }
+            return [...missing.keys()];
+          }
+          function verifyRelease(release) {
+            if (release?.name !== title || release.prerelease !== (PRERELEASE === 'true')) {
+              throw new Error('Existing GitHub release title or prerelease flag differs.');
+            }
+            if (release.body?.trim() && (!release.body.includes(changes) || !release.body.includes(install))) {
+              throw new Error('Existing GitHub release body differs from the curated notes.');
+            }
+          }
+          function writeNotes() {
+            const generated = previousTag ? JSON.parse(gh('api', base + '/generate-notes', '--method', 'POST',
+              '-f', 'tag_name=' + tag, '-f', 'previous_tag_name=' + previousTag,
+              '-f', 'configuration_file_path=.github/release.yml')).body : '';
+            const file = join(RUNNER_TEMP, 'release-body.md');
+            writeFileSync(file, [changes, generated, contributors, install].filter(Boolean).join('\n\n') + '\n');
+            return file;
+          }
+
+          let release = releaseForTag();
+          if (!release) {
+            gh('release', 'create', tag, '--verify-tag', '--draft', '--title', title,
+              '--notes-file', writeNotes(), '--latest=false', '--prerelease=' + PRERELEASE);
+            release = releaseForTag();
+          }
+          verifyRelease(release);
+          const missing = missingAssets(release);
+          if (!release.body?.trim()) gh('release', 'edit', tag, '--notes-file', writeNotes());
+          if (missing.length) gh('release', 'upload', tag, ...missing);
+          if (missingAssets(release).length) throw new Error('Required GitHub release assets are missing.');
+          if (release.draft) gh('release', 'edit', tag, '--draft=false', '--latest=' + LATEST);
+          release = releaseForTag();
+          verifyRelease(release);
+          if (release.draft || !release.body?.trim()) throw new Error('GitHub release is incomplete.');
+          console.log(release.html_url);
+          JS
