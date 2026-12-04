@@ -1,0 +1,25 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Breaking Changes
+      labels: [breaking-change]
+    - title: New Features
+      labels: [enhancement, feature]
+    - title: Animation Engine
+      labels: [engine, waapi]
+    - title: Performance Improvements
+      labels: [performance]
+    - title: Bug Fixes
+      labels: [bug]
+    - title: TypeScript Improvements
+      labels: [typescript]
+    - title: Framework Integrations
+      labels: [integration]
+    - title: Documentation
+      labels: [documentation]
+    - title: Testing and Infrastructure
+      labels: [testing, ci, infrastructure]
+    - title: Other Changes
+      labels: ['*']

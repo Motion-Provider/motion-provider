@@ -611,13 +611,13 @@ The `main` CI run for `a9c4103` passed all 31 release validator tests on GitHub 
 
 ### Tasks
 
-- [ ] **M08-T01:** Inspect existing release notes, tags and labels. Do not rewrite release history or claim historical changes without evidence.
-- [ ] **M08-T02:** Create `.github/release.yml` with categorized generated notes (configuration below).
-- [ ] **M08-T03:** Document or create missing labels only with authorization; reuse existing equivalent labels where possible.
-- [ ] **M08-T04:** Create `CHANGELOG.md` with an `Unreleased` section and verified version entries. Organize changes under Added, Changed, Fixed, Deprecated, Removed and Security where applicable.
-- [ ] **M08-T05:** Define release notes composition: curated version-specific notes (including migration instructions for breaking changes), GitHub-generated PR notes, contributors and install instructions. Direct commits must be captured in the curated changelog.
-- [ ] **M08-T06:** Specify previous-tag selection for stable and prerelease releases so generated notes have the intended comparison range. Validate the first release/no-previous-tag case.
-- [ ] **M08-T07:** Document release assets: tested `.tgz`, `SHA256SUMS.txt`, bundle-size report; GitHub provides source archives automatically.
+- [x] **M08-T01:** Inspect existing release notes, tags and labels. Do not rewrite release history or claim historical changes without evidence.
+- [x] **M08-T02:** Create `.github/release.yml` with categorized generated notes (configuration below).
+- [x] **M08-T03:** Document or create missing labels only with authorization; reuse existing equivalent labels where possible.
+- [x] **M08-T04:** Create `CHANGELOG.md` with an `Unreleased` section and verified version entries. Organize changes under Added, Changed, Fixed, Deprecated, Removed and Security where applicable.
+- [x] **M08-T05:** Define release notes composition: curated version-specific notes (including migration instructions for breaking changes), GitHub-generated PR notes, contributors and install instructions. Direct commits must be captured in the curated changelog.
+- [x] **M08-T06:** Specify previous-tag selection for stable and prerelease releases so generated notes have the intended comparison range. Validate the first release/no-previous-tag case.
+- [x] **M08-T07:** Document release assets: tested `.tgz`, `SHA256SUMS.txt`, bundle-size report; GitHub provides source archives automatically.
 
 ### Proposed `.github/release.yml`
 
@@ -654,10 +654,57 @@ Review category precedence when PRs have multiple labels. Maintain `skip-changel
 ### Acceptance criteria
 
 - [ ] Generated notes categorize changes using actual repository labels.
-- [ ] Changelog reflects verified public-facing changes and includes migration information where necessary.
-- [ ] Direct-to-main commits are represented in curated notes.
-- [ ] Stable/prerelease comparison ranges are defined.
-- [ ] No fictional release history or unauthorized release creation.
+- [x] Changelog reflects verified public-facing changes and includes migration information where necessary.
+- [x] Direct-to-main commits are represented in curated notes.
+- [x] Stable/prerelease comparison ranges are defined.
+- [x] No fictional release history or unauthorized release creation.
+
+### Release note composition
+
+1. Move the relevant entries from `Unreleased` into the version's changelog section once that version and release date are authorized. Summarize public API changes, deprecations, fixes, and migration instructions at the top of the release notes. Review direct-to-main commits in the same range and capture their public-facing changes here. GitHub generates notes from merged PRs. [GitHub generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)
+2. Append the GitHub-generated PR categories, contributor acknowledgments, and comparison link using the reviewed previous tag. Include direct contributors missing from the generated section after verifying their attribution in the release range. Use curated notes and verified acknowledgments for the bootstrap case below.
+3. Give the exact npm install command for the published version. Substitute the validated release version in `npm install "motion-provider@$VERSION"`. Use the version directly for prerelease instructions so readers get the intended candidate.
+
+### GitHub labels and precedence
+
+The repository already has `enhancement`, `bug`, and `documentation`. They map to New Features, Bug Fixes, and Documentation. The inspected merged PRs had no labels, so their generated entries would use Other Changes. Global exclusions apply first. Put more specific categories earlier in the file to control precedence when labels overlap. Breaking Changes comes before every other category, and Other Changes is last.
+
+The configuration also reserves `skip-changelog`, `breaking-change`, `feature`, `engine`, `waapi`, `performance`, `typescript`, `integration`, `testing`, `ci`, and `infrastructure`. These labels were absent during the audit. A maintainer can authorize their creation as needed. Use the existing `enhancement` label for features, so the `feature` alias is optional. Apply `skip-changelog` only when an item should be omitted from generated notes. [Configuration options](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes#configuration-options)
+
+### Previous tag selection
+
+Use the full Git history. Eligible previous tags follow the M07 format, identify a published release of the package, sort below the target version in SemVer order, and point to an ancestor of the target commit. Check the tagged package version and publication evidence before using a candidate. Select by SemVer precedence. A newer tag date alone is insufficient.
+
+| Target | Comparison start |
+| --- | --- |
+| Stable | Highest eligible stable tag. Include changes introduced during the target version's prereleases in the stable notes. |
+| Prerelease | Highest eligible earlier prerelease with the same `X.Y.Z`, including transitions from alpha to beta or release candidate. Fall back to the highest eligible older stable tag. |
+| No eligible tag | Use the curated changelog, reviewed commits and verified contributors. Leave out the generated comparison and automatic previous-tag selection. Review the reachable history and use the latest verified npm package as the migration baseline when one exists. |
+
+For a selected range, review `git log --first-parent PREVIOUS_TAG..RELEASE_TAG` for direct changes and pass the previous tag explicitly as `previous_tag_name` in the GitHub notes preview. For a first release without a valid previous tag, the two legacy tags in this repository must stay outside that field. `1.0` is an older project tag and `v0.8.1` identifies the private pre-monorepo workspace. Version `0.8.4` is the published npm baseline with no corresponding Git release tag. The curated migration notes compare against that package. [GitHub notes preview API](https://docs.github.com/en/rest/releases/releases#generate-release-notes-content-for-a-release)
+
+### Release assets
+
+| Asset | Contents |
+| --- | --- |
+| `motion-provider-<version>.tgz` | Exact npm archive that passed the consumer and framework checks. |
+| `SHA256SUMS.txt` | SHA-256 checksum for the tested tarball under its uploaded filename. |
+| `bundle-sizes.json` | Measured bundle report from the same candidate. The existing size tool writes it to `packages/motion-provider/out/bunle-sizes.json` before it is attached under the public asset name. |
+| Source ZIP and tarball | GitHub provides source archives for the release tag. Use the tested package archive for npm consumption. |
+
+[GitHub release assets](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+
+### Implementation and verification
+
+**2026-12-04. M08 implementation and local verification completed.** The GitHub audit found zero public releases, two legacy tags, and nine labels. Five merged PRs had no labels. The newest npm version was `0.8.4`, and the repository's `1.0.0` changes therefore remain under `Unreleased`. [GitHub releases](https://github.com/Motion-Provider/motion-provider/releases) · [npm registry](https://registry.npmjs.org/motion-provider)
+
+| Validation | Actual result |
+| --- | --- |
+| Public npm tarball audit | The SHA-512 digests matched registry integrity for `0.8.2`, `0.8.3`, and `0.8.4`. Manifest and file comparisons supported the historical entries and confirmed the UTC publication dates. |
+| Local release YAML and comparison checks | The YAML parsed and matched the proposed taxonomy. Checks passed for existing labels, precedence, exclusions, unlabeled PRs, and stable, prerelease and first-release comparison cases. The current legacy tags produce the curated bootstrap case. |
+| Migration and package checks | The changelog's TypeScript example compiled against the built package. All 37 core tests passed. `npm run size -w motion-provider` passed and produced the documented five-measurement report. |
+
+Hosted generation with the new configuration remains unverified. It requires the configuration on GitHub and an authorized preview. The missing labels can be created by a maintainer if those categories are needed.
 
 ---
 
@@ -932,9 +979,3 @@ Verify these official references again during implementation, particularly actio
 - [GitHub Actions security hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
 - [Playwright CI](https://playwright.dev/docs/ci)
 - [Yarn Plug'n'Play](https://yarnpkg.com/features/pnp)
-
-## Example Codex assignment
-
-Copy `RELEASE_PLAN.md` to the repository root and use the following prompt in the IDE, replacing the milestone identifier:
-
-> Read `RELEASE_PLAN.md` and implement milestone M01 only. Follow its scope, task checklist, dependencies, acceptance criteria and Codex instructions. Inspect the existing repository before making changes. Do not implement later milestones, change unrelated files, create branches, push commits/tags or publish anything. Run the relevant validation commands, report actual results and blockers, and update the milestone checkboxes only for verified completed tasks. Stop after the milestone is complete or blocked.
