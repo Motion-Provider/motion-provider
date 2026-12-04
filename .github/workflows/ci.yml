@@ -73,6 +73,9 @@ jobs:
         run: |
           mkdir -p tests/out
           npm run --silent test:core -w @motion/tests | tee tests/out/core.tap
+      - name: Release validator tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --test tests/release/validate-release.test.mjs
       - name: React Compiler and client boundaries
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:compiler -w motion-provider

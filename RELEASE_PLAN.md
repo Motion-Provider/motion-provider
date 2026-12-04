@@ -476,8 +476,8 @@ The optional final argument selects one project: `vite`, `next`, `next-export`, 
 - [x] **M06-T03:** Configure cancellation of superseded CI runs by branch/PR, explicit job timeouts and useful failure logs. Do not use `pull_request_target` to execute untrusted PR code.
 - [x] **M06-T04:** Integrate read-only Biome checks, typecheck, unit/SSR tests, React Compiler validation and bundle analysis.
 - [x] **M06-T05:** Configure Playwright matrix for `chromium`, `firefox`, `webkit` with `fail-fast: false`, browser installation and `BROWSER` environment variable.
-- [ ] **M06-T06:** Build and pack one CI artifact, then upload it with integrity metadata. Pass it to npm/pnpm/Yarn/Bun consumer jobs and framework integration jobs; do not independently rebuild it in each job.
-- [ ] **M06-T07:** Run the consumer Node compatibility checks separately from the root development runtime. Collect test reports and bundle metrics as artifacts with reasonable retention.
+- [X] **M06-T06:** Build and pack one CI artifact, then upload it with integrity metadata. Pass it to npm/pnpm/Yarn/Bun consumer jobs and framework integration jobs; do not independently rebuild it in each job.
+- [x] **M06-T07:** Run the consumer Node compatibility checks separately from the root development runtime. Collect test reports and bundle metrics as artifacts with reasonable retention.
 - [x] **M06-T08:** Provide a stable aggregate required status check that fails if any required validation job fails, is cancelled, or is unexpectedly skipped. Ensure path filters do not leave required checks pending.
 - [x] **M06-T09:** Document the GitHub branch-protection/ruleset configuration needed to require successful CI before merging. Ask maintainer to apply settings if authorization is absent.
 
@@ -497,11 +497,11 @@ Jobs may be combined to reduce duplicate builds and setup costs, but keep distin
 
 ### Acceptance criteria
 
-- [ ] Workflow syntax is validated and CI runs on an authorized PR/main push.
-- [ ] All required validation jobs run and aggregate correctly.
-- [ ] Failed matrix entries cause the aggregate status to fail.
+- [x] Workflow syntax is validated and CI runs on an authorized PR/main push.
+- [x] All required validation jobs run and aggregate correctly.
+- [x] Failed matrix entries cause the aggregate status to fail.
 - [x] CI cannot publish to npm or create releases; no OIDC write permission or publishing token exists in CI.
-- [ ] Test artifacts and bundle-size reports are available for diagnosis.
+- [x] Test artifacts and bundle-size reports are available for diagnosis.
 
 ### Implementation
 
@@ -556,22 +556,50 @@ Validated on Windows on 2026-12-04.
 
 ### Tasks
 
-- [ ] **M07-T01:** Implement strict SemVer/tag validation for the supported version formats; reject malformed and unsupported prerelease tags. Use an existing suitable SemVer dependency if available rather than adding an unnecessary dependency or incomplete generic parser.
-- [ ] **M07-T02:** Verify tag `vX.Y.Z[-channel.N]` exactly matches `packages/motion-provider/package.json.version`.
-- [ ] **M07-T03:** Verify the tagged commit is an ancestor of the fetched `origin/main`, and document optional stricter rules for releasing only the current main tip. Never infer ancestry from a shallow checkout.
-- [ ] **M07-T04:** Validate public package name, repository URL, expected registry and required metadata. Reject unsafe tarball names or unexpected package paths.
-- [ ] **M07-T05:** Resolve npm channel deterministically from the version and prevent accidental promotion of prereleases or old stable versions to `latest`. Require an explicit maintenance/backport policy if needed.
-- [ ] **M07-T06:** Query the registry for the exact version, distinguishing confirmed absence from network/authentication errors. Treat existing versions with different integrity as fatal. If the identical tarball is already published, support recovery without republishing or changing dist-tags automatically.
-- [ ] **M07-T07:** Emit safe GitHub Actions outputs for version, dist-tag, prerelease flag and expected artifact name. Do not interpolate untrusted strings directly into shell source.
-- [ ] **M07-T08:** Unit test normal stable/prerelease tags, mismatches, malformed tags, ancestry failures, registry errors, duplicate versions, and channel downgrade prevention.
+- [x] **M07-T01:** Implement strict SemVer/tag validation for the supported version formats; reject malformed and unsupported prerelease tags. Use an existing suitable SemVer dependency if available rather than adding an unnecessary dependency or incomplete generic parser.
+- [x] **M07-T02:** Verify tag `vX.Y.Z[-channel.N]` exactly matches `packages/motion-provider/package.json.version`.
+- [x] **M07-T03:** Verify the tagged commit is an ancestor of the fetched `origin/main`, and document optional stricter rules for releasing only the current main tip. Never infer ancestry from a shallow checkout.
+- [x] **M07-T04:** Validate public package name, repository URL, expected registry and required metadata. Reject unsafe tarball names or unexpected package paths.
+- [x] **M07-T05:** Resolve npm channel deterministically from the version and prevent accidental promotion of prereleases or old stable versions to `latest`. Require an explicit maintenance/backport policy if needed.
+- [x] **M07-T06:** Query the registry for the exact version, distinguishing confirmed absence from network/authentication errors. Treat existing versions with different integrity as fatal. If the identical tarball is already published, support recovery without republishing or changing dist-tags automatically.
+- [x] **M07-T07:** Emit safe GitHub Actions outputs for version, dist-tag, prerelease flag and expected artifact name. Do not interpolate untrusted strings directly into shell source.
+- [x] **M07-T08:** Unit test normal stable/prerelease tags, mismatches, malformed tags, ancestry failures, registry errors, duplicate versions, and channel downgrade prevention.
 
 ### Acceptance criteria
 
 - [ ] Invalid release tags or versions cannot reach publishing.
-- [ ] Prerelease channels never replace `latest` by default.
-- [ ] Registry failures do not masquerade as unpublished versions.
-- [ ] An already-published version can be recovered only after matching artifact integrity.
+- [x] Prerelease channels never replace `latest` by default.
+- [x] Registry failures do not masquerade as unpublished versions.
+- [x] An already-published version can be recovered only after matching artifact integrity.
 - [ ] Validator tests pass locally and in CI.
+
+### Running the validator
+
+Run the validator in an unprivileged workspace with the locked npm dependencies installed. Tarball checks use the system `tar` command. Supply a tag that already exists, or let the CLI read a GitHub `refs/tags/` event. Use a full checkout at the exact tagged commit and fetch `origin/main` before invoking the validator. To require releases from the current main tip, also compare `git rev-parse HEAD` with `git rev-parse refs/remotes/origin/main` and require identical commit IDs. [Git ancestry check](https://git-scm.com/docs/git-merge-base#Documentation/git-merge-base.txt---is-ancestor)
+
+```sh
+git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+node scripts/src/validate-release.mjs --tag v1.2.3
+node scripts/src/validate-release.mjs --tag v1.2.3 --tarball /path/to/motion-provider-1.2.3.tgz
+node --test tests/release/validate-release.test.mjs
+```
+
+Successful validation prints JSON and appends `version`, `dist-tag`, `prerelease`, `artifact-name` and `status` to `GITHUB_OUTPUT` when set. `preflight` means the version is available and the channel can advance. `publish` additionally requires a correctly named archive with matching package metadata. `recover` requires the original archive with the same SHA-512 integrity as the exact npm version. A later publishing step must require `status=publish`. Recovery can proceed without republishing or updating a dist-tag.
+
+The public registry lookup reads the exact version key and dist-tags from one validated package response. An HTTP error, including a package-level 404, or invalid metadata stops validation. New stable versions must advance beyond every published stable version. New prereleases advance their assigned dist-tag. Publishing an older stable version would require an explicit maintenance policy. [npm registry package metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md)
+
+### Implementation and verification
+
+**2026-12-04. M07 implementation and local verification completed.** The validator uses the already-locked SemVer `6.3.2`, now declared directly in the root dev dependencies. The release tests run in the existing unprivileged CI validation job.
+
+| Validation | Actual result |
+| --- | --- |
+| Locked install and package build | `npm ci --no-audit --no-fund --prefer-offline` installed 444 packages in a temporary workspace. `npm pack -w motion-provider` passed and produced `motion-provider-1.0.0.tgz` with 183 entries. Declaring the existing SemVer version via npm succeeded after the initial offline attempt reported a missing cache entry. |
+| `node --test tests/release/validate-release.test.mjs` | All 31 tests passed in both the working checkout and the clean npm installation. They cover supported channels, invalid tags and metadata, checkout and ancestry failures, archive paths and metadata, registry errors, safe outputs, downgrade prevention and exact-integrity recovery. |
+| Git and live registry checks | The real Git ancestry command accepted existing tag `v0.8.1` as an ancestor of local `origin/main`. The CLI rejected it from the current checkout because HEAD is elsewhere. With a simulated Git tag, the real npm archive and live registry passed validation. npm returned HTTP 200 with `latest` at `0.8.4`, and version `1.0.0` was absent at the time of the check. |
+| Syntax and lint | Node syntax checks, targeted Biome, Actionlint and `git diff --check` passed. The broader library lint reported CRLF formatting differences in the Windows checkout. Its same validation scope passed on a temporary LF copy. |
+
+Hosted CI evidence is pending an authorized PR or push of these changes. The test suite verifies that invalid input produces no publish status. The acceptance check for the actual publishing gate remains open until the release workflow uses that status in M10.
 
 ---
 
