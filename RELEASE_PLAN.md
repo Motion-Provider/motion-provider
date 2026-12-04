@@ -571,7 +571,7 @@ Validated on Windows on 2026-12-04.
 - [x] Prerelease channels never replace `latest` by default.
 - [x] Registry failures do not masquerade as unpublished versions.
 - [x] An already-published version can be recovered only after matching artifact integrity.
-- [ ] Validator tests pass locally and in CI.
+- [x] Validator tests pass locally and in CI.
 
 ### Running the validator
 
@@ -599,7 +599,7 @@ The public registry lookup reads the exact version key and dist-tags from one va
 | Git and live registry checks | The real Git ancestry command accepted existing tag `v0.8.1` as an ancestor of local `origin/main`. The CLI rejected it from the current checkout because HEAD is elsewhere. With a simulated Git tag, the real npm archive and live registry passed validation. npm returned HTTP 200 with `latest` at `0.8.4`, and version `1.0.0` was absent at the time of the check. |
 | Syntax and lint | Node syntax checks, targeted Biome, Actionlint and `git diff --check` passed. The broader library lint reported CRLF formatting differences in the Windows checkout. Its same validation scope passed on a temporary LF copy. |
 
-Hosted CI evidence is pending an authorized PR or push of these changes. The test suite verifies that invalid input produces no publish status. The acceptance check for the actual publishing gate remains open until the release workflow uses that status in M10.
+The `main` CI run for `a9c4103` passed all 31 release validator tests on GitHub Actions. The test suite verifies that invalid input produces no publish status. The acceptance check for the actual publishing gate remains open until the release workflow uses that status in M10. [Hosted validation job](https://github.com/Motion-Provider/motion-provider/actions/runs/47398627487/job/145270722936)
 
 ---
 
