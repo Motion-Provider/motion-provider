@@ -5,9 +5,13 @@ import { finite, MotionError, report } from "../engine/errors.js";
 import { wait } from "../internal/wait.js";
 import type { MotionLinkProps } from "../types.js";
 /**
- * Reverse registered animations, await their real completion, then navigate. Modified clicks,
- * downloads, alternate targets, and external URLs preserve normal anchor behavior. Pending
- * navigation is aborted on unmount; repeated clicks share one exit. Supply navigate for a router.
+ * Navigate after shared animations reverse and any additional exit work finishes.
+ * An ordinary same-origin click waits only when `controller` or `onReverse` is provided.
+ * Modified clicks, downloads, alternate targets, and external links use normal anchor behavior.
+ * Supply `navigate` to hand the destination to a client router.
+ * Repeated clicks share the pending exit, which is cancelled on unmount.
+ *
+ * @see {@link MotionLinkProps}
  */
 export const MotionLink = forwardRef<HTMLAnchorElement, MotionLinkProps>(
   function MotionLink(

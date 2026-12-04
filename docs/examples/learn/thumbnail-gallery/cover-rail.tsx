@@ -1,3 +1,4 @@
+import { MotionContainer } from "motion-provider";
 import { useState } from "react";
 import { COUNT, COVERS, type CoverSources } from "./covers";
 import { CoverImage, GalleryFrame } from "./thumbnail-strip";
@@ -12,7 +13,26 @@ export function translateRail(position: number) {
 export function RailCovers({ coverSources }: { coverSources?: CoverSources }) {
   return [0, 1, 2].flatMap((copy) =>
     COVERS.map(({ id, src }) => (
-      <CoverImage key={`${copy}-${id}`} src={coverSources?.[id] ?? src} />
+      <MotionContainer
+        key={`${copy}-${id}`}
+        animation={{
+          mode: [
+            "fadeIn",
+            "filterBrightnessFade",
+            "microWobble",
+            "filterBlurIn",
+          ],
+        }}
+        controller={{
+          configView: {
+            once: false,
+            amount: 0.01,
+          },
+        }}
+        className="block relative aspect-5/7 w-(--cover-width) shrink-0 object-cover"
+      >
+        <CoverImage src={coverSources?.[id] ?? src} />
+      </MotionContainer>
     )),
   );
 }

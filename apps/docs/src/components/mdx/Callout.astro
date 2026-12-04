@@ -46,7 +46,15 @@ const Icon = icons[type];
       </p>
     )
   }
-  <div class="text-sm *:first:mt-0 *:last:mb-0">
+  <div class="callout-content text-sm *:first:mt-0 *:last:mb-0">
     <slot />
   </div>
 </aside>
+
+<style>
+  .callout-content :global(a:any-link) {
+    color: var(--tw-prose-links, var(--accent));
+    font-weight: 500;
+    text-decoration: underline;
+  }
+</style>

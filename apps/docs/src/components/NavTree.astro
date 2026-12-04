@@ -11,6 +11,8 @@ interface Props {
 const { groups, currentId, section } = Astro.props;
 
 const filteredGroups = groups.filter((g) => g.label);
+const isLearn = section === "learn";
+const ItemList = isLearn ? "ol" : "ul";
 ---
 
 <nav aria-label="Documentation" class="relative">
@@ -25,20 +27,31 @@ const filteredGroups = groups.filter((g) => g.label);
               {group.label}
             </p>
           )}
-          <ul class="space-y-1">
-            {group.items.map((item) => (
+          <ItemList class="space-y-1" start={isLearn ? 0 : undefined}>
+            {group.items.map((item, position) => (
               <li title={item.title}>
                 <a
                   href={item.href}
                   aria-current={item.id === currentId ? "page" : undefined}
-                  class="block truncate rounded-md px-2 py-1 text-sm hover:text-accent transition-colors duration-150 aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-accent"
+                  class:list={[
+                    "group rounded-md px-2 py-1 text-sm hover:text-accent transition-colors duration-150 aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-accent",
+                    isLearn ? "flex items-center gap-2.5" : "block truncate",
+                  ]}
                   data-astro-prefetch
                 >
-                  {item.title}
+                  {isLearn && (
+                    <span
+                      aria-hidden="true"
+                      class="grid h-5 w-6 shrink-0 place-items-center rounded-sm border border-border bg-surface-secondary font-secondary text-[11px] leading-none tabular-nums text-muted group-aria-[current=page]:border-accent/40 group-aria-[current=page]:bg-accent/10 group-aria-[current=page]:text-accent"
+                    >
+                      {position}
+                    </span>
+                  )}
+                  <span>{item.title}</span>
                 </a>
               </li>
             ))}
-          </ul>
+          </ItemList>
         </li>
       ))
     }

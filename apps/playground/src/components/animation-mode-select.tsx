@@ -165,7 +165,7 @@ function ModeOption({
       isDisabled={isDisabled}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="flex items-center justify-between gap-2 overflow-hidden"
+      className="mp-animation-mode-option flex items-center justify-between gap-2 overflow-hidden"
     >
       <div className="flex items-center gap-2">
         <span aria-hidden="true">

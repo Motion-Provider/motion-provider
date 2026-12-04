@@ -63,14 +63,27 @@ export function jsxAttribute(name: string, value: unknown, multiline = false) {
   return `${name}={${jsLiteral(value, multiline)}}`;
 }
 
-export function jsxText(value: string) {
+export function jsxText(value: string, preformatted = false) {
   // Keep exact whitespace when formatting would otherwise change the string.
-  if (!value || value !== value.trim() || !literalText.test(value)) {
+  if (
+    !preformatted &&
+    (!value || value !== value.trim() || !literalText.test(value))
+  ) {
     return `{${jsLiteral(value)}}`;
   }
 
-  return value.replace(
+  const source = value.replace(
     /[&<>{}]/g,
     (character) => entities[character] ?? character,
   );
+
+  if (!preformatted) return source;
+
+  return source.replace(/[ \t\n\r\f]+/gu, (whitespace, offset: number) => {
+    const edge = offset === 0 || offset + whitespace.length === source.length;
+    return whitespace.replace(
+      edge ? /[ \t\n\r\f]/gu : /[\t\n\r\f]/gu,
+      (character) => `&#${character.charCodeAt(0)};`,
+    );
+  });
 }

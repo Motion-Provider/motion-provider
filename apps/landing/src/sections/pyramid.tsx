@@ -1,5 +1,7 @@
-﻿import { Chip } from "@heroui/react";
-import { MotionText } from "motion-provider";
+﻿import { Button, Chip } from "@heroui/react";
+import { ArrowUpRightIcon } from "lucide-react";
+import { MotionContainer, MotionText } from "motion-provider";
+import Link from "next/link";
 import Marquee from "@/components/marquee";
 import { PyramidChain } from "@/components/pyramid-chain";
 import config from "@/constants/circle.config";
@@ -36,6 +38,31 @@ export default function PyramidSection() {
           <MotionText {...textAnimation1}>Simple Yet Powerful,</MotionText>
           <br />
           <MotionText {...textAnimation2}>Animation Provider.</MotionText>
+          <MotionContainer
+            animation={{
+              mode: ["fadeUp", "filterBlurIn"],
+              duration: 0.8,
+              transition: "gentle",
+            }}
+            controller={{
+              scroll: {
+                axis: "y",
+                mode: "view",
+                start: 0.33,
+                end: 0.5,
+              },
+            }}
+          >
+            <Link
+              className="relative"
+              target="_blank"
+              href="https://playground.motionprovider.dev"
+            >
+              <Button className="tracking-normal flex mt-3">
+                Discover Playground <ArrowUpRightIcon className="size-4" />
+              </Button>
+            </Link>
+          </MotionContainer>
         </div>
         <PyramidChain
           withSvg

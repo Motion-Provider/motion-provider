@@ -2,6 +2,7 @@
 
 import { Button, Card, cn } from "@heroui/react";
 import {
+  ArrowDownToLineIcon,
   Braces,
   ChevronDown,
   CodeXml,
@@ -198,7 +199,7 @@ export function Workspace({
           onPress={onExport}
           isDisabled={!layers.length}
         >
-          <CodeXml size={17} strokeWidth={2.1} />
+          <ArrowDownToLineIcon size={17} strokeWidth={2.1} />
           Export code
         </Button>
         <Button

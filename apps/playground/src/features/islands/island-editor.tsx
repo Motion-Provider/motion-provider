@@ -1,16 +1,17 @@
 "use client";
 
-import { Button, Modal, Tabs, Toast } from "@heroui/react";
-import { Code2, Copy, Download } from "lucide-react";
+import { Button, buttonVariants, Modal, Tabs, Toast } from "@heroui/react";
+import { ArrowLeft, Code2, Copy, Download } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useDeferredValue, useState } from "react";
+import { SnippetStyling } from "@/components/controls";
 import { PlaygroundHeader } from "@/features/playground-header";
 import { PlaygroundLayout } from "@/features/playground-layout";
 import { useCopy } from "@/hooks/use-clipboard";
-import { useOrigin } from "@/hooks/use-origin";
 import { randomized } from "@/lib/motion";
 import { downloadText } from "@/lib/transfer";
-import type { MotionSettings } from "@/types/playground";
+import type { ExportStyling, MotionSettings } from "@/types/playground";
 import {
   ISLANDS,
   type IslandId,
@@ -33,15 +34,14 @@ const exportModes = [
 function IslandExport({
   id,
   settings,
-  origin,
 }: {
   id: IslandId;
   settings: IslandSettings;
-  origin: string;
 }) {
   const [mode, setMode] = useState<IslandExportMode>("module");
+  const [styling, setStyling] = useState<ExportStyling>("css");
   const copy = useCopy();
-  const source = exportIsland(id, settings, origin, mode);
+  const source = exportIsland(id, settings, mode, styling);
 
   return (
     <Modal>
@@ -55,11 +55,11 @@ function IslandExport({
       </Button>
       <Modal.Backdrop>
         <Modal.Container placement="center" scroll="inside" className="p-3">
-          <Modal.Dialog className="max-w-3xl">
+          <Modal.Dialog
+            aria-label={`Export ${ISLANDS[id].name} example`}
+            className="max-w-3xl"
+          >
             <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>Export {ISLANDS[id].name} example</Modal.Heading>
-            </Modal.Header>
             <Modal.Body>
               <Tabs
                 selectedKey={mode}
@@ -77,6 +77,9 @@ function IslandExport({
                     ))}
                   </Tabs.List>
                 </Tabs.ListContainer>
+                <div className="mt-3">
+                  <SnippetStyling value={styling} onChange={setStyling} />
+                </div>
                 {exportModes.map(({ id: format }) => (
                   <Tabs.Panel
                     key={format}
@@ -126,7 +129,6 @@ export function IslandEditor({ id }: { id: IslandId }) {
   }));
   const { settings } = draft;
   const preview = useDeferredValue(draft);
-  const origin = useOrigin();
 
   function updateSettings(
     update: (settings: IslandSettings) => IslandSettings,
@@ -148,7 +150,20 @@ export function IslandEditor({ id }: { id: IslandId }) {
     <div className="mp-shell min-h-dvh text-foreground">
       <Toast.Provider placement="top" />
       <PlaygroundLayout className="pb-4 lg:h-dvh lg:grid-rows-[52px_minmax(0,1fr)]">
-        <PlaygroundHeader island={id} />
+        <PlaygroundHeader island={id}>
+          <Link
+            href="/"
+            aria-label="Back to workspace"
+            className={buttonVariants({
+              size: "sm",
+              variant: "ghost",
+              className: "h-9 rounded-full px-2 min-[480px]:px-3",
+            })}
+          >
+            <ArrowLeft size={15} aria-hidden />
+            Workspace
+          </Link>
+        </PlaygroundHeader>
         <section
           aria-label={ISLANDS[id].name}
           className="mp-panel flex min-h-0 flex-col lg:col-start-2 lg:row-start-2"
@@ -167,9 +182,7 @@ export function IslandEditor({ id }: { id: IslandId }) {
           }
           onMotionChange={changeMotion}
           onReset={() => updateSettings(() => initialIslandSettings(id))}
-          exportAction={
-            <IslandExport id={id} settings={settings} origin={origin} />
-          }
+          exportAction={<IslandExport id={id} settings={settings} />}
         />
         <IslandMotionSettings
           id={id}

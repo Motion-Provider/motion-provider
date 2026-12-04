@@ -65,9 +65,9 @@ export const learnDemos: Record<LearnCardItem["slug"], LearnDemo> = {
     load: () => import("@examples/learn/image-slider/image-slider"),
   },
   "cas-4": {
-    title: "Centralized animations",
-    hint: "Play, pause, and reverse a sequence with one controller.",
-    columns: "md:col-span-2 lg:col-span-12",
+    title: "Centralized Animation System",
+    hint: "Introducing CAS to play, pause, and reverse a sequence with only one controller.",
+    columns: "md:col-span-2 lg:col-span-12 md:text-3xl",
     load: () => import("@examples/cas-4"),
   },
 };

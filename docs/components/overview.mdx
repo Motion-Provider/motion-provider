@@ -64,7 +64,7 @@ The default choice. It resolves preset names, mixes them, and animates a single 
   Hello
 </MotionContainer>
 ```
-<Registry slug="components-1" title="Preset sampler" description="Four MotionContainers, each with a different mode" />
+<Registry slug="components-1" title="Preset sampler" description="Four MotionContainers, each with a different mode" withButton />
 
 ## Motion
 
@@ -78,7 +78,7 @@ import { slideUp, heartbeat } from "motion-provider/presets";
 <Motion definition={heartbeat} timing={{ duration: 0.8, iterations: 3 }} />
 ```
 
-<Registry slug="components-2" title="Direct definitions" description="Presets passed straight to Motion" />
+<Registry slug="components-2" title="Direct definitions" description="Presets passed straight to Motion" withButton />
 
 <Callout type="tip" title="Which one: Motion or MotionContainer?">
 Both share the same engine and props. Use `Motion` when you import presets or write your own modules, and `MotionContainer` when you want to refer to presets by string name or keep them in a [registry](/registry/overview/).
@@ -99,7 +99,7 @@ Both share the same engine and props. Use `Motion` when you import presets or wr
 </MotionText>
 ```
 
-<Registry slug="components-3" title="Text splitting" description="Characters and words with different stagger algorithms" />
+<Registry slug="components-3" title="Text splitting" description="Characters and words with different stagger algorithms" withButton />
 
 - **`config.mode`** — `"chars"` (default, emoji and combining marks stay whole) or `"words"`
 - **`config.duration`** — seconds between tokens, independent of `animation.duration`
@@ -127,7 +127,7 @@ Pass the text as a plain string. JSX children throw `INVALID_TEXT`, because the 
 </ul>
 ```
 
-<Registry slug="components-4" title="Staggered chain" description="Three children entering one after another" />
+<Registry slug="components-4" title="Staggered chain" description="Three children entering one after another" withButton />
 
 `MotionChain` returns siblings without a parent, so it sits inside your own `ul`, `div` or grid. React keys survive reordering.
 
@@ -150,12 +150,19 @@ Delays are seeded (`seed`, default `12345`), so server and client agree, and `ma
 <MotionImage
   alt="Gradient landscape"
   wrapperClassName="aspect-video w-72"
-  animation={{ mode: ["scaleZoomIn", "fadeIn"] }}
-  config={{ img: "/photo.jpg", pieces: 36, fn: "hover" }}
+  animation={{ 
+    mode: ["scaleZoomIn", "fadeIn"] // AnimationKey | AnimationKey[]
+  }}
+  config={{ 
+    img: "/photo.jpg", // image source
+    pieces: 36,  // 49 64 81 100... 144
+    delayLogic: "sinusoidal", // DelayLogic
+    fn: undefined // 'click' | undefined
+  }}
 />
 ```
 
-<Registry slug="components-5" title="Tiled image" description="A 6×6 grid revealed by hovering" />
+<Registry slug="components-5" title="Tiled image" description="A 6×6 grid revealed by hovering" withButton />
 
 - **`pieces`** must be a positive perfect square, at most 1600
 - **`fn`** is `"hover"` or `"click"`. Without it, tiles follow the `controller`
@@ -188,7 +195,7 @@ const controller = useController();
 </>;
 ```
 
-<Registry slug="components-6" title="Exit before navigating" description="Click the link and watch the exit finish first" />
+<Registry slug="components-6" title="Exit before navigating" description="Click the link and watch the exit finish first" withButton />
 
 - **`navigate`** receives the `href` so you can hand off to your router. Without it, `location.assign` runs.
 - **`onReverse`** adds your own exit work, and the link waits for it too.
@@ -261,13 +268,13 @@ Invalid usage throws a `MotionError` during render, so wrap risky areas in an er
 
 ## API highlights
 
-| API | Import | Role |
-| --- | --- | --- |
-| `MotionContainer`, `Motion` | `motion-provider` | Animate one element |
-| `MotionText`, `MotionChain`, `MotionImage` | `motion-provider` | Split, stagger and tile |
-| `MotionLink` | `motion-provider` | Exit-then-navigate anchor |
-| `useController` | `motion-provider` | Imperative playback store |
-| `useReducedMotion` | `motion-provider` | Reactive reduced-motion preference |
-| Presets | `motion-provider/presets` | 69 tree-shakeable `AnimationModule` objects |
+| API | Role |
+| --- | --- |
+| `MotionContainer`, `Motion` | Animate one element |
+| `MotionText`, `MotionChain`, `MotionImage` | Split, stagger and tile |
+| `MotionLink` | Exit-then-navigate anchor |
+| `useController` | Imperative playback store |
+| `useReducedMotion` | Reactive reduced-motion preference |
+| Presets from `motion-provider/presets` | 69 tree-shakeable `AnimationModule` objects |
 
 Continue with the dedicated pages: [MotionContainer](/components/motion-container/), [Motion](/components/motion/), [MotionText](/components/motion-text/), [MotionChain](/components/motion-chain/), [MotionImage](/components/motion-image/) and [MotionLink](/components/motion-link/).

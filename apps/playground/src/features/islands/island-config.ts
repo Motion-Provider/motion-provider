@@ -4,7 +4,7 @@ import image from "@assets/assets/backgrounds/motion-image-illustration.webp";
 import link from "@assets/assets/backgrounds/motion-link-illustration.webp";
 import motion from "@assets/assets/backgrounds/motion-motion-illustration.webp";
 import text from "@assets/assets/backgrounds/motion-text-illustration.webp";
-import { settingsFor } from "@/constants/motion.config";
+import { settingsFor } from "../../constants/motion.config";
 
 export const ISLANDS = {
   "motion-text": {
@@ -66,10 +66,12 @@ export function initialIslandSettings(id: IslandId) {
       motion.stagger = 0.12;
       break;
     case "motion-image":
-      motion.modes = ["fadeIn", "filterBlurIn"];
+      motion.modes = ["clipDown", "filterBlurIn"];
+      motion.transition = "gentle";
+      motion.duration = 1;
       motion.order = "sinusoidal";
-      motion.stagger = 0.04;
-      motion.pieces = 36;
+      motion.stagger = 1.5;
+      motion.pieces = 49;
       break;
   }
 
@@ -80,7 +82,6 @@ export function initialIslandSettings(id: IslandId) {
     textSize: 18,
     textSpacing: 0,
     count: 9,
-    blur: 0,
     tint: "#f58b61",
     label: id === "motion" ? "Motion" : "Motion Provider",
     shape: "round" as "round" | "square",

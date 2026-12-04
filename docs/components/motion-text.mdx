@@ -35,7 +35,7 @@ export function CharacterReveal() {
 }
 ```
 
-<Registry slug="components/motion-text/1" title="Character reveal" />
+<Registry slug="components/motion-text/1" title="Character reveal" withButton />
 
 The outer element defaults to `span`. Set `elementType` to a semantic HTML or SVG tag when the text belongs in a heading, paragraph, label, or another native element.
 
@@ -80,7 +80,7 @@ export function WordReveal() {
 }
 ```
 
-<Registry slug="components/motion-text/2" title="Word reveal" />
+<Registry slug="components/motion-text/2" title="Word reveal" withButton />
 
 The original whitespace remains part of the visual token sequence, so words wrap naturally instead of being joined into a single line.
 
@@ -129,7 +129,7 @@ export function ComposedText() {
 }
 ```
 
-<Registry slug="components/motion-text/3" title="Composed word animation" />
+<Registry slug="components/motion-text/3" title="Composed word animation" withButton />
 
 ### Animation timing and token spacing
 
@@ -199,13 +199,13 @@ The default `reducedMotion="user"` policy respects the visitor's system preferen
 
 ## API highlights
 
-| API | Import | Purpose |
-| --- | --- | --- |
-| `MotionText` | `motion-provider` | Split and animate a string as characters or words. |
-| `MotionTextProps` | `motion-provider` | Component prop contract, including inherited motion and DOM props. |
-| `MotionTextConfigProps` | `motion-provider` | Type the split mode, stagger options, and token spacing. |
-| `SplittedTextModes` | `motion-provider` | Type the supported `"chars"` and `"words"` modes. |
-| `MotionAnimationProps`, `AnimationModule`, `Timing` | `motion-provider` | Type preset compositions, custom modules, and timing. |
-| `AnimationController`, `AnimationResult`, `useController()` | `motion-provider` | Type and create imperative playback controls. |
+| API | Purpose |
+| --- | --- |
+| `MotionText` | Split and animate a string as characters or words. |
+| `MotionTextProps` | Component prop contract, including inherited motion and DOM props. |
+| `MotionTextConfigProps` | Type the split mode, stagger options, and token spacing. |
+| `SplittedTextModes` | Type the supported `"chars"` and `"words"` modes. |
+| `MotionAnimationProps`, `AnimationModule`, `TransitionConfig` | Type preset compositions, custom modules, and timing. |
+| `AnimationController`, `AnimationResult`, `useController()` | Type and create imperative playback controls. |
 
 See [MotionChain](/components/motion-chain/) for stagger behavior, [MotionContainer](/components/motion-container/) for shared animation and controller options, and [Server-Side Rendering](/concepts/server-side-rendering/) for the server-to-client rendering lifecycle.

@@ -1,0 +1,269 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: '24.22.2'
+  NPM_VERSION: '12.2.3'
+
+jobs:
+  validation:
+    name: Quality, unit and SSR, compiler, bundle size
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &setup-cached-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - &install-npm
+        name: Install pinned npm
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --global "npm@$NPM_VERSION" --no-audit --no-fund
+          node --version
+          test "$(npm --version)" = "$NPM_VERSION"
+          npm --version
+      - &install-dependencies
+        name: Install workspace dependencies
+        id: install
+        run: npm ci --no-audit --no-fund
+      - name: Build library for validation
+        id: build
+        run: npm run build -w motion-provider
+      - name: Read-only Biome checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint -w motion-provider
+      - name: Typecheck library and public type fixtures
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          npm run typecheck -w motion-provider
+          npm run typecheck -w @motion/tests
+      - name: Node unit and SSR tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --test-reporter=tap
+        run: |
+          mkdir -p tests/out
+          npm run --silent test:core -w @motion/tests | tee tests/out/core.tap
+      - name: React Compiler and client boundaries
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:compiler -w motion-provider
+      - name: Bundle metrics and size budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/src/size.mjs
+      - name: Upload unit test and bundle reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validation-reports-${{ github.run_attempt }}
+          path: |
+            tests/out/core.tap
+            packages/motion-provider/out/bunle-sizes.json
+          retention-days: 7
+
+  browser:
+    name: Playwright (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - *checkout
+      - *setup-cached-node
+      - *install-npm
+      - *install-dependencies
+      - name: Install browser and Linux dependencies
+        run: npm exec -w @motion/tests -- playwright install --with-deps "$BROWSER"
+      - name: Run browser tests
+        run: |
+          mkdir -p tests/out
+          npm run test:browser -w motion-provider 2>&1 | tee tests/out/browser.log
+      - name: Upload browser report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-${{ matrix.browser }}-${{ github.run_attempt }}
+          path: |
+            tests/out/browser-results.json
+            tests/out/browser.log
+          retention-days: 7
+
+  pack:
+    name: Pack library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - &setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - *install-npm
+      - *install-dependencies
+      - name: Build and pack with the library prepack hook
+        run: |
+          artifact_dir="$RUNNER_TEMP/packed-provider"
+          mkdir "$artifact_dir"
+          npm pack -w motion-provider --pack-destination "$artifact_dir"
+          cd "$artifact_dir"
+          archives=(*.tgz)
+          test "${#archives[@]}" -eq 1
+          mv -- "${archives[0]}" motion-provider.tgz
+          sha256sum motion-provider.tgz | tee SHA256SUMS
+      - name: Upload tarball and SHA-256 checksum
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packed-motion-provider-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packed-provider
+          if-no-files-found: error
+          retention-days: 14
+
+  consumers:
+    name: Consumer (${{ matrix.label }})
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: npm
+            manager: npm
+          - label: pnpm
+            manager: pnpm
+          - label: yarn
+            manager: yarn
+          - label: bun
+            manager: bun
+          - label: npm-node-20
+            manager: npm
+            minimum-node: '20.0.0'
+    steps:
+      - *checkout
+      - name: Set up minimum consumer Node
+        if: ${{ matrix.minimum-node != '' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.minimum-node }}
+          package-manager-cache: false
+      - name: Record minimum Node executable
+        if: ${{ matrix.minimum-node != '' }}
+        run: printf 'CONSUMER_NODE=%s\n' "$(node -p process.execPath)" >> "$GITHUB_ENV"
+      - *setup-node
+      - *install-npm
+      - &download-tarball
+        name: Download the packed tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact-id }}
+          path: ${{ runner.temp }}/packed-provider
+      - &verify-tarball
+        name: Verify the packed tarball
+        working-directory: ${{ runner.temp }}/packed-provider
+        run: sha256sum --strict --check SHA256SUMS
+      - name: Run isolated consumer
+        env:
+          MANAGER: ${{ matrix.manager }}
+        run: |
+          mkdir -p tests/out
+          node_args=()
+          if [[ -n "${CONSUMER_NODE:-}" ]]; then
+            node_args+=(--node "$CONSUMER_NODE")
+          fi
+          npm run test:distribution -w @motion/tests -- \
+            "$RUNNER_TEMP/packed-provider/motion-provider.tgz" "$MANAGER" "${node_args[@]}" \
+            2>&1 | tee tests/out/consumer.log
+      - name: Upload consumer report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: consumer-${{ matrix.label }}-${{ github.run_attempt }}
+          path: tests/out/consumer.log
+          retention-days: 7
+
+  integrations:
+    name: Framework (${{ matrix.framework }})
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [vite, next, next-export, astro, tanstack]
+    steps:
+      - *checkout
+      - *setup-cached-node
+      - *install-npm
+      - *install-dependencies
+      - *download-tarball
+      - *verify-tarball
+      - name: Install Chromium and Linux dependencies
+        run: npm exec -w @motion/tests -- playwright install --with-deps chromium
+      - name: Run framework production checks
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+        run: |
+          mkdir -p tests/out
+          npm run test:frameworks -w @motion/tests -- \
+            "$RUNNER_TEMP/packed-provider/motion-provider.tgz" "$FRAMEWORK" \
+            2>&1 | tee tests/out/framework.log
+      - name: Upload framework report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: framework-${{ matrix.framework }}-${{ github.run_attempt }}
+          path: tests/out/framework.log
+          retention-days: 7
+
+  required-ci:
+    name: required-ci
+    needs: [validation, browser, pack, consumers, integrations]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require each upstream job to pass
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module <<'JS'
+          import { env } from 'node:process';
+          const jobs = Object.entries(JSON.parse(env.JOB_RESULTS));
+          for (const [job, { result }] of jobs) console.log(`${job}: ${result}`);
+          if (jobs.length === 0 || jobs.some(([, { result }]) => result !== 'success')) {
+            console.error('::error::One or more required CI jobs did not succeed.');
+            process.exitCode = 1;
+          }
+          JS

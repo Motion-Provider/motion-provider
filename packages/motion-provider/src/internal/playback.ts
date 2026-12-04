@@ -8,7 +8,7 @@ import type {
 } from "../engine/types.js";
 import type { ControllerInput } from "../types.js";
 
-/** The first controller command permanently hands off this scroll binding. */
+/** Bind scrolling until the controller issues a command, then release the scroll subscription. */
 export function bindControlledScroll(
   target: HTMLElement | SVGElement,
   handle: Pick<AnimationHandle, "seek">,
@@ -38,7 +38,7 @@ export function bindControlledScroll(
   return dispose;
 }
 
-/** Apply one driver's policy to a set of handles. Used by tiled images and gallery slides. */
+/** Register a group of effects with shared controls and install the matching declarative playback driver. */
 export function bindPlayback(
   target: HTMLElement,
   handles: readonly AnimationHandle[],

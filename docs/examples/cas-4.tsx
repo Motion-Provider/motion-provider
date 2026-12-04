@@ -1,4 +1,10 @@
 import {
+  type LucideIcon,
+  PauseIcon,
+  PlayIcon,
+  StepBackIcon,
+} from "lucide-react";
+import {
   type AnimationController,
   createMotionConfig,
   createMotionRegistry,
@@ -77,10 +83,10 @@ const { getAnimation } = createMotionRegistry(data);
 type Action = keyof Pick<AnimationController, "pause" | "onReverse" | "play">;
 
 const actions = [
-  { label: "Play", action: "play" },
-  { label: "Pause", action: "pause" },
-  { label: "Reverse", action: "onReverse" },
-] as const satisfies readonly { label: string; action: Action }[];
+  { action: "play", Icon: PlayIcon },
+  { action: "pause", Icon: PauseIcon },
+  { action: "onReverse", Icon: StepBackIcon },
+] as const satisfies readonly { action: Action; Icon: LucideIcon }[];
 
 export default function Cas4() {
   const controller = useController({
@@ -94,16 +100,16 @@ export default function Cas4() {
 
   return (
     <section className="@container grid min-h-full w-full items-center px-4 py-3 tracking-tighter">
-      <div className="mx-auto grid w-full max-w-2xl gap-3">
-        <div className="flex flex-wrap justify-self-center rounded-lg bg-surface-secondary p-1 text-xs text-surface-secondary-foreground @md:justify-self-end">
-          {actions.map(({ label, action }) => (
+      <div className="mx-auto grid w-full max-w-2xl gap-3 relative">
+        <div className="flex flex-wrap justify-self-center rounded-lg  text-xs text-surface-secondary-foreground @md:justify-self-start md:absolute top-4 left-5">
+          {actions.map(({ Icon, action }) => (
             <button
               key={action}
               type="button"
               className="min-h-9 cursor-pointer rounded-md px-3 hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
               onClick={animate(action)}
             >
-              {label}
+              <Icon className="size-3.5" />
             </button>
           ))}
         </div>

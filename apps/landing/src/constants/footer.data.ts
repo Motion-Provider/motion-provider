@@ -1,4 +1,12 @@
 import type { FooterData } from "@/types/footer.type";
+import {
+  docsMenu,
+  faqLink,
+  githubUrl,
+  homeLink,
+  islandLinks,
+  workspaceLink,
+} from "./navigation.data";
 
 export const FOOTER_DATA: FooterData = {
   brand: "Motion Provider",
@@ -6,21 +14,30 @@ export const FOOTER_DATA: FooterData = {
   copyrightYear: 2026,
   groups: [
     {
-      id: "product",
-      title: "Product",
+      id: "docs",
+      title: docsMenu.label,
       links: [
-        { label: "Documentation", href: "https://docs.motionprovider.dev" },
-        { label: "Playground", href: "https://playground.motionprovider.dev" },
-      ],
+        ...docsMenu.columns.primary,
+        ...docsMenu.columns.secondary,
+      ].flatMap(({ links }) =>
+        links.map(({ label, href }) => ({ label, href })),
+      ),
+    },
+    {
+      id: "playground",
+      title: "Playground",
+      links: [workspaceLink, ...islandLinks].map(({ label, href }) => ({
+        label,
+        href,
+      })),
     },
     {
       id: "resources",
       title: "Resources",
       links: [
-        {
-          label: "GitHub",
-          href: "https://github.com/Motion-Provider/motion-provider",
-        },
+        homeLink,
+        faqLink,
+        { label: "GitHub", href: githubUrl },
         {
           label: "npm",
           href: "https://www.npmjs.com/package/motion-provider",

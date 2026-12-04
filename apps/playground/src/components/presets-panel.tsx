@@ -21,9 +21,9 @@ export function PresetsModal() {
   return (
     <Modal>
       <Button
-        size="sm"
-        variant="outline"
-        className="h-9 rounded-full px-2 min-[480px]:px-3"
+        size="md"
+        variant={undefined}
+        className="h-9 rounded-full px-2 min-[480px]:px-3 hover:bg-accent/5 hover:text-accent transition-all duration-200 bg-transparent text-foreground"
         onPress={() => actions.openDialog("presets")}
       >
         <LayoutTemplate

@@ -11,9 +11,6 @@ export default function SaveConfirmation() {
       aria-label="Profile settings"
       className="w-full max-w-sm rounded-2xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg shadow-black/20"
     >
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-        Workspace
-      </p>
       <h3 className="mt-1 text-base font-semibold">Profile settings</h3>
       <p className="mt-1 text-xs text-muted">
         Email digests are delivered every Monday.

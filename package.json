@@ -32,9 +32,12 @@
     "apps/*",
     "packages/*",
     "scripts/*",
-    "tests/*"
+    "tests"
   ],
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "dependencies": {
+    "next": "^16.5.0"
   }
 }

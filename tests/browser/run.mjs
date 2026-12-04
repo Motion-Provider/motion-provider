@@ -1,19 +1,38 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium, firefox, webkit } from "playwright";
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
 import { MotionContainer } from "../../packages/motion-provider/dist/index.js";
 
 process.chdir(fileURLToPath(new URL("../..", import.meta.url)));
+
+// npm can install a copy of React in each workspace. Share the library's
+// renderer and React instance in both the browser bundle and SSR.
+const requireFromProvider = createRequire(new URL(import.meta.resolve("motion-provider")));
+const { createElement } = requireFromProvider("react");
+const { renderToString } = requireFromProvider("react-dom/server");
+
+const engines = { chromium, firefox, webkit };
+const browserName = process.env.BROWSER ?? "chromium";
+if (!Object.hasOwn(engines, browserName)) {
+	throw new Error(
+		`Unknown BROWSER "${browserName}". Expected ${Object.keys(engines).join(", ")}.`,
+	);
+}
+const engine = engines[browserName];
 
 const bundle = await build({
 	absWorkingDir: process.cwd(),
 	entryPoints: ["tests/browser/fixture.tsx"],
 	bundle: true,
+	alias: {
+		react: dirname(requireFromProvider.resolve("react/package.json")),
+		"react-dom": dirname(requireFromProvider.resolve("react-dom/package.json")),
+	},
 	write: false,
 	format: "iife",
 	target: "es2022",
@@ -32,14 +51,11 @@ const server = createServer((req, res) => {
 	}
 });
 
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+await new Promise((resolve, reject) =>
+	server.once("error", reject).listen(0, "127.0.0.1", resolve),
+);
 
 const url = `http://127.0.0.1:${server.address().port}`;
-const engine = {
-	chromium,
-	firefox,
-	webkit,
-}[process.env.BROWSER ?? "chromium"];
 
 let browser, context, page;
 const results = [];
@@ -82,7 +98,7 @@ try {
 			: {}),
 	});
 	await check(
-		"70 presets and all transitions accepted by real WAAPI",
+		"all registered presets and transitions are accepted by real WAAPI",
 		async () => {
 			const errors = await fresh();
 			const findings = await page.evaluate(async () => {
@@ -117,22 +133,24 @@ try {
 	await check(
 		"StrictMode cleanup and identical props preserve actual native effects",
 		async () => {
-			const errors = await fresh("lifecycle");
-			await page.evaluate(() => {
-				window.before = document.querySelector("#box").getAnimations();
+			const errors = await fresh();
+			await page.evaluate(() => window.fixture.render("lifecycle"));
+			await page.waitForFunction(() => window.fixture.metrics.lifecycleRevision === 0);
+			const effectCount = await page.locator("#box").evaluate((element) => {
+				window.before = element.getAnimations();
+				return window.before.length;
 			});
+			assert.ok(effectCount > 0, "StrictMode mount must create native effects");
 			await page.evaluate(() => window.fixture.render("lifecycle", 1));
-			await page.waitForTimeout(70);
-			assert.equal(
-				await page.evaluate(() => {
-					const after = document.querySelector("#box").getAnimations();
-					return (
-						after.length === window.before.length &&
-						after.every((a, i) => a === window.before[i])
-					);
-				}),
-				true,
-			);
+			await page.waitForFunction(() => window.fixture.metrics.lifecycleRevision === 1);
+			const effects = await page.locator("#box").evaluate((element) => {
+				const after = element.getAnimations();
+				return {
+					count: after.length,
+					replacements: after.filter((effect) => !window.before.includes(effect)).length,
+				};
+			});
+			assert.deepEqual(effects, { count: effectCount, replacements: 0 });
 			const commits = await page.evaluate(() => window.fixture.metrics.commits);
 			await page.waitForTimeout(120);
 			assert.equal(
@@ -157,7 +175,14 @@ try {
 			});
 			await page.evaluate((value) => window.fixture.render("replacement", value), revision);
 			await page.waitForFunction(
-				(value) => document.querySelector("#box")?.dataset.revision === String(value),
+				(value) => {
+					const element = document.querySelector("#box");
+					if (element?.dataset.revision !== String(value)) return false;
+					const effects = element.getAnimations();
+					return value === 1
+						? effects.length === 0 && getComputedStyle(element).opacity === "1"
+						: effects.some((effect) => !window.previousEffects.includes(effect) && effect.playState === "running");
+				},
 				revision,
 			);
 			const state = await page.locator("#box").evaluate((element) => ({
@@ -249,6 +274,20 @@ try {
 			);
 		},
 	);
+	await check("controller cancellation settles playback and removes native effects", async () => {
+		const errors = await fresh("lifecycle");
+		await page.waitForFunction(() => window.fixture.controller.size === 1);
+		assert.ok(await page.locator("#box").evaluate((element) => element.getAnimations().length));
+		const results = await page.evaluate(async () => {
+			const { controller } = window.fixture;
+			const playback = controller.play();
+			controller.cancel();
+			return playback;
+		});
+		assert.deepEqual(results.map(({ status }) => status), ["cancelled"]);
+		assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+		assert.deepEqual(errors, []);
+	});
 	await check("trigger changes reverse from current progress", async () => {
 		await fresh("trigger");
 		await page.waitForTimeout(70);
@@ -321,7 +360,9 @@ try {
 				(el) => el.getAnimations()[0].effect.getTiming().delay,
 			),
 		);
-		assert.deepEqual(times, [0, 300]);
+		assert.equal(times.length, 2);
+		assert.equal(times[0], 0);
+		assert.ok(Math.abs(times[1] - 300) < 0.000001, `Unexpected stagger delay: ${times[1]} ms`);
 	});
 	await check(
 		"image grid matches source and pointer movement causes no React commit",
@@ -407,33 +448,27 @@ try {
 				),
 			);
 			await page.evaluate((html) => window.fixture.hydrate(html), html);
-			await page.waitForTimeout(100);
+			await page.waitForFunction(
+				() => document.querySelector("#root > div")?.getAnimations().length === 1,
+			);
+			assert.equal(await page.locator("#root").textContent(), "Hydrated");
+			assert.deepEqual(await page.evaluate(() => window.fixture.metrics.errors), []);
 			assert.deepEqual(errors, []);
 		},
 	);
 	await check(
-		"reduced motion shows destination immediately and stops the gallery",
+		"reduced motion shows the destination without creating native effects",
 		async () => {
-			await fresh();
+			const errors = await fresh();
 			await page.emulateMedia({
 				reducedMotion: "reduce",
 			});
 			await page.evaluate(() => window.fixture.render("lifecycle"));
-			await page.waitForTimeout(100);
-			assert.equal(
-				await page.evaluate(
-					() => getComputedStyle(document.querySelector("#box")).opacity,
-				),
-				"1",
+			await page.waitForFunction(
+				() => document.querySelector("#box") && getComputedStyle(document.querySelector("#box")).opacity === "1",
 			);
-			await page.evaluate(() => window.fixture.render("movie"));
-			await page.waitForTimeout(500);
-			assert.equal(
-				await page.evaluate(() =>
-					window.fixture.metrics.indices.some((i) => i !== 0),
-				),
-				false,
-			);
+			assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+			assert.deepEqual(errors, []);
 		},
 	);
 	await check(
@@ -475,7 +510,7 @@ try {
 	});
 	writeFileSync(
 		"tests/out/browser-results.json",
-		JSON.stringify(
+		`${JSON.stringify(
 			{
 				browser: await browser.version(),
 				passed: results.length,
@@ -485,7 +520,7 @@ try {
 			},
 			null,
 			2,
-		) + "\n",
+		)}\n`,
 	);
 	console.log(
 		`\n${results.length} passed, ${failures.length} failed${

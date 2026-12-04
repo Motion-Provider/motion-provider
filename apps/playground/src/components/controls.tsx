@@ -12,6 +12,7 @@ import {
 } from "@heroui/react";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import type { ExportStyling } from "../types/playground";
 
 export function IconButton({
   label,
@@ -74,9 +75,8 @@ export function Segmented<Value extends string>({
         if (item) onChange(item.id);
       }}
       className={cn(
-        "mp-segments inline-flex max-w-full shrink-0 items-center gap-0.5",
-        "rounded-full border border-stroke bg-inset",
-        "p-0.75",
+        "mp-glass mp-segments inline-flex max-w-full shrink-0 items-center",
+        "gap-0.5 rounded-full p-0.75",
       )}
     >
       {items.map(({ id, label: itemLabel, icon: Icon, iconOnly }) => (
@@ -93,6 +93,26 @@ export function Segmented<Value extends string>({
         </ToggleButton>
       ))}
     </ToggleButtonGroup>
+  );
+}
+
+export function SnippetStyling({
+  value,
+  onChange,
+}: {
+  value: ExportStyling;
+  onChange: (value: ExportStyling) => void;
+}) {
+  return (
+    <Segmented
+      label="Snippet styling"
+      value={value}
+      onChange={onChange}
+      items={[
+        { id: "css", label: "CSS" },
+        { id: "tailwind", label: "Tailwind CSS" },
+      ]}
+    />
   );
 }
 

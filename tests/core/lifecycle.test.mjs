@@ -6,8 +6,8 @@ import {
 	createController,
 	observeInView,
 } from "../../packages/motion-provider/dist/engine/index.js";
-import { fadeIn, fadeUp } from "../../packages/motion-provider/dist/presets/index.js";
 import { bindControlledScroll } from "../../packages/motion-provider/dist/internal/playback.js";
+import { fadeIn, fadeUp } from "../../packages/motion-provider/dist/presets/index.js";
 
 class NativeAnimation {
 	playState = "running";

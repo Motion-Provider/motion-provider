@@ -61,13 +61,13 @@ export function Dot() {
 }
 ```
 
-<Registry slug="motion-state-custom-state" title="Custom state" description="A custom AnimationModule with a keyframe array" />
+<Registry slug="motion-state-custom-state" title="Custom state" description="A custom AnimationModule with a keyframe array" withButton />
 
 ### How each property resolves
 
 The engine reads every property found in `initial` or `animate` and builds one track per property.
 
-| You write | The engine does |
+| You write | The engine does |F
 | --- | --- |
 | Value in both halves | Animates from the `initial` value to the `animate` value |
 | Value only in `animate` | Applies it with no motion, there is nothing to start from |
@@ -140,7 +140,7 @@ export default function MixedState({ controller }: ModuleProps) {
 
 This renders,
 
-<Registry slug="mixed-state" title="Mixed state" description="Two presets and one custom state merged by mode" />
+<Registry slug="mixed-state" title="Mixed state" description="Two presets and one custom state merged by mode" withButton />
 
 The winning property replaces the other state's property **as a whole**. Arrays are never merged item by item. See [Mixing Presets](/concepts/mixing-presets/) for patterns.
 
@@ -199,12 +199,12 @@ States compile while the component renders, so these errors throw during render.
 
 ## API highlights
 
-| API | Import | Role |
-| --- | --- | --- |
-| `MotionState` | `motion-provider` | Type of one half: properties mapped to values or keyframes |
-| `AnimationModule` | `motion-provider` | Type of a `{ initial, animate }` pair |
-| `Motion` | `motion-provider` | Plays a state passed through `definition` |
-| `MotionContainer` | `motion-provider` | Resolves `animation.mode` into a merged state |
-| `useAnimationMixer` | `motion-provider` | Returns the merged `AnimationModule` |
-| Presets | `motion-provider/presets` | 69 ready-made, tree-shakeable states |
-| `createMotionConfig` | `motion-provider` | Centralizes states inside registry entries |
+| API | Role |
+| --- | --- |
+| `MotionState` | Type of one half: properties mapped to values or keyframes |
+| `AnimationModule` | Type of a `{ initial, animate }` pair |
+| `Motion` | Plays a state passed through `definition` |
+| `MotionContainer` | Resolves `animation.mode` into a merged state |
+| `useAnimationMixer` | Returns the merged `AnimationModule` |
+| Presets from `motion-provider/presets` | 69 ready-made, tree-shakeable states |
+| `createMotionConfig` | Centralizes states inside registry entries |

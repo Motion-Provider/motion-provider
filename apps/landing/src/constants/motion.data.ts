@@ -420,4 +420,14 @@ export default createMotionConfig({
       },
     },
   },
+  learnCard: {
+    type: "MotionContainer",
+    props: {
+      elementType: "li",
+      animation: {
+        mode: "fadeIn",
+        duration: 0.8,
+      },
+    },
+  },
 });

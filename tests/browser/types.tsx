@@ -1,10 +1,17 @@
-import { createMotionConfig, createMotionRegistry } from "motion-provider";
 import {
+  type AnimationModule,
+  createMotionConfig,
+  createMotionRegistry,
+  Motion,
   MotionChain,
   MotionContainer,
   MotionImage,
   MotionText,
-} from "../../src/index.js";
+} from "motion-provider";
+import { fadeIn } from "motion-provider/presets";
+
+const definition: AnimationModule = fadeIn;
+<Motion definition={definition}>Preset</Motion>;
 
 const config = createMotionConfig({
   title: {
@@ -82,4 +89,4 @@ createMotionConfig({
   },
 });
 // @ts-expect-error The exact returned component props are retained.
-const invalid: "words" = getAnimation("title").config.mode;
+const _invalid: "words" = getAnimation("title").config.mode;

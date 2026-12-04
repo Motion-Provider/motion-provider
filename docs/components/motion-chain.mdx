@@ -34,7 +34,7 @@ export function WorkflowList() {
 }
 ```
 
-<Registry slug="components/motion-chain/shared-animation" title="Shared animation" />
+<Registry slug="components/motion-chain/shared-animation" title="Shared animation" withButton />
 
 Each child becomes an `li` inside the list. Keep the semantic parent in your own markup and let `MotionChain` provide the repeated item elements.
 
@@ -73,7 +73,7 @@ export function ProjectStages() {
 }
 ```
 
-<Registry slug="components/motion-chain/per-item-animations" title="Per-item animations" />
+<Registry slug="components/motion-chain/per-item-animations" title="Per-item animations" withButton />
 
 The `animations` array must contain exactly one definition for every child. Use stable React keys when the collection can be reordered; the component retains valid child keys on its generated elements.
 
@@ -119,10 +119,10 @@ The shared motion props also apply to each item: `reducedMotion` defaults to `"u
 
 ## API highlights
 
-| API | Import | Purpose |
-| --- | --- | --- |
-| `MotionChain` | `motion-provider` | Stagger a collection of children |
-| `MotionChainProps` | `motion-provider` | Component prop contract |
-| `MotionChainConfigProps`, `DelayLogic` | `motion-provider` | Type stagger options and supported algorithms |
-| `MotionAnimationProps`, `AnimationModule` | `motion-provider` | Type shared or per-item animation definitions |
-| `AnimationController`, `useController()` | `motion-provider` | Control playback imperatively |
+| API | Purpose |
+| --- | --- |
+| `MotionChain` | Stagger a collection of children |
+| `MotionChainProps` | Component prop contract |
+| `MotionChainConfigProps`, `DelayLogic` | Type stagger options and supported algorithms |
+| `MotionAnimationProps`, `AnimationModule` | Type shared or per-item animation definitions |
+| `AnimationController`, `useController()` | Control playback imperatively |

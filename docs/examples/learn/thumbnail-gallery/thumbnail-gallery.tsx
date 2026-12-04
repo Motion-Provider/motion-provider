@@ -30,12 +30,14 @@ export default function ThumbnailGallery({
   coverSources?: CoverSources;
 }) {
   const rail = useRef<HTMLElement | SVGElement>(null);
-  const reducedMotion = useReducedMotion();
+
   const [{ active, from, to }, setSelection] = useState({
     active: 0,
     from: COUNT,
     to: COUNT,
   });
+
+  const reducedMotion = useReducedMotion();
 
   function select(index: number, animate: boolean) {
     if (index === active) return;

@@ -1,6 +1,6 @@
 import { Label, NumberField } from "@heroui/react";
-import { transitions } from "motion-provider/catalog";
 import { TIMING_SLIDER_MAX, TRANSITIONS } from "@/constants/motion.config";
+import { transitions } from "@/lib/catalog";
 import type { MotionSettings } from "@/types/playground";
 import { OptionSelect, Range } from "./controls";
 

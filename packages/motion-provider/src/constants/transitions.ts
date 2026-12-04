@@ -1,6 +1,6 @@
 import type { Timing } from "../engine/types.js";
 
-/** Named duration/easing presets. Bounce names are cubic curves, not simulated springs. */
+/** Named {@link Timing} presets for `animation.transition`. Bounce and elastic entries use cubic Bézier curves. */
 const transitions = {
   bounceHard: {
     duration: 0.5,

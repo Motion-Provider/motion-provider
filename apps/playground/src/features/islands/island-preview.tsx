@@ -12,7 +12,7 @@ import {
   useController,
 } from "motion-provider";
 import { useState } from "react";
-import { IconButton } from "@/components/controls";
+import { IconButton } from "../../components/controls";
 import type { IslandId, IslandSettings } from "./island-config";
 import {
   chainStyle,
@@ -27,7 +27,7 @@ import {
 
 function PreviewHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stroke px-4 py-2">
+    <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[color:var(--stroke,var(--border))] px-4 py-2">
       <h2 className="flex items-center gap-2.5 text-sm font-semibold">
         <Monitor
           size={17}
@@ -63,9 +63,9 @@ function LinkDemo({ settings }: { settings: IslandSettings }) {
   const next = isOverview ? "details" : "overview";
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-stroke bg-surface shadow-lg">
+    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-[color:var(--stroke,var(--border))] bg-surface shadow-lg">
       <div
-        className="flex items-center gap-2 border-b border-stroke px-4 py-3 font-mono text-xs text-muted"
+        className="flex items-center gap-2 border-b border-[color:var(--stroke,var(--border))] px-4 py-3 font-mono text-xs text-muted"
         aria-hidden
       >
         <span className="size-2 rounded-full bg-accent" />/{view}

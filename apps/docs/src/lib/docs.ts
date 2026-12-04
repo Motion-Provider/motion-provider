@@ -36,20 +36,11 @@ export function getSection(id: string): NavSection {
 }
 
 function groupKey(id: string, section: NavSection): string {
-  const relativeId =
-    section === "docs"
-      ? id
-      : id === section
-        ? ""
-        : id.slice(section.length + 1);
+  if (section === "learn") return section;
 
-  if (!relativeId) return section === "docs" ? "" : section;
+  const separator = id.indexOf("/");
 
-  const separator = relativeId.indexOf("/");
-
-  if (separator === -1) return section === "docs" ? "" : section;
-
-  return relativeId.slice(0, separator);
+  return separator === -1 ? "" : id.slice(0, separator);
 }
 
 function humanize(key: string): string {
@@ -72,9 +63,14 @@ export function buildIndex(
   entries: readonly DocEntry[],
   section: NavSection,
 ): DocsIndex {
+  const order = ({ data }: DocEntry): number =>
+    section === "learn"
+      ? (data.tutorial?.difficulty ?? data.order)
+      : data.order;
+
   const sorted = entries
     .filter((entry) => getSection(entry.id) === section)
-    .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+    .sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
 
   const groups = new Map<string, NavItem[]>();
 

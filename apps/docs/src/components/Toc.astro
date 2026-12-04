@@ -13,7 +13,10 @@ const items = Astro.props.headings.filter(
 
 {
   items.length > 0 && (
-    <nav aria-label="On this page" class="text-sm">
+    <nav
+      aria-label="On this page"
+      class="mb-6 hidden max-h-[min(30dvh,18rem)] overflow-y-auto py-2 text-sm xl:block"
+    >
       <p class="mb-4 text-xs font-semibold uppercase tracking-wide text-muted">On this page</p>
       <ul class="space-y-1.5">
         {items.map((h) => (

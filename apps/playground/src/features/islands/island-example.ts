@@ -6,9 +6,9 @@ import type {
   MotionProps,
   MotionTextConfigProps,
 } from "motion-provider";
-import { transitions } from "motion-provider/catalog";
 import type { CSSProperties } from "react";
-import { animationFor, staggerFor } from "@/lib/motion";
+import { transitions } from "@/lib/catalog";
+import { animationFor, staggerFor } from "../../lib/motion";
 import type { IslandSettings } from "./island-config";
 
 export const imageStyle = {
@@ -58,7 +58,6 @@ export function ringStyle(
     border: `1px solid ${settings.tint}`,
     borderRadius: "50%",
     opacity: 0.38 + (index * 0.62) / settings.count,
-    filter: `blur(${settings.blur}px)`,
   };
 }
 

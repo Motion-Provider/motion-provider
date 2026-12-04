@@ -14,12 +14,18 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { IconButton, Segmented } from "../components/controls";
+import { IconButton, Segmented, SnippetStyling } from "../components/controls";
 import { CodePaneSkeleton } from "../components/loading-skeletons";
 import { MotionTree } from "../components/motion-tree";
 import { Sandbox } from "../components/sandbox";
 import type { usePlayback } from "../hooks/use-playback";
-import type { Device, Markup, Project, View } from "../types/playground";
+import type {
+  Device,
+  ExportStyling,
+  Markup,
+  Project,
+  View,
+} from "../types/playground";
 
 const CodePane = dynamic(
   () => import("../components/code-pane").then(({ CodePane }) => CodePane),
@@ -42,6 +48,7 @@ export function Preview({
   device,
   css,
   code,
+  styling,
   selected,
   active,
   before,
@@ -50,6 +57,7 @@ export function Preview({
   onSelect,
   onView,
   onDevice,
+  onStyling,
   onBefore,
   onCopy,
   onError,
@@ -60,6 +68,7 @@ export function Preview({
   device: Device;
   css: string;
   code: string;
+  styling: ExportStyling;
   selected?: string;
   active: ReadonlySet<string>;
   before: boolean;
@@ -68,6 +77,7 @@ export function Preview({
   onSelect: (id: string) => void;
   onView: (view: View) => void;
   onDevice: (device: Device) => void;
+  onStyling: (styling: ExportStyling) => void;
   onBefore: (value: boolean) => void;
   onCopy: (value: string) => void;
   onError: (message: string) => void;
@@ -214,9 +224,9 @@ export function Preview({
                 { id: "original", label: "Original HTML" },
               ]}
             />
-            <span className="text-[12px] text-muted">
-              {codeView === "generated" ? "React · TypeScript" : "HTML"}
-            </span>
+            {codeView === "generated" && (
+              <SnippetStyling value={styling} onChange={onStyling} />
+            )}
           </div>
 
           <CodePane source={codeView === "generated" ? code : project.html} />

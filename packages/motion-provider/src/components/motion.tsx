@@ -86,7 +86,19 @@ export const MotionElement = forwardRef<
   );
 });
 
-/** Render an intrinsic HTML or SVG element with a direct animation definition. */
+/**
+ * Animate an HTML or SVG element from a custom definition or a named import from `motion-provider/presets`.
+ * Importing a preset directly lets bundlers omit unused definitions.
+ *
+ * @see {@link MotionProps} for timing and playback options.
+ * @example
+ * ```tsx
+ * import { Motion } from "motion-provider";
+ * import { fadeUp } from "motion-provider/presets";
+ *
+ * <Motion definition={fadeUp} timing={{ duration: 0.4 }}>Hello</Motion>
+ * ```
+ */
 export const Motion: ForwardRefExoticComponent<
   MotionProps & RefAttributes<HTMLElement | SVGElement>
 > = MotionElement;

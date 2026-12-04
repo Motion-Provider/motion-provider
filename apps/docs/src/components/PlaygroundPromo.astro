@@ -1,0 +1,244 @@
+---
+import { LucideArrowUpRight, LucidePlay } from "@lucide/astro";
+---
+
+<a
+  class="playground-promo"
+  href="https://playground.motionprovider.dev"
+  aria-labelledby="playground-promo-action"
+  aria-describedby="playground-promo-description"
+>
+  <div class="preview" aria-hidden="true">
+    <div class="preview-frame">
+      <div class="preview-window">
+        <div class="preview-toolbar">
+          <span class="window-dots"></span>
+          <LucidePlay size={9} fill="currentColor" />
+        </div>
+        <div class="preview-stage">
+          <div class="preview-tiles">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="preview-timeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="promo-copy">
+    <p class="promo-label">Motion Provider Playground</p>
+    <p class="promo-title">Try it in motion.</p>
+    <div class="promo-details">
+      <p id="playground-promo-description">
+        Tweak presets and timing, replay your animation, and copy the code.
+      </p>
+      <span class="promo-action" id="playground-promo-action">
+        Open Playground <LucideArrowUpRight size={14} aria-hidden="true" />
+      </span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .playground-promo {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    display: grid;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    text-decoration: none;
+  }
+
+  .playground-promo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .preview {
+    display: grid;
+    min-height: 11rem;
+    place-items: center;
+  }
+
+  .preview-frame {
+    position: relative;
+    width: 7.7rem;
+    aspect-ratio: 4 / 5;
+    transform: rotate(7deg);
+  }
+
+  .preview-frame::before {
+    position: absolute;
+    inset: -0.85rem;
+    background:
+      linear-gradient(90deg, transparent, #b7adfb3d, transparent) center top 0.45rem / 100% 1px no-repeat,
+      linear-gradient(90deg, transparent, #b7adfb3d, transparent) center bottom 0.45rem / 100% 1px no-repeat,
+      linear-gradient(0deg, transparent, #b7adfb3d, transparent) left 0.45rem center / 1px 100% no-repeat,
+      linear-gradient(0deg, transparent, #b7adfb3d, transparent) right 0.45rem center / 1px 100% no-repeat;
+    content: "";
+  }
+
+  .preview-window {
+    position: relative;
+    display: grid;
+    height: 100%;
+    grid-template-rows: 1.15rem minmax(0, 1fr) 1.7rem;
+    overflow: hidden;
+    border: 1px solid #47405b;
+    border-radius: 0.3rem;
+    background: #100e19;
+    box-shadow: 0 0.8rem 1.6rem #0009, 0 0 1.6rem #a575ff1a;
+  }
+
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #a798d52b;
+    padding-inline: 0.45rem;
+    color: #ffd1b2;
+  }
+
+  .window-dots {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #a296bf;
+    box-shadow: 5px 0 #706681, 10px 0 #524963;
+  }
+
+  .preview-stage {
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 50% 52%, #a34a864a, transparent 71%),
+      radial-gradient(circle, #c0aaff44 0.6px, transparent 0.8px) center / 8px 8px,
+      linear-gradient(152deg, #1a1430, #181323 55%, #2b182e);
+  }
+
+  .preview-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1.4rem);
+    gap: 0.22rem;
+    transform: rotate(-31deg) skewY(12deg);
+  }
+
+  .preview-tiles span {
+    --offset: -0.12rem;
+    --delay: 0ms;
+    aspect-ratio: 1;
+    border: 1px solid #ffdbc693;
+    border-radius: 0.25rem;
+    background: linear-gradient(145deg, #fff2ce, #ffae83 44%, #c14974);
+    box-shadow: inset 0 0 0 1px #fff3, 0 0.22rem #6d345a, 0 0.34rem 0.6rem #0a071c9c;
+    transform: translateY(var(--offset));
+  }
+
+  .preview-tiles span:nth-child(2) {
+    --offset: -0.28rem;
+    --delay: 65ms;
+  }
+
+  .preview-tiles span:nth-child(3) {
+    --offset: 0.05rem;
+    --delay: 130ms;
+  }
+
+  .preview-tiles span:nth-child(4) {
+    --offset: 0.2rem;
+    --delay: 195ms;
+  }
+
+  .preview-timeline {
+    border-top: 1px solid #a798d52b;
+    background:
+      linear-gradient(#ffd1b2, #ffd1b2) 53% center / 1px 100% no-repeat,
+      linear-gradient(90deg, #ffb18d, #d777a0) 28% 0.43rem / 34% 3px no-repeat,
+      linear-gradient(90deg, #bd9cf6, #8269c8) 69% 0.7rem / 29% 3px no-repeat,
+      linear-gradient(90deg, #a18bce, #6e598f) 55% 0.98rem / 38% 3px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 11px, #a798d523 11px 12px);
+  }
+
+  .promo-label,
+  .promo-action {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .promo-title {
+    margin-top: 0.4rem;
+    color: var(--foreground);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+
+  .promo-details {
+    margin-top: 0.95rem;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: 0.75rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .promo-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    text-underline-offset: 0.2em;
+  }
+
+  .playground-promo:is(:hover, :focus-visible) .promo-action {
+    text-decoration: underline;
+  }
+
+  @container (min-width: 20rem) {
+    .playground-promo {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .preview {
+      min-width: 8.5rem;
+      min-height: 9.5rem;
+    }
+
+    .preview-frame {
+      width: 6.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .preview-tiles span {
+      animation: tile-reveal 600ms var(--ease-out) var(--delay) both;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .preview-frame {
+        transition: transform 230ms var(--ease-out);
+      }
+
+      .playground-promo:hover .preview-frame {
+        transform: translateY(-0.2rem) rotate(3deg);
+      }
+
+      .playground-promo:active .preview-frame {
+        transform: scale(0.97) rotate(3deg);
+      }
+    }
+  }
+
+  @keyframes tile-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--offset) + 0.8rem)) scale(0.94);
+    }
+  }
+</style>

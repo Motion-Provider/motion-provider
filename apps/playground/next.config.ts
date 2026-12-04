@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/favicon.ico", destination: "/favicon/favicon.ico" }];
   },
+  devIndicators: false,
   experimental: {
     useTypeScriptCli: true,
     turbopackRustReactCompiler: true,

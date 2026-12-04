@@ -14,6 +14,7 @@ import {
 import {
   type AnimationModule,
   Motion,
+  MotionText,
   useReducedMotion,
 } from "motion-provider";
 import {
@@ -31,7 +32,7 @@ const OPTIONS = [
   { name: "Dog", Icon: Dog },
   { name: "Fish", Icon: Fish },
   { name: "Rabbit", Icon: Rabbit },
-  { name: "Rat", Icon: Rat },
+  { name: "Mouse", Icon: Rat },
   { name: "Snail", Icon: Snail },
   { name: "Squirrel", Icon: Squirrel },
   { name: "Turtle", Icon: Turtle },
@@ -216,9 +217,7 @@ export default function OptionWheel() {
   function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
 
-    if (!current || current.pointerId !== event.pointerId) {
-      return;
-    }
+    if (!current || current.pointerId !== event.pointerId) return;
 
     drag.current = null;
 
@@ -260,7 +259,7 @@ export default function OptionWheel() {
           }
         }}
         style={{ height: HEIGHT }}
-        className="cursor-grab touch-pan-y snap-y snap-mandatory select-none overflow-x-hidden overflow-y-auto outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/70 active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+        className="cursor-grab touch-pan-y snap-y snap-mandatory select-none overflow-x-hidden overflow-y-auto outline-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       >
         <div
           style={{
@@ -298,7 +297,26 @@ export default function OptionWheel() {
                   className="pointer-events-none inline-flex origin-left items-center gap-3 whitespace-nowrap text-[clamp(1.5rem,12cqi,2.5rem)] font-medium tracking-tight"
                 >
                   <Icon aria-hidden="true" className="size-[0.75em] shrink-0" />
-                  {name}
+                  <MotionText
+                    animation={{
+                      mode: ["fadeIn", "filterBlurIn"],
+                      transition: "gentle",
+                      duration: 0.64,
+                    }}
+                    config={{
+                      duration: 0.24,
+                      mode: "chars",
+                      delayLogic: "pendulum",
+                    }}
+                    controller={{
+                      configView: {
+                        once: false,
+                        amount: 0.75,
+                      },
+                    }}
+                  >
+                    {name}
+                  </MotionText>
                 </Motion>
               ) : (
                 <span

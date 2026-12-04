@@ -16,7 +16,11 @@ const subscribe = (listener: () => void) => {
   return () => media?.removeEventListener("change", listener);
 };
 
-/** Subscribe only to preference changes, with a deterministic server snapshot. */
+/**
+ * Subscribe to changes in the user's `prefers-reduced-motion` setting.
+ *
+ * @returns `true` when the browser requests reduced motion. The server snapshot is `false`.
+ */
 export function useReducedMotion() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

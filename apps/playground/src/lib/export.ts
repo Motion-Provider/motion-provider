@@ -1,4 +1,11 @@
-import type { Markup, MarkupNode, Project } from "../types/playground";
+import { templateStyles } from "../constants/templates.data";
+import type {
+  ElementNode,
+  ExportStyling,
+  Markup,
+  MarkupNode,
+  Project,
+} from "../types/playground";
 import { jsLiteral, jsxAttribute, jsxText } from "./jsx-source";
 import {
   animationFor,
@@ -10,8 +17,58 @@ import {
   staggerFor,
   VOID_TAGS,
 } from "./motion";
+import { tailwindAppearance, templateUtilities } from "./tailwind-export";
 
 const indent = (depth: number) => "  ".repeat(depth);
+const htmlWhitespace = /^[ \t\n\r\f]+$/u;
+const lineBreak = /[\n\r]/u;
+const blockTags = new Set(
+  "address article aside blockquote caption dd details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li main menu nav ol p pre section summary table tbody td tfoot th thead tr ul".split(
+    " ",
+  ),
+);
+
+interface ContentContext {
+  preformatted: boolean;
+  inTile: boolean;
+}
+
+const rootContext: ContentContext = { preformatted: false, inTile: false };
+
+function nodeContext(
+  node: ElementNode,
+  parent: ContentContext,
+): ContentContext {
+  const className = node.attributes.className;
+  const classes = typeof className === "string" ? className.split(/\s+/u) : [];
+
+  return {
+    preformatted:
+      parent.preformatted ||
+      node.tag === "pre" ||
+      node.tag === "textarea" ||
+      /^(?:pre|pre-line|pre-wrap|break-spaces|preserve|preserve-breaks)\b/u.test(
+        node.style.whiteSpace ?? node.style.whiteSpaceCollapse ?? "",
+      ) ||
+      classes.some((name) =>
+        /(?:^|:)whitespace-(?:pre|pre-line|pre-wrap|break-spaces)!?$/u.test(
+          name,
+        ),
+      ),
+    inTile: parent.inTile || classes.includes("mp-tile"),
+  };
+}
+
+function inlineContent(node: MarkupNode | undefined): boolean {
+  if (node === undefined) return false;
+  if (!isElement(node)) return !htmlWhitespace.test(node);
+  return !blockTags.has(node.tag);
+}
+
+function textSource(text: string, preformatted: boolean): string {
+  if (!text) return "";
+  return jsxText(text, preformatted || lineBreak.test(text));
+}
 
 const motionAttributes = new Set([
   "id",
@@ -27,7 +84,11 @@ const motionAttributes = new Set([
   "wrapperClassName",
 ]);
 
-function jsxProps(values: Record<string, unknown>, motion = false) {
+function jsxProps(
+  values: Record<string, unknown>,
+  motion: boolean,
+  tailwind: boolean,
+) {
   const extra: [string, unknown][] = [];
   const direct = Object.entries(values)
     .map(([name, value]) => {
@@ -40,6 +101,15 @@ function jsxProps(values: Record<string, unknown>, motion = false) {
         return "";
       }
 
+      if (
+        tailwind &&
+        (name === "className" || name === "wrapperClassName") &&
+        typeof value === "string" &&
+        /[&<>]/u.test(value)
+      ) {
+        return ` ${name}={${jsLiteral(value)}}`;
+      }
+
       return ` ${jsxAttribute(name, value)}`;
     })
     .join("");
@@ -50,35 +120,81 @@ function jsxProps(values: Record<string, unknown>, motion = false) {
   );
 }
 
-export function exportComponent(project: Project, markup: Markup, origin = "") {
+export function exportComponent(
+  project: Project,
+  markup: Markup,
+  origin = "",
+  styling: ExportStyling = "css",
+) {
   const imports = new Set<string>();
   const layers = new Map(markup.layers.map((layer) => [layer.id, layer]));
   const registry: Record<string, unknown> = {};
+  const tailwind = styling === "tailwind";
+  const useTemplateClasses =
+    tailwind && !!project.template && markup.styles.includes(templateStyles);
+  const styles = useTemplateClasses
+    ? markup.styles.filter((style) => style !== templateStyles)
+    : markup.styles;
+  // Keep the original cascade when imported stylesheets can override utilities.
+  const convertInline = tailwind && styles.length === 0;
   let hasStyle = false;
 
-  function attributes(values: Record<string, unknown>, motion = false) {
-    const { style, ...rest } = values;
-    if (style) hasStyle = true;
+  function attributes(
+    { style, ...rest }: ReturnType<typeof nodeProps>,
+    motion = false,
+    classProp = "className",
+    keepInline?: string,
+  ) {
+    let styleSource = "";
+    if (style && typeof style === "object") {
+      const { classes, inline } = convertInline
+        ? tailwindAppearance(style, {
+            keepInline,
+            hasClasses: Boolean(rest[classProp]),
+          })
+        : { classes: "", inline: style };
+      if (classes)
+        rest[classProp] = [rest[classProp], classes].filter(Boolean).join(" ");
+      if (Object.keys(inline).length) {
+        hasStyle = true;
+        styleSource = ` style={${jsLiteral(inline)} as CSSProperties}`;
+      }
+    }
 
-    return (
-      jsxProps(rest, motion) +
-      (style ? ` style={${jsLiteral(style)} as CSSProperties}` : "")
-    );
+    return jsxProps(rest, motion, tailwind) + styleSource;
   }
 
-  function render(node: MarkupNode, depth: number): string {
+  function elementProps(node: ElementNode, context: ContentContext) {
+    const props = nodeProps(node);
+    if (useTemplateClasses) {
+      const classes = templateUtilities(
+        node,
+        project.template === "hero",
+        context.inTile,
+      );
+      if (classes)
+        props.className = [props.className, classes].filter(Boolean).join(" ");
+    }
+    return props;
+  }
+
+  function render(
+    node: ElementNode,
+    depth: number,
+    parent: ContentContext,
+  ): string {
     const pad = indent(depth);
-    if (!isElement(node)) return node.trim() ? `${pad}${jsxText(node)}` : "";
+    const context = nodeContext(node, parent);
 
     const layer = layers.get(node.id);
     const settings = project.assignments[node.id];
-    const props = nodeProps(node);
+    const props = elementProps(node, context);
     if (project.template && origin && props.src === "/motion-orbit.webp")
       props.src = new URL(props.src, origin).href;
 
     const tag = node.tag;
     if (!layer || !settings)
-      return element(tag, attributes(props), node.children, depth);
+      return element(tag, attributes(props), node.children, depth, context);
 
     const kind = animationKindFor(layer, settings);
     imports.add(kind);
@@ -107,14 +223,14 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
           : {}),
       };
 
-      return `${pad}<MotionImage${spread}${attributes({ ...rest, wrapperClassName: className, style: imageStyle(node) }, true)} />`;
+      return `${pad}<MotionImage${spread}${attributes({ ...rest, wrapperClassName: className, style: imageStyle(node) }, true, "wrapperClassName", "position")} />`;
     }
     if (kind === "MotionText") {
       const { className, ...rest } = props;
       config.elementType = tag;
       config.config = { mode: settings.split, ...staggerFor(settings) };
 
-      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true)}>${jsxText(node.children.join(""))}</MotionText>`;
+      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true, "wrapperClassName")}>${textSource(node.children.join(""), context.preformatted)}</MotionText>`;
     }
     if (kind === "MotionChain") {
       const children = node.children.filter(isElement);
@@ -125,18 +241,30 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
       );
       config.config = staggerFor(settings);
       config.elementType = layout.tag;
+      const first = children[0];
+      const childProps =
+        layout.shared && first
+          ? elementProps(first, nodeContext(first, context))
+          : layout.props;
 
       const items = children.map((child) => {
         if (layout.shared) {
-          return `${indent(depth + 2)}<>${child.children.map((item) => (typeof item === "string" ? jsxText(item) : `\n${render(item, depth + 3)}\n${indent(depth + 2)}`)).join("")}</>`;
+          return element(
+            "",
+            "",
+            child.children,
+            depth + 2,
+            nodeContext(child, context),
+          );
         }
         return render(
           layout.list ? { ...child, tag: "div" } : child,
           depth + 2,
+          context,
         );
       });
 
-      return `${pad}<${tag}${attributes(props)}>\n${indent(depth + 1)}<MotionChain${spread}${attributes(layout.props, true)}>\n${items.join("\n")}\n${indent(depth + 1)}</MotionChain>\n${pad}</${tag}>`;
+      return `${pad}<${tag}${attributes(props)}>\n${indent(depth + 1)}<MotionChain${spread}${attributes(childProps, true)}>\n${items.join("\n")}\n${indent(depth + 1)}</MotionChain>\n${pad}</${tag}>`;
     }
 
     config.elementType = tag;
@@ -147,6 +275,7 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
       spread + attributes(props, true),
       children,
       depth,
+      context,
     );
   }
 
@@ -155,6 +284,7 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
     props: string,
     children: MarkupNode[],
     depth: number,
+    context: ContentContext,
   ) {
     const pad = indent(depth);
 
@@ -165,36 +295,68 @@ export function exportComponent(project: Project, markup: Markup, origin = "") {
       return `${pad}<${tag}${props} />`;
 
     if (children.every((node) => typeof node === "string")) {
-      const content = children.join("");
-      return `${pad}<${tag}${props}>${content ? jsxText(content) : ""}</${tag}>`;
+      const text = children.join("");
+      const content =
+        !context.preformatted &&
+        htmlWhitespace.test(text) &&
+        lineBreak.test(text)
+          ? ""
+          : textSource(text, context.preformatted);
+      return `${pad}<${tag}${props}>${content}</${tag}>`;
     }
 
-    const content = children
-      .map((node) =>
-        typeof node === "string"
-          ? `${indent(depth + 1)}${jsxText(node)}`
-          : render(node, depth + 1),
-      )
-      .join("\n");
-
+    const content = renderChildren(children, depth + 1, context);
     return `${pad}<${tag}${props}>\n${content}\n${pad}</${tag}>`;
   }
 
-  const body = markup.nodes.map((node) => render(node, 3)).filter(Boolean);
+  function renderChildren(
+    children: MarkupNode[],
+    depth: number,
+    context: ContentContext,
+  ): string {
+    const pad = indent(depth);
+    return children
+      .flatMap((node, index) => {
+        if (isElement(node)) return [render(node, depth, context)];
+        if (!node) return [];
 
-  if (markup.styles.length)
-    body.unshift(
-      `      <style>{${jsLiteral(markup.styles.join("\n"))}}</style>`,
-    );
+        // Formatting newlines matter only between inline siblings or in preformatted content.
+        if (
+          !context.preformatted &&
+          htmlWhitespace.test(node) &&
+          lineBreak.test(node)
+        ) {
+          return inlineContent(children[index - 1]) &&
+            inlineContent(children[index + 1])
+            ? [`${pad}${jsxText(" ")}`]
+            : [];
+        }
+        return [`${pad}${textSource(node, context.preformatted)}`];
+      })
+      .join("\n");
+  }
 
+  const body = [
+    styles.length && "      <style>{componentStyles}</style>",
+    renderChildren(markup.nodes, 3, rootContext),
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const stylesheet = styles.length
+    ? `const componentStyles = \`${styles
+        .join("\n")
+        .replace(/[\\`]|\$\{/gu, "\\$&")
+        .replaceAll("\r", "\\r")}\`;\n\n`
+    : "";
   const styleImport = hasStyle
     ? 'import type { CSSProperties } from "react";\n'
     : "";
   const header = imports.size
-    ? `"use client";\n\n${styleImport}import { createMotionConfig, ${[...imports].sort().join(", ")} } from "motion-provider";\n\nexport const motionConfig = createMotionConfig(${jsLiteral(registry, true)});\n\n`
+    ? `${styleImport}import { createMotionConfig, ${[...imports].sort().join(", ")} } from "motion-provider";\n\nexport const motionConfig = createMotionConfig(${jsLiteral(registry, true)});\n\n`
     : styleImport && `${styleImport}\n`;
 
-  return `${header}export default function AnimatedComponent() {\n  return (\n    <>\n${body.join("\n")}\n    </>\n  );\n}\n`;
+  return `${header}${stylesheet}export default function AnimatedComponent() {\n  return (\n    <>\n${body}\n    </>\n  );\n}\n`;
 }
 
 export function fileName(project: Project) {

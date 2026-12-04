@@ -93,7 +93,6 @@ function Flame({
 
 export default function CtaButton3({
   label = "Get Started",
-  variant = "danger-soft",
   size = "lg",
 }: Props) {
   const controller = useController();
@@ -107,7 +106,7 @@ export default function CtaButton3({
 
   return (
     <Button
-      variant="danger"
+      variant="danger-soft"
       size={size}
       aria-label={label}
       className="relative overflow-hidden text-sm"

@@ -1,6 +1,4 @@
-/**
- * @description Motion Provider Error Boundary
- */
+/** Error with a stable Motion Provider code for identifying the failure. */
 export class MotionError extends Error {
   constructor(
     public readonly code: string,
@@ -28,7 +26,7 @@ export function finite(value: number, label: string, min = -Infinity): number {
   return value;
 }
 
-/** Runtime capability errors */
+/** Normalize a thrown value to an `Error`, then send it to the supplied handler or log it. */
 export function report(error: unknown, handler?: (error: Error) => void): void {
   const resolved = error instanceof Error ? error : new Error(String(error));
   if (handler) handler(resolved);

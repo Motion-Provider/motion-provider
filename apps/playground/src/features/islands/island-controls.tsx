@@ -14,6 +14,7 @@ import { MotionTiming, StaggerLimits } from "@/components/motion-settings";
 import { ORDERS } from "@/constants/motion.config";
 import type { MotionSettings } from "@/types/playground";
 import {
+  ISLANDS,
   type IslandId,
   type IslandSettings,
   SAMPLE_IMAGES,
@@ -102,6 +103,7 @@ export function IslandContentSettings({
   exportAction: ReactNode;
 }) {
   const { motion } = settings;
+  const { name, description, image } = ISLANDS[id];
   const object = id === "motion-container" || id === "motion";
   const hasTint = object || id === "motion-chain";
 
@@ -123,6 +125,17 @@ export function IslandContentSettings({
         Island settings
       </SectionTitle>
       <div className="scrollbar min-h-0 flex-1 lg:overflow-y-auto">
+        <div
+          className="grid gap-1 bg-cover bg-center px-4 py-3"
+          style={{
+            backgroundImage: `linear-gradient(90deg, color-mix(in oklab, var(--surface) 92%, transparent), color-mix(in oklab, var(--surface) 68%, transparent)), url("${image.src}")`,
+          }}
+        >
+          <h3 className="text-base font-semibold tracking-tight">{name}</h3>
+          <p className="text-sm leading-snug text-secondary-text">
+            {description}
+          </p>
+        </div>
         <ControlGroup label={id === "motion-link" ? "Navigation" : "Content"}>
           {id === "motion-text" && (
             <>
@@ -163,25 +176,15 @@ export function IslandContentSettings({
             </>
           )}
           {id === "motion-chain" && (
-            <>
-              <Range
-                label="Ring count"
-                min={2}
-                max={24}
-                step={1}
-                format={countFormat}
-                value={settings.count}
-                onChange={(count) => onChange({ count })}
-              />
-              <Range
-                label="Ring blur"
-                max={4}
-                step={0.25}
-                format={pixels}
-                value={settings.blur}
-                onChange={(blur) => onChange({ blur })}
-              />
-            </>
+            <Range
+              label="Ring count"
+              min={2}
+              max={24}
+              step={1}
+              format={countFormat}
+              value={settings.count}
+              onChange={(count) => onChange({ count })}
+            />
           )}
           {object && (
             <>
@@ -371,7 +374,7 @@ export function IslandMotionSettings({
               />
               <Range
                 label="Stagger"
-                max={0.4}
+                max={id === "motion-image" ? 2 : 0.4}
                 step={0.01}
                 value={motion.stagger}
                 onChange={(stagger) => changeMotion({ stagger })}

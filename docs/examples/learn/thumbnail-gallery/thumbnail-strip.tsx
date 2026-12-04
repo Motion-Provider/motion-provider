@@ -1,5 +1,34 @@
+import { cn } from "@heroui/react";
+import { createMotionGetter, MotionChain } from "motion-provider";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import { COUNT, COVERS, type CoverSources, wrap } from "./covers";
+
+const chainConfig = createMotionGetter({
+  chain: {
+    type: "MotionChain",
+    props: {
+      elementType: "div",
+      animation: {
+        mode: ["fadeUp", "slideUp"],
+        duration: 0.8,
+        transition: "bounceSoft",
+      },
+      config: {
+        delayLogic: "chaotic",
+        duration: 0.08,
+      },
+      controller: {
+        configView: {
+          once: false,
+          amount: 0.5,
+        },
+      },
+      className: "relative",
+    },
+  },
+});
+
+const animationProps = chainConfig("chain");
 
 function ThumbnailStrip({
   active,
@@ -45,31 +74,33 @@ function ThumbnailStrip({
       onKeyDown={handleKeyDown}
       className="order-last flex justify-center gap-[min(1.2cqi,0.375rem)] px-1.5"
     >
-      {COVERS.map(({ src, id: coverId, title }, index) => (
-        <button
-          key={coverId}
-          id={`${id}-tab-${index}`}
-          type="button"
-          role="tab"
-          aria-label={title}
-          aria-controls={`${id}-stage`}
-          aria-selected={index === active}
-          tabIndex={index === active ? 0 : -1}
-          onClick={(event) => onSelect(index, event.detail > 0)}
-          className="aspect-5/7 w-[clamp(1.5rem,5.4cqi,2.375rem)] max-w-[9cqi] shrink-0 cursor-pointer overflow-hidden rounded-[3px] bg-neutral-900 opacity-45 hover:opacity-80 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-selected:opacity-100 aria-selected:ring-1 aria-selected:ring-white active:scale-95 motion-reduce:active:scale-100"
-        >
-          <CoverImage
-            src={coverSources?.[coverId] ?? src}
-            className="size-full object-cover"
-          />
-        </button>
-      ))}
+      <MotionChain {...animationProps}>
+        {COVERS.map(({ src, id: coverId, title }, index) => (
+          <button
+            key={coverId}
+            id={`${id}-tab-${index}`}
+            type="button"
+            role="tab"
+            aria-label={title}
+            aria-controls={`${id}-stage`}
+            aria-selected={index === active}
+            tabIndex={index === active ? 0 : -1}
+            onClick={(event) => onSelect(index, event.detail > 0)}
+            className="aspect-5/7 w-[clamp(1.5rem,5.4cqi,2.375rem)] max-w-[9cqi] shrink-0 cursor-pointer overflow-hidden rounded-md bg-neutral-900 opacity-45 hover:opacity-80 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-selected:opacity-100 aria-selected:ring-1 aria-selected:ring-white active:scale-95 motion-reduce:active:scale-100"
+          >
+            <CoverImage
+              src={coverSources?.[coverId] ?? src}
+              className="size-full object-cover"
+            />
+          </button>
+        ))}
+      </MotionChain>
     </div>
   );
 }
 
 const COVER_CLASS =
-  "block aspect-[5/7] w-[var(--cover-width)] shrink-0 object-cover";
+  "absolute inset-0 aspect-[5/7] w-[var(--cover-width)] shrink-0 object-cover";
 
 export function CoverImage({
   src,
@@ -120,7 +151,6 @@ export function GalleryFrame({
         tabIndex={0}
         className="overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
       >
-        <p className="sr-only">{COVERS[active]?.description}</p>
         {children}
       </div>
     </div>
@@ -134,7 +164,7 @@ export default function ThumbnailStripExample() {
   return (
     <GalleryFrame active={active} onSelect={setActive}>
       {cover && (
-        <CoverImage src={cover.src} className={`mx-auto ${COVER_CLASS}`} />
+        <CoverImage src={cover.src} className={cn("mx-auto", COVER_CLASS)} />
       )}
     </GalleryFrame>
   );

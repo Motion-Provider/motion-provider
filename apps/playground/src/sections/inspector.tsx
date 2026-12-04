@@ -5,6 +5,7 @@ import {
   Gauge,
   Layers,
   RotateCcw,
+  SendIcon,
   SlidersHorizontal,
   SquareDashed,
   Trash2,
@@ -260,11 +261,11 @@ export function Inspector({
           {scope === "individual" && (
             <Button
               size="sm"
-              className="h-9 rounded-md"
+              className="h-9 rounded-md w-full"
               isDisabled={!settings}
               onPress={() => onChange({})}
             >
-              Apply animation
+              <SendIcon /> Apply animation
             </Button>
           )}
           {layer && settings && (

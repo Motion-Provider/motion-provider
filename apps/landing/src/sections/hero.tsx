@@ -104,7 +104,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="mt-3 w-full max-w-md text-center text-pretty text-base md:leading-6 leading-none tracking-tight text-muted sm:mt-4 sm:text-lg">
-              Preset-driven animation engine for the web and React, powered by
+              Preset-driven animation engine for the React and web, powered by
               the Web Animations API.
             </p>
 

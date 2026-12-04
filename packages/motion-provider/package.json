@@ -20,17 +20,15 @@
     "./presets": {
       "types": "./dist/presets/index.d.ts",
       "import": "./dist/presets/index.js"
-    },
-    "./catalog": {
-      "types": "./dist/catalog.d.ts",
-      "import": "./dist/catalog.js"
     }
   },
   "files": [
-    "dist",
-    "src",
+    "dist/**/*.{js,js.map,d.ts,d.ts.map}",
+    "src/**/*.{ts,tsx}",
+    "!{dist,src}/**/{__tests__,tests}/**",
+    "!{dist,src}/**/*.{test,spec}.*",
     "README.md",
-    "docs"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
@@ -40,13 +38,15 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/*.test.mjs",
-    "test:browser": "npm run build && node ../../tests/browser/run.mjs",
-    "test:compiler": "node scripts/check-compiler.mjs",
-    "size": "node ../../scripts/src/size.mjs",
+    "lint": "biome check package.json src scripts ../../tests ../../scripts/src/size.mjs ../../scripts/src/size-baseline.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && npm run typecheck -w @motion/tests && npm run test:core -w @motion/tests",
+    "test:browser": "npm run test:browser -w @motion/tests",
+    "test:compiler": "npm run test:compiler -w @motion/tests",
+    "size": "npm run build && node ../../scripts/src/size.mjs",
     "demo": "node scripts/demo.mjs",
-    "prepack": "npm run build",
-    "check": "npm run typecheck && npm test && npm run test:compiler && npm run size"
+    "prepack": "node scripts/clean-dist.mjs && npm run build",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:compiler && npm run size"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
@@ -54,5 +54,28 @@
     "react-dom": "19.2.8",
     "typescript": "^7.0.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/Motion-Provider/motion-provider",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Motion-Provider/motion-provider.git",
+    "directory": "packages/motion-provider"
+  },
+  "bugs": {
+    "url": "https://github.com/Motion-Provider/motion-provider/issues"
+  },
+  "keywords": [
+    "react",
+    "animation",
+    "motion",
+    "motion-provider",
+    "waapi",
+    "web-animations-api",
+    "typescript",
+    "react-animation"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

@@ -62,5 +62,6 @@ export type Project = {
 };
 export type Draft = Project & { id: string; updated: number };
 export type View = "preview" | "code";
+export type ExportStyling = "css" | "tailwind";
 export type Scope = "individual" | "batch";
 export type Device = "desktop" | "mobile";

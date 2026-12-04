@@ -56,10 +56,7 @@ export function ShowcaseSnippet() {
         />
       </button>
 
-      <ScrollShadow
-        id={contentId}
-        className="grid size-full place-items-start "
-      >
+      <ScrollShadow id={contentId} className="size-full overflow-x-auto">
         <Suspense
           name="showcase-snippet-suspense"
           fallback={
@@ -68,9 +65,10 @@ export function ShowcaseSnippet() {
         >
           <SyntaxHighlighter
             code={code}
-            className="h-auto w-full -mt-1 overflow-hidden rounded-3xl p-4 font-secondary text-left text-xs whitespace-pre text-(--syntax-plain) "
+            className="w-max min-w-full px-4 pt-3 pb-5 font-secondary text-left text-xs leading-5 whitespace-pre text-(--syntax-plain)"
             wrapperClassName="flex w-full flex-col items-stretch text-left"
             lineClassName="flex w-full whitespace-pre"
+            withLineIndex
             animationProps={undefined}
           />
         </Suspense>

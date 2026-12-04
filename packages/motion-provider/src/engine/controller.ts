@@ -6,7 +6,7 @@ import type {
   ControlAction,
 } from "./types.js";
 
-/** Create an isolated controller. It owns registrations, not DOM lifetimes; components unregister. */
+/** Create a command store that remembers playback state for effects registered later. Each effect owner manages its own cleanup. */
 export function createController(): AnimationController {
   const handles = new Set<AnimationHandle>();
   const listeners = new Set<() => void>();

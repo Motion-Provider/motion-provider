@@ -1,0 +1,22 @@
+{
+  "Engine animateElement": {
+    "minifiedBytes": 8167,
+    "gzipBytes": 3715
+  },
+  "Lite component + fadeIn": {
+    "minifiedBytes": 14341,
+    "gzipBytes": 6256
+  },
+  "MotionContainer + full preset registry": {
+    "minifiedBytes": 25537,
+    "gzipBytes": 9241
+  },
+  "All React exports": {
+    "minifiedBytes": 38240,
+    "gzipBytes": 14054
+  },
+  "Config getter only": {
+    "minifiedBytes": 373,
+    "gzipBytes": 292
+  }
+}

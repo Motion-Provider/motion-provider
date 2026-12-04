@@ -34,9 +34,11 @@ export function PlaygroundHeader({
             sizes="(min-width: 460px) 108px, (min-width: 360px) 84px, 64px"
           />
         </Link>
-
+        <div>
+          {children}
+          <IslandsModal current={island} />
+        </div>
         <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 sm:gap-1.5">
-          <ThemeToggle />
           <a
             href="https://docs.motionprovider.dev"
             target="_blank"
@@ -46,8 +48,7 @@ export function PlaygroundHeader({
           >
             <BookOpen size={16} strokeWidth={1.65} aria-hidden />
           </a>
-          {children}
-          <IslandsModal current={island} />
+          <ThemeToggle />
         </div>
       </nav>
     </header>
