@@ -135,6 +135,7 @@ for (const [metadata, expectedError] of [
 	[{ publishConfig: { ...manifest.publishConfig, registry: "https://registry.example/" } }, /public npm registry/],
 	[{ publishConfig: { ...manifest.publishConfig, access: "restricted" } }, /public npm registry/],
 	[{ publishConfig: { ...manifest.publishConfig, tag: "latest" } }, /conflicts with the release channel/],
+	[{ publishConfig: { ...manifest.publishConfig, provenance: false } }, /Unexpected publishConfig/],
 	[{ description: " " }, /requires a description/],
 	[{ license: undefined }, /license/],
 	[{ homepage: "http://example.org" }, /HTTPS homepage/],
@@ -214,9 +215,13 @@ test("recovers an older published version only with the identical tarball", asyn
 	const metadata = packageMetadata({ [version]: { dist: { integrity } }, "1.1.0": {} }, { latest: "1.1.0" });
 	const options = release(version, { metadata });
 	await assert.rejects(validateRelease(options), /matching SHA-512 integrity/);
+	assert.equal((await validateRelease({ ...options, prepare: true })).status, "preflight");
 
 	const different = packFixture(t, version, { metadata: { description: "Different bytes" } });
-	await assert.rejects(validateRelease({ ...options, tarball: different.tarball }), /matching SHA-512 integrity/);
+	await assert.rejects(
+		validateRelease({ ...options, prepare: true, tarball: different.tarball }),
+		/matching SHA-512 integrity/,
+	);
 	assert.equal((await validateRelease({ ...options, tarball })).status, "recover");
 	assert.equal(metadata["dist-tags"].latest, "1.1.0");
 });

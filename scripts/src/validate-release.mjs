@@ -72,6 +72,9 @@ function validateManifest(manifest, version, distTag) {
 	if (config.tag !== undefined && config.tag !== distTag) {
 		throw new Error("Package publishConfig.tag conflicts with the release channel.");
 	}
+	if (Object.keys(config).some((key) => !["registry", "access", "tag"].includes(key))) {
+		throw new Error("Unexpected publishConfig setting in the release manifest.");
+	}
 	if (
 		![manifest.description, manifest.license].every(
 			(value) => typeof value === "string" && value.trim(),
@@ -113,7 +116,7 @@ function validateTarball(tarball, artifactName, version, distTag) {
 	return `sha512-${createHash("sha512").update(archive).digest("base64")}`;
 }
 
-async function registryMetadata(request) {
+export async function registryMetadata(request = fetch) {
 	const response = await request(new URL(PACKAGE, REGISTRY), {
 		headers: { accept: "application/vnd.npm.install-v1+json" },
 		cache: "no-store",
@@ -141,8 +144,9 @@ async function registryMetadata(request) {
 	return data;
 }
 
-function releaseStatus(data, version, distTag, integrity) {
+function releaseStatus(data, version, distTag, integrity, prepare) {
 	if (Object.hasOwn(data.versions, version)) {
+		if (prepare && integrity === undefined) return "preflight";
 		if (!integrity || data.versions[version]?.dist?.integrity !== integrity) {
 			throw new Error("Version already exists. Recovery requires the original tarball and matching SHA-512 integrity.");
 		}
@@ -165,7 +169,7 @@ function releaseStatus(data, version, distTag, integrity) {
 	return integrity ? "publish" : "preflight";
 }
 
-export async function validateRelease({ tag, tarball, outputFile, git = runGit, request = fetch }) {
+export function releaseIdentity(tag) {
 	const version = typeof tag === "string" && tag.startsWith("v") ? tag.slice(1) : "";
 	const match = VERSION.exec(version);
 	if (!match || semver.valid(version) !== version) {
@@ -175,11 +179,16 @@ export async function validateRelease({ tag, tarball, outputFile, git = runGit, 
 	const distTag = channel ? CHANNELS[channel] : "latest";
 	const artifactName = `${PACKAGE}-${version}.tgz`;
 	if (artifactName.length > 255) throw new Error("Release tarball filename is too long.");
+	return { version, distTag, artifactName, channel };
+}
+
+export async function validateRelease({ tag, tarball, prepare = false, outputFile, git = runGit, request = fetch }) {
+	const { version, distTag, artifactName, channel } = releaseIdentity(tag);
 	validateManifest(taggedManifest(tag, git), version, distTag);
 	const integrity = tarball === undefined
 		? undefined
 		: validateTarball(tarball, artifactName, version, distTag);
-	const status = releaseStatus(await registryMetadata(request), version, distTag, integrity);
+	const status = releaseStatus(await registryMetadata(request), version, distTag, integrity, prepare);
 	const outputs = {
 		version,
 		"dist-tag": distTag,
@@ -199,13 +208,15 @@ export async function validateRelease({ tag, tarball, outputFile, git = runGit, 
 if (import.meta.main) {
 	try {
 		const { values } = parseArgs({
-			options: { tag: { type: "string" }, tarball: { type: "string" } },
+			options: { tag: { type: "string" }, tarball: { type: "string" }, prepare: { type: "boolean" } },
 		});
 		const { GITHUB_REF, GITHUB_OUTPUT } = process.env;
 		const tag = values.tag ?? (
 			GITHUB_REF?.startsWith("refs/tags/") ? GITHUB_REF.slice("refs/tags/".length) : undefined
 		);
-		const outputs = await validateRelease({ tag, tarball: values.tarball, outputFile: GITHUB_OUTPUT });
+		const outputs = await validateRelease({
+			tag, tarball: values.tarball, prepare: values.prepare, outputFile: GITHUB_OUTPUT,
+		});
 		console.log(JSON.stringify(outputs));
 	} catch (error) {
 		console.error(`Release validation failed: ${error.message}`);
