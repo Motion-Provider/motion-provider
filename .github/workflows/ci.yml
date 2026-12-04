@@ -32,12 +32,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - &setup-cached-node
+      - &setup-node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: package-lock.json
+          package-manager-cache: false # Upgrade npm before looking up the workspace cache.
       - &install-npm
         name: Install pinned npm
         working-directory: ${{ runner.temp }}
@@ -46,6 +45,12 @@ jobs:
           node --version
           test "$(npm --version)" = "$NPM_VERSION"
           npm --version
+      - &cache-npm
+        name: Cache npm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ env.NPM_VERSION }}-${{ hashFiles('package-lock.json') }}
       - &install-dependencies
         name: Install workspace dependencies
         id: install
@@ -96,8 +101,9 @@ jobs:
       BROWSER: ${{ matrix.browser }}
     steps:
       - *checkout
-      - *setup-cached-node
+      - *setup-node
       - *install-npm
+      - *cache-npm
       - *install-dependencies
       - name: Install browser and Linux dependencies
         run: npm exec -w @motion/tests -- playwright install --with-deps "$BROWSER"
@@ -123,11 +129,7 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - *checkout
-      - &setup-node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
+      - *setup-node
       - *install-npm
       - *install-dependencies
       - name: Build and pack with the library prepack hook
@@ -223,8 +225,9 @@ jobs:
         framework: [vite, next, next-export, astro, tanstack]
     steps:
       - *checkout
-      - *setup-cached-node
+      - *setup-node
       - *install-npm
+      - *cache-npm
       - *install-dependencies
       - *download-tarball
       - *verify-tarball
