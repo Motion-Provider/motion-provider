@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, Zap } from "lucide-react";
 import {
   createMotionConfig,
   createMotionRegistry,
@@ -9,6 +9,7 @@ import {
 } from "motion-provider";
 import type { GetStaticProps } from "next";
 import Head from "next/head";
+import Link from "next/link";
 
 const agencyMotion = createMotionConfig({
   heroBadge: {
@@ -678,7 +679,7 @@ export default function AgencyShowcasePage() {
                 <Zap className="mx-auto size-9 text-accent" />
 
                 <h2 className="mt-9 max-w-3xl text-4xl font-bold tracking-tighter sm:text-6xl">
-                  Have something worth making?
+                  Move on next showcase
                 </h2>
 
                 <p className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-background/60 sm:text-base">
@@ -686,13 +687,13 @@ export default function AgencyShowcasePage() {
                   remember.
                 </p>
 
-                <a
-                  href="mailto:hello@example.com"
-                  className="mt-10 inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-semibold text-[var(--accent-foreground)] transition hover:-translate-y-1"
+                <Link
+                  href="/showcase/1"
+                  className="mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition hover:-translate-y-1"
                 >
-                  Tell us about it
-                  <ArrowUpRight className="size-4" />
-                </a>
+                  Next showcase
+                  <ArrowRight className="size-4" />
+                </Link>
 
                 <p className="mt-6 text-xs text-background/40">
                   No pressure. Just a conversation.

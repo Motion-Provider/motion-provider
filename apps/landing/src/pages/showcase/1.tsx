@@ -15,6 +15,7 @@ import {
 } from "motion-provider";
 import type { GetStaticProps } from "next";
 import Head from "next/head";
+import Link from "next/link";
 
 const galleryMotion = createMotionConfig({
   heroEyebrow: {
@@ -688,7 +689,7 @@ export default function GalleryShowcasePage() {
               <Sparkles className="mb-8 size-8 text-accent" />
 
               <h2 className="max-w-3xl text-4xl font-bold tracking-tighter sm:text-6xl">
-                Your perspective belongs here.
+                Move on next showcase
               </h2>
 
               <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
@@ -696,13 +697,13 @@ export default function GalleryShowcasePage() {
                 curiosity and visual storytelling.
               </p>
 
-              <a
-                href="#collection"
-                className="mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-[var(--accent-foreground)] transition hover:-translate-y-1"
+              <Link
+                href="/showcase/2"
+                className="mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition hover:-translate-y-1"
               >
-                Discover more
+                Next showcase
                 <ArrowRight className="size-4" />
-              </a>
+              </Link>
             </div>
           </MotionContainer>
         </section>

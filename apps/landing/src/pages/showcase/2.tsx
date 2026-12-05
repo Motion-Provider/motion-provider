@@ -15,6 +15,7 @@ import {
 } from "motion-provider";
 import type { GetStaticProps } from "next";
 import Head from "next/head";
+import Link from "next/link";
 
 const shopMotion = createMotionConfig({
   heroEyebrow: {
@@ -630,7 +631,7 @@ export default function ShopShowcasePage() {
               <ShoppingBag className="size-9 text-accent" />
 
               <h2 className="mt-8 max-w-2xl text-4xl font-bold tracking-tighter sm:text-6xl">
-                Make room for better things.
+                Move on next showcase
               </h2>
 
               <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
@@ -638,13 +639,13 @@ export default function ShopShowcasePage() {
                 everyday life.
               </p>
 
-              <a
-                href="#shop"
-                className="mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-[var(--accent-foreground)] transition hover:-translate-y-1"
+              <Link
+                href="/showcase/3"
+                className="mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition hover:-translate-y-1"
               >
-                Find your next favorite
+                Next showcase
                 <ArrowRight className="size-4" />
-              </a>
+              </Link>
             </div>
           </MotionContainer>
         </section>
