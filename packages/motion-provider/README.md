@@ -7,8 +7,7 @@
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/dm/motion-provider?color=A36439&label=downloads" alt="Monthly downloads" /></a>
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/v/motion-provider?color=C42D4E&label=version" alt="npm version" /></a>
   <a href="https://github.com/Motion-Provider/motion-provider/blob/main/packages/motion-provider/LICENSE"><img src="https://img.shields.io/npm/l/motion-provider?color=D1C311" alt="MIT License" /></a>
-  <a href="https://github.com/Motion-Provider/motion-provider/stargazers"><img src="https://img.shields.io/github/stars/Motion-Provider/motion-provider?color=E3B341" alt="GitHub stars" /></a>
-  <a href="https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/tag/Motion-Provider/motion-provider?filter=v1.0.0&amp;color=8957E5" alt="Release tag v1.0.0" /></a>
+  <a href="https://github.com/Motion-Provider/motion-provider"><img src="https://img.shields.io/github/stars/Motion-Provider/motion-provider?color=E3B341" alt="GitHub stars" /></a>
 </p>
 
 <p align="center">
@@ -26,9 +25,8 @@
 </p>
 
 <p align="center">
-  <a href="https://motionprovider.dev"><strong>Website</strong></a> ·
-  <a href="https://docs.motionprovider.dev"><strong>Documentation</strong></a> ·
-  <a href="https://playground.motionprovider.dev"><strong>Playground</strong></a> ·
+  <a href="https://github.com/Motion-Provider/motion-provider/tree/main/docs"><strong>Documentation</strong></a> ·
+  <a href="https://github.com/Motion-Provider/motion-provider/blob/main/apps/playground/README.md"><strong>Playground setup</strong></a> ·
   <a href="https://github.com/Motion-Provider/motion-provider"><strong>GitHub</strong></a>
 </p>
 
@@ -48,11 +46,11 @@ Built on top of the native **Web Animations API (WAAPI)**, it provides reusable 
 - **Playback controls** — Programmatically control animation execution and state.
 - **TypeScript support** — Fully typed public APIs and animation definitions.
 - **Tree-shakable exports** — Import only the APIs and presets your application requires.
-- **ESM-first distribution** — Designed for modern JavaScript and TypeScript environments.
+- **ES module distribution** — Designed for modern JavaScript and TypeScript environments.
 
 ## Installation
 
-Install Motion Provider using your preferred package manager:
+Each package manager installs the same package from the public npm registry.
 
 ### npm
 
@@ -78,11 +76,15 @@ yarn add motion-provider
 bun add motion-provider
 ```
 
-## Requirements
+### Release channels
 
-- React 19 or later within the 19.x release line.
-- Node.js 20 or later.
-- A modern browser supporting the Web Animations API.
+These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
+
+## Compatibility
+
+Motion Provider ships ES modules and TypeScript declarations. It requires React `^19.0.0` and Node.js `>=20`. Animation playback requires a browser with the Web Animations API.
+
+The production fixtures cover React with Vite, Next.js App Router SSR and Pages Router SSR and static export, Astro with React islands, and TanStack Start on Node.js. The package-manager consumer fixtures run on Node.js, including an npm check on Node.js 20.
 
 ## Quick Start
 
@@ -103,7 +105,7 @@ export function Intro() {
 
 The animation definition describes how the element animates, while the `Motion` component handles its execution.
 
-Explore additional examples and animation patterns in the [documentation](https://docs.motionprovider.dev).
+Explore additional examples and animation patterns in the [documentation](https://github.com/Motion-Provider/motion-provider/tree/main/docs).
 
 ## Package Exports
 
@@ -125,13 +127,14 @@ Explore the Motion Provider ecosystem:
 
 | Resource | Description |
 | --- | --- |
-| [Website](https://motionprovider.dev) | Discover the library, its capabilities, architecture, and interactive showcases. |
-| [Documentation](https://docs.motionprovider.dev) | Explore getting-started guides, API references, integration guides, and practical tutorials. |
-| [Playground](https://playground.motionprovider.dev) | Experiment with animations and explore animation behavior directly in your browser. |
+| [Landing app setup](https://github.com/Motion-Provider/motion-provider/blob/main/apps/landing/README.md) | Run the library overview and interactive showcases locally. |
+| [Documentation](https://github.com/Motion-Provider/motion-provider/tree/main/docs) | Browse getting-started guides, API references, and integration guides. |
+| [Playground setup](https://github.com/Motion-Provider/motion-provider/blob/main/apps/playground/README.md) | Run the interactive animation playground locally. |
 | [GitHub](https://github.com/Motion-Provider/motion-provider) | Browse the source code, development progress, and repository. |
 | [npm](https://www.npmjs.com/package/motion-provider) | View published versions and package metadata. |
-| [Release v1.0.0](https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0) | View the tagged source and source archives. |
+| [GitHub Releases](https://github.com/Motion-Provider/motion-provider/releases) | Find release notes and assets when available. |
 | [Changelog](https://github.com/Motion-Provider/motion-provider/blob/main/CHANGELOG.md) | Track additions, improvements, fixes, and breaking changes. |
+| [CI and bundle-size report artifacts](https://github.com/Motion-Provider/motion-provider/actions/workflows/ci.yml) | View compatibility checks and measured bundle sizes. |
 
 ## Contributing
 
@@ -143,14 +146,10 @@ Motion Provider is an open-source project. Contributions, bug reports, feature r
 
 ## License
 
-Motion Provider is released under the **MIT License**.
+Motion Provider is released under the [MIT License](https://github.com/Motion-Provider/motion-provider/blob/main/packages/motion-provider/LICENSE).
 
 ---
 
 <p align="center">
   <strong>Define. Compose. Animate.</strong>
-</p>
-
-<p align="center">
-  <a href="https://motionprovider.dev">motionprovider.dev</a>
 </p>

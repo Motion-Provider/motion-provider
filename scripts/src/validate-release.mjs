@@ -23,7 +23,7 @@ function gitText(git, args, message) {
 	return result.stdout.trim();
 }
 
-function taggedManifest(tag, git) {
+function releaseManifest(tag, git, fromMain) {
 	const shallow = gitText(
 		git,
 		["rev-parse", "--is-shallow-repository"],
@@ -31,25 +31,42 @@ function taggedManifest(tag, git) {
 	);
 	if (shallow !== "false") throw new Error("Release validation requires a full Git checkout.");
 
-	const commit = gitText(
-		git,
-		["rev-parse", "--verify", "--end-of-options", `refs/tags/${tag}^{commit}`],
-		"Release tag must exist and point to a commit.",
-	);
 	const head = gitText(git, ["rev-parse", "--verify", "HEAD^{commit}"], "Cannot resolve HEAD.");
-	if (commit !== head) throw new Error("Check out the exact release tag before validation.");
+	const ref = `refs/tags/${tag}`;
+	if (fromMain) {
+		const existingTag = git(["show-ref", "--exists", ref]);
+		if (existingTag.status === 0) {
+			const target = gitText(
+				git,
+				["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`],
+				`Existing tag ${tag} must point to a commit.`,
+			);
+			if (target !== head) {
+				throw new Error(`Tag ${tag} already points to another commit. Use a fresh package version.`);
+			}
+		} else if (existingTag.status !== 2) {
+			throw new Error(`Cannot check whether tag ${tag} exists.`);
+		}
+	} else {
+		const target = gitText(
+			git,
+			["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`],
+			"Release tag must exist and point to a commit.",
+		);
+		if (target !== head) throw new Error("Check out the exact release tag before validation.");
+	}
 
 	const main = gitText(
 		git,
 		["rev-parse", "--verify", "refs/remotes/origin/main^{commit}"],
 		"Fetch origin/main before release validation.",
 	);
-	const ancestry = git(["merge-base", "--is-ancestor", commit, main]);
-	if (ancestry.status === 1) throw new Error("Tagged commit is outside the history of origin/main.");
+	const ancestry = git(["merge-base", "--is-ancestor", head, main]);
+	if (ancestry.status === 1) throw new Error("Release commit is outside the history of origin/main.");
 	if (ancestry.status !== 0) throw new Error("Cannot verify release ancestry.", { cause: ancestry.error });
 
 	return JSON.parse(
-		gitText(git, ["show", `${commit}:${WORKSPACE}/package.json`], "Tagged package manifest is missing."),
+		gitText(git, ["show", `${head}:${WORKSPACE}/package.json`], "Release package manifest is missing."),
 	);
 }
 
@@ -57,7 +74,12 @@ function validateManifest(manifest, version, distTag) {
 	if (manifest?.name !== PACKAGE || manifest.private) {
 		throw new Error("Expected the public motion-provider package.");
 	}
-	if (manifest.version !== version) throw new Error("Package version must exactly match the release tag.");
+	if (manifest.version !== version) {
+		throw new Error(
+			`Package version must exactly match the release tag. Expected ${version}, found ${JSON.stringify(manifest.version)}. ` +
+				`Check ${WORKSPACE}/package.json at the release commit.`,
+		);
+	}
 	if (
 		manifest.repository?.type !== "git" ||
 		manifest.repository.url !== `git+${REPOSITORY}.git` ||
@@ -182,9 +204,11 @@ export function releaseIdentity(tag) {
 	return { version, distTag, artifactName, channel };
 }
 
-export async function validateRelease({ tag, tarball, prepare = false, outputFile, git = runGit, request = fetch }) {
+export async function validateRelease({
+	tag, tarball, prepare = false, fromMain = false, outputFile, git = runGit, request = fetch,
+}) {
 	const { version, distTag, artifactName, channel } = releaseIdentity(tag);
-	validateManifest(taggedManifest(tag, git), version, distTag);
+	validateManifest(releaseManifest(tag, git, fromMain), version, distTag);
 	const integrity = tarball === undefined
 		? undefined
 		: validateTarball(tarball, artifactName, version, distTag);
@@ -208,14 +232,22 @@ export async function validateRelease({ tag, tarball, prepare = false, outputFil
 if (import.meta.main) {
 	try {
 		const { values } = parseArgs({
-			options: { tag: { type: "string" }, tarball: { type: "string" }, prepare: { type: "boolean" } },
+			options: {
+				tag: { type: "string" },
+				tarball: { type: "string" },
+				prepare: { type: "boolean" },
+				"from-main": { type: "boolean" },
+			},
 		});
 		const { GITHUB_REF, GITHUB_OUTPUT } = process.env;
+		if (values["from-main"] && GITHUB_REF !== "refs/heads/main") {
+			throw new Error("Run the Release workflow from main.");
+		}
 		const tag = values.tag ?? (
 			GITHUB_REF?.startsWith("refs/tags/") ? GITHUB_REF.slice("refs/tags/".length) : undefined
 		);
 		const outputs = await validateRelease({
-			tag, tarball: values.tarball, prepare: values.prepare, outputFile: GITHUB_OUTPUT,
+			tag, tarball: values.tarball, prepare: values.prepare, fromMain: values["from-main"], outputFile: GITHUB_OUTPUT,
 		});
 		console.log(JSON.stringify(outputs));
 	} catch (error) {
