@@ -8,6 +8,7 @@ import { getAnimation } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import IntersectionProvider from "@/providers/intersection.provider";
 import type { LearnCardItem } from "../../../../docs/src/data/learnCards.data";
+import { CountDigit } from "../count-digit";
 import { LearnPreview } from "./learn-preview";
 import { LearnPreviewSkeleton } from "./learn-preview-skeleton";
 
@@ -19,6 +20,8 @@ const animation = getAnimation("learnCard");
 
 export function LearnCard({ card }: { card: LearnCardItem }) {
   const { title, hint, columns, load } = learnDemos[card.slug];
+  const cardIndex = Object.keys(learnDemos).indexOf(card.slug);
+
   const loading = <LearnPreviewSkeleton slug={card.slug} />;
 
   const [Demo, setDemo] = useState(() => lazy(load));
@@ -34,6 +37,7 @@ export function LearnCard({ card }: { card: LearnCardItem }) {
           "flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/65 backdrop-blur-xs",
           featured && "lg:grid lg:grid-cols-[minmax(14rem,1fr)_3fr]",
         )}
+        title={hint}
       >
         <header
           className={cn(
@@ -42,11 +46,12 @@ export function LearnCard({ card }: { card: LearnCardItem }) {
               "lg:flex-col lg:justify-center lg:gap-3 lg:border-r lg:border-b-0 lg:p-6",
           )}
         >
-          <div className="min-w-0 self-center lg:self-auto">
-            <h3 className="font-semibold tracking-tight text-foreground">
-              {title}
-            </h3>
-            <p className="mt-1 text-xs leading-snug text-muted">{hint}</p>
+          <div className="min-w-0 self-center flex gap-1.5 flex-col">
+            <CountDigit
+              digit={cardIndex + 1}
+              className="text-md text-segment"
+            />
+            <h3 className="font-semibold tracking-tighter">{title}</h3>
           </div>
           <div className="flex shrink-0 items-center">
             {card.withButton && (

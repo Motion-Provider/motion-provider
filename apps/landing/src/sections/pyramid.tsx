@@ -52,6 +52,7 @@ export default function PyramidSection() {
                 end: 0.5,
               },
             }}
+            className="flex md:items-start items-center-safe justify-center md:justify-start"
           >
             <Link
               className="relative"
