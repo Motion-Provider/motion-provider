@@ -221,6 +221,15 @@ body {
   color: var(--muted);
 }
 
+.docs-prose :not(pre) > code {
+  @apply rounded-full bg-accent/10 px-1.25 py-px font-light text-accent;
+}
+
+.docs-prose :not(pre) > code::before,
+.docs-prose :not(pre) > code::after {
+  content: none;
+}
+
 .docs-prose pre {
   max-width: 100%;
 

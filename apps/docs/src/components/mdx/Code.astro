@@ -9,8 +9,7 @@ const { class: className, ...props } = Astro.props;
 <code
   {...props}
   class:list={[
-    "before:content-none after:content-none",
-    "[:not(pre)>&]:rounded-full [:not(pre)>&]:bg-accent/10 [:not(pre)>&]:px-1.25 [:not(pre)>&]:py-px [:not(pre)>&]:text-accent font-light",
+    "[pre>&]:font-light [pre>&]:before:content-none [pre>&]:after:content-none",
     className,
   ]}>
   <slot />
