@@ -1,48 +1,30 @@
 ---
 title: "Setup & Installation"
-description: ""
+description: "Install Motion Provider with npm, pnpm, Yarn, or Bun and run your first animation."
 order: 30
-draft: true
 ---
 
-You can start using Motion Provider in seconds. **No need for an external provider or client boundary wrappers**.
-Choose your favorite package manager to start using Motion Provider which **supported by all major package managers**.
+Choose your package manager. Each installs the same package from the public npm registry.
 
-**For NPM:** 
+<InstallCommands />
 
-```bash
-npm i motion-provider 
-```
+Motion Provider ships ES modules and TypeScript declarations. It requires React `^19.0.0` and Node.js `>=20`. Animation playback uses the browser's Web Animations API.
 
-**For Yarn:**
+## Release channels
 
-```bash
-yarn add motion-provider
-```
+The commands above use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
 
-**For Pnpm:**
+See [GitHub Releases](https://github.com/Motion-Provider/motion-provider/releases) and the [changelog](https://github.com/Motion-Provider/motion-provider/blob/main/CHANGELOG.md) for release notes and migration details.
 
-```bash
-pnpm add motion-provider
-```
+## Quick usage
 
-## Quick Usage
-
-Here is the simple usage of the MP with motion container,
+Import the component from `motion-provider` and the animation from `motion-provider/presets`. The animation starts when the component mounts in the browser.
 
 ```tsx
-import { MotionContainer } from "motion-provider"; 
+import { Motion } from "motion-provider";
+import { fadeIn } from "motion-provider/presets";
 
-<MotionContainer 
-  className="size-16 rounded-full bg-orange-400"
-  animation={{ 
-    mode: ["fadeIn", "filterBlurIn"] 
-  }}
-/>
+export function Intro() {
+  return <Motion definition={fadeIn}>Hello, Motion Provider.</Motion>;
+}
 ```
-
-<Callout type="tip" title="Information">
-  This guideline will walk through tailwindcss for styling. 
-</Callout>
-
-<Registry slug="motion-demo" title="Container that fades in" description="First ever motion preset demo" withButton />

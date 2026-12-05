@@ -1,11 +1,12 @@
 import { useState } from "react";
 
 type UseCopyToClipboardReturn = readonly [
-  copiedValue: string | null,
+  result: { value: string; copied: boolean } | null,
   copyToClipboard: (value: string) => Promise<void>,
 ];
 
-function oldSchoolCopy(text: string): void {
+function legacyCopy(text: string): boolean {
+  const activeElement = document.activeElement;
   const tempTextArea = document.createElement("textarea");
   tempTextArea.value = text;
   tempTextArea.setAttribute("readonly", "");
@@ -14,30 +15,34 @@ function oldSchoolCopy(text: string): void {
   document.body.appendChild(tempTextArea);
   tempTextArea.select();
   try {
-    document.execCommand("copy");
+    return document.execCommand("copy");
+  } catch {
+    return false;
   } finally {
-    document.body.removeChild(tempTextArea);
+    tempTextArea.remove();
+    if (activeElement instanceof HTMLElement)
+      activeElement.focus({ preventScroll: true });
   }
 }
 
 export function useCopyToClipboard(): UseCopyToClipboardReturn {
-  const [state, setState] = useState<string | null>(null);
+  const [state, setState] = useState<UseCopyToClipboardReturn[0]>(null);
 
   const copyToClipboard = async (value: string): Promise<void> => {
-    const hasClipboardApi =
-      typeof navigator.clipboard?.writeText === "function";
+    let copied: boolean;
 
-    if (hasClipboardApi) {
+    if (typeof navigator.clipboard?.writeText === "function") {
       try {
         await navigator.clipboard.writeText(value);
+        copied = true;
       } catch {
-        oldSchoolCopy(value);
+        copied = legacyCopy(value);
       }
     } else {
-      oldSchoolCopy(value);
+      copied = legacyCopy(value);
     }
 
-    setState(value);
+    setState({ value, copied });
   };
 
   return [state, copyToClipboard] as const;

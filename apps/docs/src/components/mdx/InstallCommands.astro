@@ -1,0 +1,43 @@
+---
+import { Code } from "astro:components";
+import syntaxTheme from "@/lib/highlight.theme";
+
+const commands = [
+  { manager: "npm", command: "npm install motion-provider" },
+  { manager: "pnpm", command: "pnpm add motion-provider" },
+  { manager: "Yarn", command: "yarn add motion-provider" },
+  { manager: "Bun", command: "bun add motion-provider" },
+];
+---
+
+<div data-install-commands>
+  <select
+    aria-label="Package manager"
+    class="h-9 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    hidden
+  >
+    {commands.map(({ manager }) => <option value={manager}>{manager}</option>)}
+  </select>
+
+  {commands.map(({ manager, command }) => (
+    <div data-install-manager={manager}>
+      <Code code={command} lang="sh" theme={syntaxTheme} class="pr-12" />
+    </div>
+  ))}
+</div>
+
+<script>
+  for (const container of document.querySelectorAll("[data-install-commands]")) {
+    const select = container.querySelector("select");
+    if (!select) continue;
+
+    const panels = container.querySelectorAll<HTMLElement>("[data-install-manager]");
+    function showCommand(manager: string) {
+      for (const panel of panels) panel.hidden = panel.dataset.installManager !== manager;
+    }
+
+    showCommand(select.value);
+    select.addEventListener("change", () => showCommand(select.value));
+    select.hidden = false;
+  }
+</script>

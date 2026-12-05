@@ -7,7 +7,7 @@ import { CirclePlayButton } from "@/components/circle/circle-play-button";
 import { CircleProgress } from "@/components/circle/circle-progress";
 import { CircleSlider } from "@/components/circle/circle-slider";
 import { ContainerWrapper } from "@/components/container";
-import { NpmButton } from "@/components/npm-button";
+import { InstallCommand } from "@/components/install-command";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import { CircleProvider } from "@/providers/circle.provider";
@@ -108,7 +108,7 @@ export default function HeroSection() {
               the Web Animations API.
             </p>
 
-            <NpmButton />
+            <InstallCommand />
           </div>
         </CircleProvider>
       </ContainerWrapper>
