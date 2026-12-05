@@ -8,7 +8,7 @@
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/v/motion-provider?color=C42D4E&label=version" alt="npm version" /></a>
   <a href="https://github.com/Motion-Provider/motion-provider/blob/main/packages/motion-provider/LICENSE"><img src="https://img.shields.io/npm/l/motion-provider?color=D1C311" alt="MIT License" /></a>
   <a href="https://github.com/Motion-Provider/motion-provider/stargazers"><img src="https://img.shields.io/github/stars/Motion-Provider/motion-provider?color=E3B341" alt="GitHub stars" /></a>
-  <a href="https://github.com/Motion-Provider/motion-provider/releases"><img src="https://img.shields.io/github/v/release/Motion-Provider/motion-provider?color=8957E5" alt="Latest release" /></a>
+  <a href="https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/tag/Motion-Provider/motion-provider?filter=v1.0.0&amp;color=8957E5" alt="Release tag v1.0.0" /></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
   <a href="https://motionprovider.dev"><strong>Website</strong></a> ·
   <a href="https://docs.motionprovider.dev"><strong>Documentation</strong></a> ·
   <a href="https://playground.motionprovider.dev"><strong>Playground</strong></a> ·
-  <a href="https://github.com/Motion-Provider/motion-provider/releases"><strong>Releases</strong></a>
+  <a href="https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0"><strong>Release v1.0.0</strong></a>
 </p>
 
 ---
@@ -101,7 +101,7 @@ See the [contribution guide](CONTRIBUTIONS.MD) for workspace setup, development 
 Motion Provider is published to the public npm registry through an automated GitHub Actions release pipeline.
 
 - [npm package](https://www.npmjs.com/package/motion-provider)
-- [GitHub releases](https://github.com/Motion-Provider/motion-provider/releases)
+- [GitHub release tag v1.0.0](https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0)
 - [Changelog](CHANGELOG.md)
 - [Continuous integration](https://github.com/Motion-Provider/motion-provider/actions/workflows/ci.yml)
 - [Release pipeline](https://github.com/Motion-Provider/motion-provider/actions/workflows/release.yml)

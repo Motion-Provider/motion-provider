@@ -43,8 +43,8 @@ export const FOOTER_DATA: FooterData = {
           href: "https://www.npmjs.com/package/motion-provider",
         },
         {
-          label: "Releases",
-          href: "https://github.com/Motion-Provider/motion-provider/releases",
+          label: "Release v1.0.0",
+          href: "https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0",
         },
         {
           label: "Issues",
