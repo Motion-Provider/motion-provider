@@ -29,6 +29,7 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
+    "motion-provider": "*",
     "typescript": "^7.0.2"
   }
 }

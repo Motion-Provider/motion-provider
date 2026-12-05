@@ -1,0 +1,3 @@
+[build]
+  command = "npx turbo run build --filter=playground"
+  publish = "apps/playground/out"

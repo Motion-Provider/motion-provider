@@ -1,0 +1,3 @@
+[build]
+  command = "npx turbo run build --filter=docs"
+  publish = "apps/docs/dist"

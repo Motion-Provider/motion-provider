@@ -1,0 +1,3 @@
+[build]
+  command = "npx turbo run build --filter=landing"
+  publish = "apps/landing/out"

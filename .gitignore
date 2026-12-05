@@ -21,6 +21,9 @@ coverage
 # Vercel
 .vercel
 
+# Netlify
+.netlify/
+
 # Build Outputs
 /apps/*/public/favicon/
 !/apps/playground/public/favicon/
