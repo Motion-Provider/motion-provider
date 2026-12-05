@@ -36,20 +36,11 @@ export function useUtilities(
       return;
     }
 
-    const controller = new AbortController();
-    void fetch("/api/utilities", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: key,
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error("Failed to generate utilities.");
-
-        return response.text();
-      })
+    let active = true;
+    void import("../lib/compile-utilities")
+      .then(({ compileUtilities }) => compileUtilities(key))
       .then((css) => {
-        if (controller.signal.aborted) return;
+        if (!active) return;
 
         if (cache.current.size >= 10)
           cache.current.delete(cache.current.keys().next().value ?? "");
@@ -57,11 +48,12 @@ export function useUtilities(
         setStyles({ key, css, status: "ready" });
       })
       .catch(() => {
-        if (!controller.signal.aborted)
-          setStyles({ key, css: "", status: "stale" });
+        if (active) setStyles({ key, css: "", status: "stale" });
       });
 
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, [key, online]);
 
   if (!key) return { key, css: "", status: "ready" };

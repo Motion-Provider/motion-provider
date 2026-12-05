@@ -23,6 +23,7 @@ coverage
 
 # Build Outputs
 /apps/*/public/favicon/
+!/apps/playground/public/favicon/
 .next/
 out/
 build

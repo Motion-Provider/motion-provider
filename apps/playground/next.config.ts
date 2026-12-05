@@ -2,8 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/favicon/favicon.ico" }];
+  output: "export",
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  turbopack: {
+    rules: {
+      "**/node_modules/tailwindcss/theme.css": {
+        type: "text",
+      },
+    },
   },
   devIndicators: false,
   experimental: {

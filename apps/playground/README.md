@@ -14,7 +14,11 @@ npm run build -w motion-provider
 npm run dev -w playground
 ```
 
-Open [localhost:8312](http://localhost:8312). After building the library above, run `npm run build -w playground` from the root, then serve the production build with `npm run start -w playground`.
+Open [localhost:8312](http://localhost:8312).
+
+## Static deployment
+
+After building the library above, run `npm run build -w playground` from the root. The static site is generated in `apps/playground/out`. Use `npm run start -w playground` to preview it locally, or upload the `out` folder to Netlify.
 
 ## Import and export
 

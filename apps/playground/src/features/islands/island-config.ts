@@ -48,6 +48,10 @@ export function isIslandId(value: string): value is IslandId {
 
 export const islandIds = Object.keys(ISLANDS).filter(isIslandId);
 
+export function islandPath(id: IslandId) {
+  return `/islands/${id}/`;
+}
+
 export const SAMPLE_IMAGES = [
   { src: image.src, alt: "Sample 1" },
   { src: chain.src, alt: "Sample 2" },

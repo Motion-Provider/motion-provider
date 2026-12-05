@@ -4,7 +4,7 @@ import {
   NavigationCard,
   navigationCardGrid,
 } from "@/components/navigation-card";
-import { ISLANDS, type IslandId, islandIds } from "./island-config";
+import { ISLANDS, type IslandId, islandIds, islandPath } from "./island-config";
 
 export function IslandsModal({ current }: { current?: IslandId }) {
   return (
@@ -44,7 +44,7 @@ export function IslandsModal({ current }: { current?: IslandId }) {
                         label={
                           id === current ? "Current island" : "Open island"
                         }
-                        action={{ href: `/islands/${id}`, onNavigate: close }}
+                        action={{ href: islandPath(id), onNavigate: close }}
                       />
                     ))}
                   </div>
