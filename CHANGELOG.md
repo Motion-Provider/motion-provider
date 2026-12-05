@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Changed
+
+- The package README documents npm, pnpm, Yarn, and Bun installation, verified framework compatibility, and the stable and prerelease channels. Release and documentation links point to the public repository and CI reports.
+
 ## 1.0.0 - 2026-12-04
 
 ### Added

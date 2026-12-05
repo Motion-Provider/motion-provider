@@ -7,8 +7,7 @@
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/dm/motion-provider?color=A36439&label=downloads" alt="Monthly downloads" /></a>
   <a href="https://www.npmjs.com/package/motion-provider"><img src="https://img.shields.io/npm/v/motion-provider?color=C42D4E&label=version" alt="npm version" /></a>
   <a href="https://github.com/Motion-Provider/motion-provider/blob/main/packages/motion-provider/LICENSE"><img src="https://img.shields.io/npm/l/motion-provider?color=D1C311" alt="MIT License" /></a>
-  <a href="https://github.com/Motion-Provider/motion-provider/stargazers"><img src="https://img.shields.io/github/stars/Motion-Provider/motion-provider?color=E3B341" alt="GitHub stars" /></a>
-  <a href="https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/tag/Motion-Provider/motion-provider?filter=v1.0.0&amp;color=8957E5" alt="Release tag v1.0.0" /></a>
+  <a href="https://github.com/Motion-Provider/motion-provider"><img src="https://img.shields.io/github/stars/Motion-Provider/motion-provider?color=E3B341" alt="GitHub stars" /></a>
 </p>
 
 <p align="center">
@@ -26,10 +25,10 @@
 </p>
 
 <p align="center">
-  <a href="https://motionprovider.dev"><strong>Website</strong></a> ·
-  <a href="https://docs.motionprovider.dev"><strong>Documentation</strong></a> ·
-  <a href="https://playground.motionprovider.dev"><strong>Playground</strong></a> ·
-  <a href="https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0"><strong>Release v1.0.0</strong></a>
+  <a href="apps/landing/README.md"><strong>Landing</strong></a> ·
+  <a href="docs"><strong>Documentation</strong></a> ·
+  <a href="apps/playground/README.md"><strong>Playground</strong></a> ·
+  <a href="https://github.com/Motion-Provider/motion-provider/releases"><strong>Releases</strong></a>
 </p>
 
 ---
@@ -42,17 +41,24 @@ The library is built on the native Web Animations API and distributed as ES modu
 
 ## Installation
 
-```sh
-npm install motion-provider
-```
-
-Motion Provider is also available through other major package managers:
+Each package manager installs the same package from the public npm registry.
 
 | Package manager | Command |
 | --- | --- |
+| npm | `npm install motion-provider` |
 | pnpm | `pnpm add motion-provider` |
 | Yarn | `yarn add motion-provider` |
 | Bun | `bun add motion-provider` |
+
+### Release channels
+
+These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
+
+## Compatibility
+
+Motion Provider ships ES modules and TypeScript declarations. It requires React `^19.0.0` and Node.js `>=20`. Animation playback requires a browser with the Web Animations API.
+
+Import components, hooks, and configuration helpers from `motion-provider`, and individual animation definitions from `motion-provider/presets`. The production fixtures cover React with Vite, Next.js App Router SSR and Pages Router SSR and static export, Astro with React islands, and TanStack Start on Node.js. The package-manager consumer fixtures run on Node.js, including an npm check on Node.js 20.
 
 ## Quick Start
 
@@ -69,15 +75,15 @@ export function Intro() {
 }
 ```
 
-Explore additional animation definitions, components, and integration examples in the [documentation](https://docs.motionprovider.dev).
+Explore additional animation definitions, components, and integration examples in the [documentation](docs).
 
 ## Monorepo Apps
 
-| App | Purpose | Public Site | Local Setup |
-| --- | --- | --- | --- |
-| Landing | Library overview, showcase, and interactive demos | [motionprovider.dev](https://motionprovider.dev) | [README](apps/landing/README.md) |
-| Docs | Guides, API references, and tutorials | [docs.motionprovider.dev](https://docs.motionprovider.dev) | [README](apps/docs/README.md) |
-| Playground | Browser workspace and component editors | [playground.motionprovider.dev](https://playground.motionprovider.dev) | [README](apps/playground/README.md) |
+| App | Purpose | Local setup |
+| --- | --- | --- |
+| Landing | Library overview, showcase, and interactive demos | [README](apps/landing/README.md) |
+| Docs | Guides, API references, and tutorials | [README](apps/docs/README.md) |
+| Playground | Browser workspace and component editors | [README](apps/playground/README.md) |
 
 The published library lives in [`packages/motion-provider`](packages/motion-provider).
 
@@ -101,9 +107,9 @@ See the [contribution guide](CONTRIBUTIONS.MD) for workspace setup, development 
 Motion Provider is published to the public npm registry through an automated GitHub Actions release pipeline.
 
 - [npm package](https://www.npmjs.com/package/motion-provider)
-- [GitHub release tag v1.0.0](https://github.com/Motion-Provider/motion-provider/releases/tag/v1.0.0)
+- [GitHub Releases](https://github.com/Motion-Provider/motion-provider/releases)
 - [Changelog](CHANGELOG.md)
-- [Continuous integration](https://github.com/Motion-Provider/motion-provider/actions/workflows/ci.yml)
+- [Continuous integration and bundle-size report artifacts](https://github.com/Motion-Provider/motion-provider/actions/workflows/ci.yml)
 - [Release pipeline](https://github.com/Motion-Provider/motion-provider/actions/workflows/release.yml)
 
 ## Contributing
@@ -122,8 +128,4 @@ Motion Provider is released under the [MIT License](packages/motion-provider/LIC
 
 <p align="center">
   <strong>Define. Compose. Animate.</strong>
-</p>
-
-<p align="center">
-  <a href="https://motionprovider.dev">motionprovider.dev</a>
 </p>
