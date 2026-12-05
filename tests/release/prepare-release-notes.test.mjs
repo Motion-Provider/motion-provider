@@ -36,4 +36,7 @@ test("uses curated version notes and requires changelog entries before release",
 	for (const changelog of [unreleased, unreleased + heading, duplicate]) {
 		assert.throws(() => curatedReleaseNotes(changelog, version, "", []), /one nonempty section/);
 	}
+	const options = { allowMissing: true };
+	assert.match(curatedReleaseNotes(unreleased, version, "", [], options).changes, /Published motion-provider@1\.0\.0-beta\.0/);
+	assert.throws(() => curatedReleaseNotes(duplicate, version, "", [], options), /one nonempty section/);
 });

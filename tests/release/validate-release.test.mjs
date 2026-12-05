@@ -29,8 +29,10 @@ function release(version = manifest.version, options = {}) {
 		switch (args.join(" ")) {
 			case "rev-parse --is-shallow-repository":
 				return success(String(options.shallow ?? false));
+			case `show-ref --exists refs/tags/${tag}`:
+				return { status: options.tagRefStatus ?? (options.missingTag ? 2 : 0) };
 			case `rev-parse --verify --end-of-options refs/tags/${tag}^{commit}`:
-				return options.missingTag ? { status: 128 } : success(COMMIT);
+				return options.missingTag ? { status: 128 } : success(options.tagCommit ?? COMMIT);
 			case "rev-parse --verify HEAD^{commit}":
 				return success(options.head ?? COMMIT);
 			case "rev-parse --verify refs/remotes/origin/main^{commit}":
@@ -53,6 +55,25 @@ function release(version = manifest.version, options = {}) {
 		},
 	};
 }
+
+test("manual release validates both the main commit and its archive before a tag exists", async (t) => {
+	const options = { ...release("1.0.1", { missingTag: true }), fromMain: true };
+	assert.equal((await validateRelease({ ...options, prepare: true })).status, "preflight");
+	const { tarball } = packFixture(t, "1.0.1");
+	assert.equal((await validateRelease({ ...options, tarball })).status, "publish");
+});
+
+test("manual release accepts the same tag on retry and rejects a tag on a different commit", async () => {
+	assert.equal((await validateRelease({ ...release("1.0.1"), fromMain: true, prepare: true })).status, "preflight");
+	await assert.rejects(
+		validateRelease({ ...release("1.0.1", { tagCommit: MAIN }), fromMain: true }),
+		/Tag v1\.0\.1 already points to another commit/,
+	);
+	await assert.rejects(
+		validateRelease({ ...release("1.0.1", { tagRefStatus: 1 }), fromMain: true }),
+		/Cannot check whether tag v1\.0\.1 exists/,
+	);
+});
 
 function tempDirectory(t) {
 	const parent = realpathSync(tmpdir());
@@ -127,7 +148,7 @@ for (const [options, expectedError] of [
 }
 
 for (const [metadata, expectedError] of [
-	[{ version: "1.0.1" }, /exactly match/],
+	[{ version: "1.0.1" }, /Expected 1\.0\.0-rc\.1, found "1\.0\.1"/],
 	[{ name: "another-package" }, /public motion-provider package/],
 	[{ private: true }, /public motion-provider package/],
 	[{ repository: { ...manifest.repository, directory: "../wrong" } }, /workspace directory/],

@@ -38,18 +38,18 @@ export function previousReleaseTag(tag, ancestorTags, packageVersions, manifestA
 	})?.tag;
 }
 
-export function curatedReleaseNotes(changelog, version, commit, contributors) {
+export function curatedReleaseNotes(changelog, version, commit, contributors, { allowMissing = false } = {}) {
 	const sections = changelog.replaceAll("\r\n", "\n").split(/^## /m).slice(1);
 	const matching = sections.filter((section) => {
 		const heading = section.split("\n", 1)[0].trim();
 		return heading === version || heading.split(" - ", 1)[0] === version;
 	});
-	const curated = matching[0]?.slice(matching[0].indexOf("\n") + 1).trim();
-	if (matching.length !== 1 || !matching[0].includes("\n") || !curated) {
+	const curated = matching[0]?.split("\n").slice(1).join("\n").trim();
+	if (!(allowMissing && matching.length === 0) && (matching.length !== 1 || !curated)) {
 		throw new Error(`CHANGELOG.md must have one nonempty section for ${version}.`);
 	}
 	const repo = "https://github.com/Motion-Provider/motion-provider";
-	const changes = curated.replace(/\]\((?![a-z][a-z\d+.-]*:|\/|#)([^\s)]+)\)/gi,
+	const changes = (curated ?? `Published motion-provider@${version}.`).replace(/\]\((?![a-z][a-z\d+.-]*:|\/|#)([^\s)]+)\)/gi,
 		(_match, path) => `](${repo}/blob/${commit}/${path})`);
 	const install = `## Installation\n\n\`\`\`sh\nnpm install "motion-provider@${version}"\n\`\`\``;
 	const authors = [...new Set(contributors)].filter(Boolean).map(
@@ -64,7 +64,9 @@ export function curatedReleaseNotes(changelog, version, commit, contributors) {
 
 if (import.meta.main) {
 	try {
-		const { values } = parseArgs({ options: { tag: { type: "string" }, output: { type: "string" } } });
+		const { values } = parseArgs({
+			options: { tag: { type: "string" }, output: { type: "string" }, "allow-missing": { type: "boolean" } },
+		});
 		const { version } = releaseIdentity(values.tag);
 		const commit = git("rev-parse", "HEAD^{commit}");
 		const ancestorTags = git("tag", "--merged", commit).split("\n");
@@ -77,7 +79,11 @@ if (import.meta.main) {
 		const range = previousTag ? `refs/tags/${previousTag}..${commit}` : commit;
 		const contributors = git("log", "--format=%aN", range, "--").split("\n");
 		const changelog = readFileSync(new URL("CHANGELOG.md", ROOT), "utf8");
-		const notes = { commit, previousTag, ...curatedReleaseNotes(changelog, version, commit, contributors) };
+		const notes = {
+			commit,
+			previousTag,
+			...curatedReleaseNotes(changelog, version, commit, contributors, { allowMissing: values["allow-missing"] }),
+		};
 		writeFileSync(values.output, `${JSON.stringify(notes, null, 2)}\n`);
 		console.log(previousTag ? `Release notes compare from ${previousTag}.` : "Preparing bootstrap release notes.");
 	} catch (error) {
