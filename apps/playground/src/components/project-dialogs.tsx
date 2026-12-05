@@ -65,7 +65,7 @@ export function Dialog({
               )}
             </Modal.Header>
 
-            <Modal.Body className="mt-4 gap-4">{children}</Modal.Body>
+            <Modal.Body className="mt-4">{children}</Modal.Body>
 
             {footer && (
               <Modal.Footer className="mt-5 flex-wrap gap-2">
@@ -259,35 +259,37 @@ export function ExportDialog({
         </Button>
       }
     >
-      <div>
-        <SnippetStyling value={styling} onChange={onStyling} />
+      <div className="grid gap-4">
+        <div>
+          <SnippetStyling value={styling} onChange={onStyling} />
+        </div>
+
+        <code className="min-w-0 truncate rounded-lg border border-stroke bg-inset p-3 font-mono text-sm">
+          {name}
+        </code>
+
+        <div className="flex flex-wrap gap-2">
+          <Button onPress={() => downloadText(name, source)}>
+            <Download size={16} /> Download TSX
+          </Button>
+          <Button variant="outline" onPress={() => onCopy(source)}>
+            <Copy size={16} /> Copy code
+          </Button>
+          <Button
+            variant="outline"
+            isPending={sharing}
+            onPress={() => void share()}
+          >
+            <Link2 size={16} /> Copy project link
+          </Button>
+        </div>
+
+        {shareError && (
+          <p role="alert" className="text-sm text-danger">
+            {shareError}
+          </p>
+        )}
       </div>
-
-      <code className="truncate rounded-lg border border-stroke bg-inset p-3 font-mono text-sm">
-        {name}
-      </code>
-
-      <div className="flex flex-wrap gap-2">
-        <Button onPress={() => downloadText(name, source)}>
-          <Download size={16} /> Download TSX
-        </Button>
-        <Button variant="outline" onPress={() => onCopy(source)}>
-          <Copy size={16} /> Copy code
-        </Button>
-        <Button
-          variant="outline"
-          isPending={sharing}
-          onPress={() => void share()}
-        >
-          <Link2 size={16} /> Copy project link
-        </Button>
-      </div>
-
-      {shareError && (
-        <p role="alert" className="text-sm text-danger">
-          {shareError}
-        </p>
-      )}
     </Dialog>
   );
 }
