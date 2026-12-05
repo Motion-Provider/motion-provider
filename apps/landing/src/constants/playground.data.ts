@@ -1,4 +1,3 @@
-import { ActivityIcon, ImportIcon, LaptopIcon, LayersIcon } from "lucide-react";
 import type { PlaygroundItem } from "@/types/playground.type";
 
 export default [
@@ -8,7 +7,7 @@ export default [
     title: "Create Deterministic Animations Faster Than AI.",
     description:
       "Set the timing and sequence yourself so the same animation plays the way you designed it every time.",
-    icon: ActivityIcon,
+    icon: "/assets/icons/playground-play.png",
     videoSrc: "/assets/videos/1.mp4",
   },
   {
@@ -17,7 +16,7 @@ export default [
     title: "Import Your Own Code Or Use Presets To Animate.",
     description:
       "Bring in your own markup or start with a ready-made layout, then animate the elements you want to move.",
-    icon: ImportIcon,
+    icon: "/assets/icons/playground-plus.png",
     videoSrc: "/assets/videos/2.mp4",
   },
   {
@@ -26,7 +25,7 @@ export default [
     title: "Work & Animate Locally.",
     description:
       "Build and preview animations in your browser as you iterate on your project.",
-    icon: LaptopIcon,
+    icon: "/assets/icons/playground-computer.png",
     videoSrc: "/assets/videos/3.mp4",
   },
   {
@@ -35,7 +34,7 @@ export default [
     title: "Discover Motion Provider Islands.",
     description:
       "Explore one Motion Provider component at a time and see how its settings affect the animation.",
-    icon: LayersIcon,
+    icon: "/assets/icons/playground-island.png",
     videoSrc: "/assets/videos/4.mp4",
   },
 ] as const satisfies readonly [PlaygroundItem, ...PlaygroundItem[]];

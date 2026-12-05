@@ -16,6 +16,7 @@ export function PlaygroundTabs() {
             isActive={isActive}
             onSelect={setActiveItemId}
             className="max-sm:gap-1.5 max-sm:px-2"
+            buttonIconClassName="md:block hidden"
             {...item}
           />
         );

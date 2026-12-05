@@ -1,5 +1,4 @@
-﻿import type { LucideIcon } from "lucide-react";
-import type data from "@/constants/playground.data";
+﻿import type data from "@/constants/playground.data";
 import type { SetStateProps } from ".";
 
 export type PlaygroundId = (typeof data)[number]["id"];
@@ -9,7 +8,7 @@ export type PlaygroundItem = {
   label: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: string;
   videoSrc?: string;
   poster?: string;
   captionsSrc?: string;
