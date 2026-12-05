@@ -337,8 +337,10 @@ jobs:
           INTEGRITY: ${{ needs.checks.outputs.integrity }}
         run: |
           unset NPM_TOKEN NODE_AUTH_TOKEN NPM_ID_TOKEN
-          export NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null
           consumer="$(mktemp -d "$RUNNER_TEMP/registry-consumer.XXXXXX")"
+          export NPM_CONFIG_USERCONFIG="$consumer/user.npmrc"
+          export NPM_CONFIG_GLOBALCONFIG="$consumer/global.npmrc"
+          touch "$NPM_CONFIG_USERCONFIG" "$NPM_CONFIG_GLOBALCONFIG"
           cd "$consumer"
           npm init --yes > /dev/null
           npm install "motion-provider@$VERSION" react@19.2.8 --registry "$REGISTRY" --save-exact \

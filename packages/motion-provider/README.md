@@ -25,9 +25,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Motion-Provider/motion-provider/tree/main/docs"><strong>Documentation</strong></a> ·
-  <a href="https://github.com/Motion-Provider/motion-provider/blob/main/apps/playground/README.md"><strong>Playground setup</strong></a> ·
-  <a href="https://github.com/Motion-Provider/motion-provider"><strong>GitHub</strong></a>
+  <a href="https://motionprovider.dev"><strong>Landing</strong></a> ·
+  <a href="https://docs.motionprovider.dev"><strong>Documentation</strong></a> ·
+  <a href="https://playground.motionprovider.dev"><strong>Playground</strong></a> ·
+  <a href="https://github.com/Motion-Provider/motion-provider/releases"><strong>Releases</strong></a>
 </p>
 
 ---

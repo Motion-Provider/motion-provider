@@ -44,3 +44,7 @@ yarn-error.log*
 
 # Local Codex skills
 .agents
+
+
+# Blueprints
+.plans
