@@ -11,6 +11,9 @@ on:
       release:
         type: boolean
         required: true
+      release-tag:
+        type: string
+        required: true
     outputs:
       artifact-id:
         value: ${{ jobs.pack.outputs.artifact-id }}
@@ -197,7 +200,13 @@ jobs:
         if: ${{ inputs.release }}
         env:
           ARCHIVE: ${{ steps.archive.outputs.filename }}
-        run: node scripts/src/validate-release.mjs --tarball "$RUNNER_TEMP/packed-provider/$ARCHIVE"
+          TAG: ${{ inputs.release-tag }}
+        run: |
+          args=(--tag "$TAG" --tarball "$RUNNER_TEMP/packed-provider/$ARCHIVE")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            args+=(--from-main)
+          fi
+          node scripts/src/validate-release.mjs "${args[@]}"
       - name: Measure the packaged build
         run: |
           node scripts/src/size.mjs

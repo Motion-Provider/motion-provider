@@ -1,8 +1,15 @@
 name: Release
+run-name: Release ${{ inputs.version || github.ref_name }}
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version already merged to main (for example 1.0.2)
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -22,11 +29,15 @@ env:
 
 jobs:
   validate:
-    name: Validate release tag and prepare notes
-    if: ${{ github.repository == 'Motion-Provider/motion-provider' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted }}
+    name: Validate release version and prepare notes
+    if: >-
+      ${{ github.repository == 'Motion-Provider/motion-provider' &&
+          (github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted)) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
+      tag: v${{ steps.tag.outputs.version }}
       version: ${{ steps.tag.outputs.version }}
       dist-tag: ${{ steps.tag.outputs.dist-tag }}
       prerelease: ${{ steps.tag.outputs.prerelease }}
@@ -34,6 +45,11 @@ jobs:
       commit: ${{ steps.commit.outputs.commit }}
       notes-id: ${{ steps.notes.outputs.artifact-id }}
     steps:
+      - name: Require main for manual releases
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+        run: |
+          echo '::error::Select main in the Run workflow branch menu.'
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -49,18 +65,32 @@ jobs:
         run: |
           npm install --global "npm@$NPM_VERSION" --registry "$REGISTRY" --ignore-scripts --no-audit --no-fund
           test "$(npm --version)" = "$NPM_VERSION"
-      - name: Confirm checkout matches the pushed commit
+      - name: Confirm checkout matches the workflow commit
         id: commit
         run: |
           commit="$(git rev-parse --verify "HEAD^{commit}")"
           test "$commit" = "$(git rev-parse --verify "$GITHUB_SHA^{commit}")"
           printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
       - run: npm ci --no-audit --no-fund
-      - name: Validate tag, package metadata and ancestry
+      - name: Validate version, package metadata and ancestry
         id: tag
-        run: node scripts/src/validate-release.mjs --prepare
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            node scripts/src/validate-release.mjs --prepare --from-main --tag "v$VERSION"
+          else
+            node scripts/src/validate-release.mjs --prepare
+          fi
       - name: Prepare curated notes and comparison tag
-        run: node scripts/src/prepare-release-notes.mjs --tag "$GITHUB_REF_NAME" --output "$RUNNER_TEMP/release-notes.json"
+        env:
+          TAG: v${{ steps.tag.outputs.version }}
+        run: |
+          args=(--tag "$TAG" --output "$RUNNER_TEMP/release-notes.json")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            args+=(--allow-missing)
+          fi
+          node scripts/src/prepare-release-notes.mjs "${args[@]}"
       - name: Upload notes input
         id: notes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -76,6 +106,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       release: true
+      release-tag: ${{ needs.validate.outputs.tag }}
 
   publish:
     name: Publish tested tarball to npm
@@ -89,8 +120,10 @@ jobs:
     timeout-minutes: 10
     environment: npm-release
     permissions:
-      contents: read
+      contents: write
       id-token: write
+    env:
+      CREATE_TAG: ${{ github.event_name == 'workflow_dispatch' }}
     outputs:
       mode: ${{ steps.registry.outputs.mode }}
     steps:
@@ -116,23 +149,48 @@ jobs:
           printf '%s  %s\n' "$SHA256" "$ARCHIVE" | cmp - SHA256SUMS.txt
           sha256sum --strict --check SHA256SUMS.txt
       - &verify-tag
-        name: Verify the live GitHub tag still points to the tested commit
+        name: Ensure the GitHub tag points to the tested commit
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ needs.validate.outputs.commit }}
+          TAG: ${{ needs.validate.outputs.tag }}
         run: |
           node --input-type=module <<'JS'
-          import { execFileSync } from 'node:child_process';
-
-          const { GITHUB_REPOSITORY, GITHUB_REF_NAME, COMMIT } = process.env;
-          function get(path) {
-            return JSON.parse(execFileSync('gh', ['api', 'repos/' + GITHUB_REPOSITORY + path], { encoding: 'utf8' }));
+          const { GITHUB_API_URL, GITHUB_REPOSITORY, GH_TOKEN, TAG, COMMIT, CREATE_TAG } = process.env;
+          function api(path, body) {
+            return fetch(GITHUB_API_URL + '/repos/' + GITHUB_REPOSITORY + path, {
+              method: body ? 'POST' : 'GET',
+              headers: {
+                accept: 'application/vnd.github+json',
+                authorization: 'Bearer ' + GH_TOKEN,
+                ...(body && { 'content-type': 'application/json' }),
+              },
+              body: body && JSON.stringify(body),
+              redirect: 'error',
+              signal: AbortSignal.timeout(10_000),
+            });
           }
-          let { object } = get('/git/ref/tags/' + GITHUB_REF_NAME);
+          async function getObject(response) {
+            if (!response.ok) throw new Error('Cannot read ' + TAG + ' (HTTP ' + response.status + ').');
+            return (await response.json()).object;
+          }
+          const refPath = '/git/ref/tags/' + TAG;
+          let response = await api(refPath);
+          if (response.status === 404 && CREATE_TAG === 'true') {
+            const created = await api('/git/refs', { ref: 'refs/tags/' + TAG, sha: COMMIT });
+            response = await api(refPath);
+            if (!created.ok && !(created.status === 422 && response.ok)) {
+              const { message } = await created.json();
+              throw new Error('Cannot create ' + TAG + ' (HTTP ' + created.status + '): ' + message);
+            }
+          }
+          let object = await getObject(response);
           for (let depth = 0; object?.type === 'tag' && depth < 10; depth++) {
-            ({ object } = get('/git/tags/' + object.sha));
+            object = await getObject(await api('/git/tags/' + object.sha));
           }
-          if (object?.type !== 'commit' || object.sha !== COMMIT) throw new Error('Release tag changed or is invalid.');
+          if (object?.type !== 'commit' || object.sha !== COMMIT) {
+            throw new Error('Tag ' + TAG + ' does not point to the tested commit ' + COMMIT + '.');
+          }
           JS
       - name: Recheck npm eligibility and publish or recover
         id: registry
@@ -327,6 +385,7 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate.outputs.tag }}
           ARCHIVE: ${{ needs.validate.outputs.filename }}
           COMMIT: ${{ needs.validate.outputs.commit }}
           PRERELEASE: ${{ needs.validate.outputs.prerelease }}
@@ -338,7 +397,7 @@ jobs:
           import { readFileSync, writeFileSync } from 'node:fs';
           import { join } from 'node:path';
 
-          const { GITHUB_REF_NAME: tag, GH_REPO, RUNNER_TEMP, ARCHIVE, COMMIT, PRERELEASE, LATEST } = process.env;
+          const { TAG: tag, GH_REPO, RUNNER_TEMP, ARCHIVE, COMMIT, PRERELEASE, LATEST } = process.env;
           const { commit, previousTag, changes, contributors, install } = JSON.parse(
             readFileSync(join(RUNNER_TEMP, 'notes', 'release-notes.json'), 'utf8'));
           if (commit !== COMMIT || !changes?.trim() || !install?.trim()) throw new Error('Missing validated release notes.');
