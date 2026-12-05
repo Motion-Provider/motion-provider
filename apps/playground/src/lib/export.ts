@@ -21,6 +21,7 @@ import { tailwindAppearance, templateUtilities } from "./tailwind-export";
 
 const indent = (depth: number) => "  ".repeat(depth);
 const htmlWhitespace = /^[ \t\n\r\f]+$/u;
+const edgeWhitespace = /^[ \t\n\r\f]+|(?<=[^ \t\n\r\f])[ \t\n\r\f]+$/gu;
 const lineBreak = /[\n\r]/u;
 const blockTags = new Set(
   "address article aside blockquote caption dd details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li main menu nav ol p pre section summary table tbody td tfoot th thead tr ul".split(
@@ -29,11 +30,9 @@ const blockTags = new Set(
 );
 
 interface ContentContext {
-  preformatted: boolean;
+  preserveWhitespace: boolean;
   inTile: boolean;
 }
-
-const rootContext: ContentContext = { preformatted: false, inTile: false };
 
 function nodeContext(
   node: ElementNode,
@@ -43,15 +42,16 @@ function nodeContext(
   const classes = typeof className === "string" ? className.split(/\s+/u) : [];
 
   return {
-    preformatted:
-      parent.preformatted ||
+    preserveWhitespace:
+      parent.preserveWhitespace ||
       node.tag === "pre" ||
       node.tag === "textarea" ||
+      /^(?:inline|contents)\b/u.test(node.style.display ?? "") ||
       /^(?:pre|pre-line|pre-wrap|break-spaces|preserve|preserve-breaks)\b/u.test(
         node.style.whiteSpace ?? node.style.whiteSpaceCollapse ?? "",
       ) ||
       classes.some((name) =>
-        /(?:^|:)whitespace-(?:pre|pre-line|pre-wrap|break-spaces)!?$/u.test(
+        /(?:^|:)!?(?:inline|contents|whitespace-(?:pre|pre-line|pre-wrap|break-spaces))!?$/u.test(
           name,
         ),
       ),
@@ -63,11 +63,6 @@ function inlineContent(node: MarkupNode | undefined): boolean {
   if (node === undefined) return false;
   if (!isElement(node)) return !htmlWhitespace.test(node);
   return !blockTags.has(node.tag);
-}
-
-function textSource(text: string, preformatted: boolean): string {
-  if (!text) return "";
-  return jsxText(text, preformatted || lineBreak.test(text));
 }
 
 const motionAttributes = new Set([
@@ -135,6 +130,11 @@ export function exportComponent(
   const styles = useTemplateClasses
     ? markup.styles.filter((style) => style !== templateStyles)
     : markup.styles;
+  const rootContext: ContentContext = {
+    // Imported stylesheets can make leading or trailing whitespace visible.
+    preserveWhitespace: markup.styles.some((style) => style !== templateStyles),
+    inTile: false,
+  };
   // Keep the original cascade when imported stylesheets can override utilities.
   const convertInline = tailwind && styles.length === 0;
   let hasStyle = false;
@@ -230,7 +230,7 @@ export function exportComponent(
       config.elementType = tag;
       config.config = { mode: settings.split, ...staggerFor(settings) };
 
-      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true, "wrapperClassName")}>${textSource(node.children.join(""), context.preformatted)}</MotionText>`;
+      return `${pad}<MotionText${spread}${attributes({ ...rest, wrapperClassName: className }, true, "wrapperClassName")}>${jsxText(node.children.join(""))}</MotionText>`;
     }
     if (kind === "MotionChain") {
       const children = node.children.filter(isElement);
@@ -297,12 +297,12 @@ export function exportComponent(
     if (children.every((node) => typeof node === "string")) {
       const text = children.join("");
       const content =
-        !context.preformatted &&
-        htmlWhitespace.test(text) &&
+        !context.preserveWhitespace &&
+        blockTags.has(tag) &&
         lineBreak.test(text)
-          ? ""
-          : textSource(text, context.preformatted);
-      return `${pad}<${tag}${props}>${content}</${tag}>`;
+          ? text.replace(edgeWhitespace, "")
+          : text;
+      return `${pad}<${tag}${props}>${jsxText(content)}</${tag}>`;
     }
 
     const content = renderChildren(children, depth + 1, context);
@@ -322,7 +322,7 @@ export function exportComponent(
 
         // Formatting newlines matter only between inline siblings or in preformatted content.
         if (
-          !context.preformatted &&
+          !context.preserveWhitespace &&
           htmlWhitespace.test(node) &&
           lineBreak.test(node)
         ) {
@@ -331,7 +331,7 @@ export function exportComponent(
             ? [`${pad}${jsxText(" ")}`]
             : [];
         }
-        return [`${pad}${textSource(node, context.preformatted)}`];
+        return [`${pad}${jsxText(node)}`];
       })
       .join("\n");
   }
