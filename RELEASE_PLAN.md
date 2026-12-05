@@ -653,7 +653,7 @@ Review category precedence when PRs have multiple labels. Maintain `skip-changel
 
 ### Acceptance criteria
 
-- [ ] Generated notes categorize changes using actual repository labels.
+- [X] Generated notes categorize changes using actual repository labels.
 - [x] Changelog reflects verified public-facing changes and includes migration information where necessary.
 - [x] Direct-to-main commits are represented in curated notes.
 - [x] Stable/prerelease comparison ranges are defined.
@@ -784,17 +784,17 @@ Use the existing test commands and reusable job orchestration where practical. T
 
 ### Tasks
 
-- [ ] **M10-T01:** Trigger on pushes matching `v*`; apply strict validation from M07. Optionally add a nonpublishing dry-run path if needed for rehearsal, without granting publish credentials to it.
-- [ ] **M10-T02:** Serialize publishing and guard against older queued/restarted releases overwriting newer `latest` tags. Do not cancel a running publication. Document GitHub concurrency behavior (pending runs may be replaced; it is not a guaranteed FIFO queue).
-- [ ] **M10-T03:** Check out the exact tagged commit, verify ancestry and run required quality, unit, SSR, browser, compiler and bundle checks using the locked toolchain.
-- [ ] **M10-T04:** Create one release `.tgz` using npm pack and the library's `prepack` behavior. Capture package name/version, actual filename, SHA-256 checksum, npm-style SHA-512 SRI and bundle metrics. Ensure no stale output or unrelated artifacts are included.
-- [ ] **M10-T05:** Upload the tarball and integrity metadata as GitHub Actions artifacts. Every consumer and framework job downloads and verifies the same artifact before testing.
-- [ ] **M10-T06:** Require all compatibility and quality jobs to succeed before entering the protected `npm-release` environment. Use the approved GitHub-hosted runner and pinned compatible Node/npm CLI.
-- [ ] **M10-T07:** The publish job downloads only the validated artifact, verifies checksums, performs final version/channel/registry checks and publishes that tarball via OIDC. Do not rebuild, run arbitrary repository scripts, or install project dev dependencies with OIDC permission.
-- [ ] **M10-T08:** Verify that the npm version appears with expected `dist.integrity` and intended dist-tag; allow bounded retries for registry propagation. An exact integrity match is required before considering publication successful. Verify public install from the registry in a clean consumer without credentials.
-- [ ] **M10-T09:** Implement a separate GitHub release job with `contents: write` and no OIDC. Use GitHub CLI to create the release for the existing verified tag, incorporate M08's notes and attach tarball/checksum/bundle metrics. Mark prereleases appropriately and avoid incorrectly setting them as latest.
-- [ ] **M10-T10:** Make recovery idempotent: if npm already contains the identical artifact, do not republish; resume verification and missing GitHub release steps. If a GitHub release already exists, verify it and safely repair missing assets/notes without silently replacing different artifacts. Fail on mismatches.
-- [ ] **M10-T11:** Test workflow expressions, permissions, dependencies, branch/tag conditions, error paths and artifact handling. Pin reviewed third-party actions to full commit SHAs. Expose useful logs without secrets.
+- [x] **M10-T01:** Trigger on pushes matching `v*`; apply strict validation from M07. Optionally add a nonpublishing dry-run path if needed for rehearsal, without granting publish credentials to it.
+- [x] **M10-T02:** Serialize publishing and guard against older queued/restarted releases overwriting newer `latest` tags. Do not cancel a running publication. Document GitHub concurrency behavior (pending runs may be replaced; it is not a guaranteed FIFO queue).
+- [x] **M10-T03:** Check out the exact tagged commit, verify ancestry and run required quality, unit, SSR, browser, compiler and bundle checks using the locked toolchain.
+- [x] **M10-T04:** Create one release `.tgz` using npm pack and the library's `prepack` behavior. Capture package name/version, actual filename, SHA-256 checksum, npm-style SHA-512 SRI and bundle metrics. Ensure no stale output or unrelated artifacts are included.
+- [x] **M10-T05:** Upload the tarball and integrity metadata as GitHub Actions artifacts. Every consumer and framework job downloads and verifies the same artifact before testing.
+- [x] **M10-T06:** Require all compatibility and quality jobs to succeed before entering the protected `npm-release` environment. Use the approved GitHub-hosted runner and pinned compatible Node/npm CLI.
+- [x] **M10-T07:** The publish job downloads only the validated artifact, verifies checksums, performs final version/channel/registry checks and publishes that tarball via OIDC. Do not rebuild, run arbitrary repository scripts, or install project dev dependencies with OIDC permission.
+- [x] **M10-T08:** Verify that the npm version appears with expected `dist.integrity` and intended dist-tag; allow bounded retries for registry propagation. An exact integrity match is required before considering publication successful. Verify public install from the registry in a clean consumer without credentials.
+- [x] **M10-T09:** Implement a separate GitHub release job with `contents: write` and no OIDC. Use GitHub CLI to create the release for the existing verified tag, incorporate M08's notes and attach tarball/checksum/bundle metrics. Mark prereleases appropriately and avoid incorrectly setting them as latest.
+- [x] **M10-T10:** Make recovery idempotent: if npm already contains the identical artifact, do not republish; resume verification and missing GitHub release steps. If a GitHub release already exists, verify it and safely repair missing assets/notes without silently replacing different artifacts. Fail on mismatches.
+- [x] **M10-T11:** Test workflow expressions, permissions, dependencies, branch/tag conditions, error paths and artifact handling. Pin reviewed third-party actions to full commit SHAs. Expose useful logs without secrets.
 
 ### Illustrative publish operation (not a command to run now)
 
@@ -820,13 +820,27 @@ Use the actual bundle report filename produced in M03; pass curated notes and th
 
 ### Acceptance criteria
 
-- [ ] No publishing step can run before all required checks pass.
-- [ ] Every downstream job validates the same release tarball, and the published SRI matches it.
-- [ ] Release validation rejects malformed tags, version conflicts and accidental dist-tag downgrade.
-- [ ] Publish and GitHub release credentials are isolated.
-- [ ] Prereleases are correctly tagged and cannot replace the stable channel.
-- [ ] Partial failures can be recovered without republishing or overwriting immutable artifacts.
+- [x] No publishing step can run before all required checks pass.
+- [x] Every downstream job validates the same release tarball, and the published SRI matches it.
+- [x] Release validation rejects malformed tags, version conflicts and accidental dist-tag downgrade.
+- [x] Publish and GitHub release credentials are isolated.
+- [x] Prereleases are correctly tagged and cannot replace the stable channel.
+- [x] Partial failures can be recovered without republishing or overwriting immutable artifacts.
 - [ ] No real release is created until M12 receives explicit maintainer approval.
+
+### Implementation and verification
+
+The tag workflow uses the reusable CI workflow and its required check to gate npm Trusted Publishing. Every compatibility job tests the same tarball, downloaded by artifact ID and checked against its SHA-256. The publishing job verifies the SHA-512 SRI and performs a fresh registry eligibility check. The GitHub release job uses a separate permission grant and verifies asset digests during recovery. [Release workflow](.github/workflows/release.yml) · [Reusable CI](.github/workflows/ci.yml)
+
+GitHub serializes releases in the `motion-provider-npm-release` concurrency group without canceling the running release. A new queued run may replace a pending run. The workflow rechecks npm immediately before publishing because queue order cannot establish SemVer order. Recovery leaves dist-tags in place and can verify an older identical artifact when its channel has advanced to a newer version in the same channel. [GitHub Actions concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+
+The `v1.0.0` run passed required CI and published `motion-provider@1.0.0` with signed provenance. The publish log reported pending npm processing. The following job exhausted its roughly 70-second retry window and skipped the clean install and GitHub release steps. The logs do not identify which registry condition was pending. A read-only comparison on 2026-12-05 verified that the original Actions tarball and public npm tarball are byte-identical, `latest` points to `1.0.0`, and the provenance identifies the original tag and commit. The revised verifier passed against the public package in a credential-free consumer. [Original run](https://github.com/Motion-Provider/motion-provider/actions/runs/47423454892) · [Tested artifact](https://github.com/Motion-Provider/motion-provider/actions/runs/47423454892/artifacts/15889657181) · [npm version](https://www.npmjs.com/package/motion-provider/v/1.0.0)
+
+Registry verification now makes up to 13 attempts with just over five minutes of backoff. It records whether the registry request, exact version, dist-tag or provenance is pending and rejects a different integrity immediately. The clean consumer also checks that the npm audit verified a SLSA attestation for the exact Motion Provider version. Actionlint, workflow behavior simulations and the Node release tests passed. The added regression tests cover delayed propagation, integrity mismatch, missing provenance and recovery when the channel has advanced. [Registry verification tests](tests/release/registry-verification.test.mjs)
+
+Local checks also passed for `npm ci --no-audit --no-fund` in an isolated source export, the library build, library and fixture typechecking, Biome on the repository's LF line endings, 37 unit and SSR tests, React Compiler, bundle budgets, and 16 browser tests each on Chromium, Firefox and WebKit. The same local `npm pack` tarball passed all four package-manager fixtures, a separate npm check on Node `20.0.0`, and all five production framework fixtures.
+
+The maintainer had already published `1.0.0` to npm before this work. GitHub has no public release for `v1.0.0`. Hosted execution of the revised workflow and creation of a GitHub release remain pending authorization. A retry of the original run uses its original tagged workflow and can resume from verification while its artifacts are retained. [GitHub workflow reruns](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
 
 ---
 
@@ -838,12 +852,12 @@ Use the actual bundle report filename produced in M03; pass curated notes and th
 
 ### Tasks
 
-- [ ] **M11-T01:** Add all four installation commands to both READMEs where appropriate.
-- [ ] **M11-T02:** Add dynamic CI, npm version, downloads and license badges. Add bundle-size badge only if the service accurately measures the public package; otherwise link to measured CI reports. Never hard-code passing badges or unverified metrics.
-- [ ] **M11-T03:** Document ESM, React peer requirement, supported Node range, public exports and supported frameworks according to actual test results.
-- [ ] **M11-T04:** Add or extend the existing package-manager selector in Astro docs and landing snippets. Reuse existing components/design system and accessible copy-to-clipboard behavior. Avoid creating a new global state provider solely for this selector.
-- [ ] **M11-T05:** Document stable and prerelease installation channels and link to GitHub releases/changelog.
-- [ ] **M11-T06:** Ensure package README links resolve from npm, and root documentation does not imply four separate registries or untested compatibility guarantees.
+- [x] **M11-T01:** Add all four installation commands to both READMEs where appropriate.
+- [x] **M11-T02:** Add dynamic CI, npm version, downloads and license badges. Add bundle-size badge only if the service accurately measures the public package; otherwise link to measured CI reports. Never hard-code passing badges or unverified metrics.
+- [x] **M11-T03:** Document ESM, React peer requirement, supported Node range, public exports and supported frameworks according to actual test results.
+- [x] **M11-T04:** Add or extend the existing package-manager selector in Astro docs and landing snippets. Reuse existing components/design system and accessible copy-to-clipboard behavior. Avoid creating a new global state provider solely for this selector.
+- [x] **M11-T05:** Document stable and prerelease installation channels and link to GitHub releases/changelog.
+- [x] **M11-T06:** Ensure package README links resolve from npm, and root documentation does not imply four separate registries or untested compatibility guarantees.
 
 ### Installation commands
 
@@ -865,10 +879,23 @@ bun add motion-provider
 
 ### Acceptance criteria
 
-- [ ] All four installation commands are accurate and available to consumers.
-- [ ] Support claims match verified results from M04/M05.
-- [ ] CI/version/license/download links are valid; no fabricated status.
-- [ ] Docs and landing build without regressions or unnecessary dependencies.
+- [x] All four installation commands are accurate and available to consumers.
+- [x] Support claims match verified results from M04/M05.
+- [x] CI/version/license/download links are valid; no fabricated status.
+- [x] Docs and landing build without regressions or unnecessary dependencies.
+
+### Implementation and verification
+
+Both READMEs list npm, pnpm, Yarn and Bun as clients of the same public npm registry. The compatibility text uses the published manifest and the M04/M05 fixtures. Release instructions describe the `latest`, `alpha`, `beta` and `next` dist-tags and link to GitHub Releases and the changelog. The dynamic badges report live status, and the bundle-size links point to CI run artifacts. [npm metadata](https://registry.npmjs.org/motion-provider) · [CI workflow](https://github.com/Motion-Provider/motion-provider/actions/workflows/ci.yml)
+
+| Check | Result |
+| --- | --- |
+| `npm run build -w motion-provider`, `npm run build -w docs`, `npm run typecheck -w docs`, and `npm run build -w landing` | Passed. The Astro installation guide appears in the production export, search index and sitemap. Next.js completed its static export and typecheck. |
+| Node.js and Playwright Chromium against both production exports | All four selections and exact clipboard values passed with keyboard navigation. The Astro guide displays all commands with JavaScript disabled. The landing command fit a 320 px viewport and passed clipboard fallback, failure feedback and focus restoration checks. |
+| `npm pack -w motion-provider --dry-run --json`, changed-file Biome checks and `git diff --check` | Passed. The updated package README is included in the tarball. |
+| README link and badge check with Node.js | No unexpected failures across 26 external URLs. The npm website challenged the automated client, so package availability was verified through the public registry. The README links use GitHub docs and setup guides because the custom site domains served certificate errors or did not return the apps during validation. |
+
+The public npm registry lists `1.0.0` as `latest`. The prerelease commands are conditional on future tags, and the app changes are verified in local production builds. [Public npm package](https://www.npmjs.com/package/motion-provider) · [GitHub Releases](https://github.com/Motion-Provider/motion-provider/releases)
 
 ---
 
@@ -891,36 +918,35 @@ bun add motion-provider
 
 ### Maintainer runbook
 
-First inspect available versions and dist-tags:
+Use the repository's pinned Node and npm versions. Record the registry state and compare the candidate's public changes against the last stable package before choosing a version.
 
 ```sh
 npm view motion-provider versions --json
 npm view motion-provider dist-tags --json
 ```
 
-Example only: if the current version is `1.0.0`, no conflict exists and a patch is semantically correct:
+Prepare the approved candidate in the library workspace. The current rehearsal candidate is `1.0.1-beta.1`, which the release validator maps to `beta`. The proposed stable follow-up is `1.0.1`, subject to another availability check and the result of the beta rehearsal.
 
 ```sh
-npm version patch -w motion-provider --no-git-tag-version
+npm version 1.0.1-beta.1 -w motion-provider --no-git-tag-version --ignore-scripts
 ```
 
-Update `CHANGELOG.md` with verified changes and review the diff. Stage only intended files:
+Review the candidate's workspace manifest, lockfile, and version-specific changelog, then put the candidate through the protected PR process. Confirm the `main` and `v*` rules, the `npm-release` environment's tag restrictions and approvals, and the npm Trusted Publisher's repository, workflow filename, environment and direct publish permission before tagging. Recheck that the exact candidate version and tag are unused and record the stable `latest` value for comparison after the beta.
+
+After the candidate merges, look up the successful `required-ci` check on the exact approved SHA on `main`. The following tag and push are release actions and require explicit maintainer approval.
 
 ```sh
-git add packages/motion-provider/package.json package-lock.json CHANGELOG.md
-git commit -m "release: v1.0.1"
+git fetch origin main --tags
+commit='<approved full commit SHA>'
+tag='v1.0.1-beta.1'
+git merge-base --is-ancestor "$commit" origin/main || exit 1
+git tag -a "$tag" "$commit" -m "Motion Provider $tag"
+git push origin "$tag"
 ```
 
-Use the repository's normal PR and review process to merge the version commit into `main`. After merging, with approval, tag the exact intended commit on the updated `main`:
+Proceed with tagging only if the ancestry check succeeds. Monitor the Release workflow through registry verification and GitHub release creation. Record the exact version, tag, commit, run, npm SRI and GitHub release URL. Compare npm's SRI with the tested tarball, verify provenance and clean installs from npm, pnpm, Yarn and Bun, and check the GitHub notes and assets (`.tgz`, `SHA256SUMS.txt`, and `bundle-sizes.json`). For the beta, confirm `beta` points to the exact version, `latest` still has its recorded value, and the GitHub release is flagged as a prerelease.
 
-```sh
-git checkout main
-git pull --ff-only origin main
-git tag -a v1.0.1 -m "Motion Provider v1.0.1"
-git push origin v1.0.1
-```
-
-Replace `1.0.1` with the actual approved unused version. For a prerelease, use a selected explicit version such as `X.Y.Z-beta.1` and its matching tag. Do not push an example tag blindly or tag an unrelated main tip.
+After the beta succeeds, reconfirm the stable version, prepare and review a fresh npm bump and changelog entry, and repeat the protected PR, explicit tag approval and verification on the stable commit. The stable artifact must be packed and tested for the stable version. Confirm `latest` then points to it and the CI, npm version, downloads and license badges resolve.
 
 ### Recovery matrix
 
@@ -929,12 +955,39 @@ Replace `1.0.1` with the actual approved unused version. For a prerelease, use a
 | Build or validation failure | Fix source; rerun validation. If the tagged commit needs changing, use a new version/tag or explicitly authorized correction before publication. |
 | Package-manager incompatibility | Fix distribution; rerun all required artifact checks. |
 | OIDC failure | Verify workflow filename, environment, repository metadata, permissions, npm CLI and account configuration; rerun. |
-| npm publish succeeded; verification failed | Query the exact registry version and compare SRI; retry bounded verification. Do not blindly republish. |
+| npm publish succeeded; verification failed | Compare the exact registry version with the retained Actions tarball and verify the current channel. With approval, rerun failed jobs on the original run so the publish job's successful result is reused. |
 | npm succeeded; GitHub release failed | Resume only after published artifact integrity is confirmed; repair GitHub release idempotently. |
 | Existing version has different integrity | Stop. Do not overwrite or reuse the version. |
 | Bad stable release | Publish corrective version; temporarily restore a known-good dist-tag if authorized. |
 | Incorrect prerelease/channel | Repair tags with maintainer approval after confirming the registry state. |
-| Already-published version | Treat version and package bytes as immutable; do not automatically unpublish. |
+| Already-published version | Recover with the original bytes and compare both digests before taking any release action. If the run's retained artifacts expired and no verified copy is available, stop recovery at that point. |
+
+For `v1.0.0`, the publish job succeeded in run `47423454892`. The artifact named `packed-motion-provider-1` contains the exact tested tarball and `package-integrity.json`. A maintainer can download it and compare it with the current registry before deciding whether to rerun verification.
+
+```sh
+run_id=47423454892
+proof_dir=$(mktemp -d)
+gh run download "$run_id" --repo Motion-Provider/motion-provider --name packed-motion-provider-1 --dir "$proof_dir"
+npm view motion-provider@1.0.0 dist.integrity --json > "$proof_dir/registry-integrity.json"
+node --input-type=module - "$proof_dir" <<'JS'
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dir = process.argv[2];
+const { filename, sha256, integrity } = JSON.parse(readFileSync(join(dir, 'package-integrity.json'), 'utf8'));
+assert.equal(filename, 'motion-provider-1.0.0.tgz');
+const archive = readFileSync(join(dir, filename));
+assert.equal(createHash('sha256').update(archive).digest('hex'), sha256);
+assert.equal(`sha512-${createHash('sha512').update(archive).digest('base64')}`, integrity);
+const published = JSON.parse(readFileSync(join(dir, 'registry-integrity.json'), 'utf8'));
+assert.deepEqual(Array.isArray(published) ? published : [published], [integrity]);
+JS
+npm view motion-provider dist-tags --json
+```
+
+If the integrity matches, `latest` still points to `1.0.0`, and the tested package and notes artifacts are available, an explicitly authorized `gh run rerun 47423454892 --repo Motion-Provider/motion-provider --failed` can resume verification and then create the GitHub release. GitHub reruns use the original tagged workflow and keep successful jobs' outputs. If the artifact or notes have expired, or an uploaded asset has a different digest, investigate with the maintainer before repairing the release. [GitHub workflow reruns](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
 
 Illustrative recovery commands, for manual use only after verifying versions and obtaining approval:
 
@@ -949,8 +1002,30 @@ npm deprecate motion-provider@1.0.1 "Upgrade to the corrected release."
 - [ ] Authorized stable release succeeds with the correct semantically chosen version and dist-tag.
 - [ ] npm registry integrity matches the tested artifact and all four consumer install paths work.
 - [ ] GitHub release contains correct notes, version tag and downloadable artifacts.
-- [ ] Recovery procedures are documented and safe to execute without mutating immutable versions.
-- [ ] Actual release evidence is recorded, or the release remains explicitly blocked pending approval.
+- [x] Recovery procedures are documented and safe to execute without mutating immutable versions.
+- [x] Actual release evidence is recorded, or the release remains explicitly blocked pending approval.
+
+### Rehearsal evidence and blockers
+
+**2026-12-05.** The API changes identified in M01 were included in `1.0.0`. The diff since that release has package documentation and metadata changes with the same library source and public entry points. `1.0.1-beta.1` is the candidate for exercising the corrected distribution and release process. The proposed stable version is `1.0.1`. Neither version nor its tag was present during preflight. The beta manifest and lockfile were generated with npm and reviewed for version-only changes. The prerelease changelog describes the package README and verification changes.
+
+The local candidate used a fresh `npm ci` in an isolated source export comprising `main` and the pending release changes. Build, Biome, package and fixture typechecks, 37 unit/SSR tests, 38 release tests, React Compiler and bundle budgets passed. Chromium, Firefox and WebKit each passed 16 tests. The reusable CI pack step verified `motion-provider-1.0.1-beta.1.tgz` with SHA-256 `a1128eccfe42d27ef4060af3b02019aa4ea102059e02f816e3531a60b0fd6398`. The release validator accepted the archive against the live registry with a simulated tag, and release-note preparation selected `v1.0.0` as the comparison tag. This fingerprint belongs to the local rehearsal. GitHub Actions will pack and verify its own artifact from the exact approved tagged commit.
+
+The exact local beta tarball passed five isolated package-manager checks (npm, pnpm, Yarn, Bun and npm on Node 20) and five production framework checks (Vite, Next.js SSR, Next.js static export, Astro and TanStack Start). The docs and landing production builds passed after compiling their shared UI workspace dependency. The install selectors also passed their production browser smoke check.
+
+Actionlint and the workflow simulations verified recovery after publish, including reuse of an identical already-published version, refusal to downgrade the channel or replace differing assets, and repair of a draft with missing assets. The runbook's checksum commands passed against the original `v1.0.0` artifact and live npm SRI. The live release status remained unchanged during those checks.
+
+| Existing `1.0.0` evidence | Observation |
+| --- | --- |
+| Registry version and stable channel | npm `latest` points to `motion-provider@1.0.0`. The four documented public installs passed isolated exports, React peer resolution and SSR checks. |
+| Tag and commit | Annotated `v1.0.0` resolves to `0b2a8fc15b4bd1c104aa976d99d5cc24855b00b8`. |
+| Release run and artifact | [Run 47423454892](https://github.com/Motion-Provider/motion-provider/actions/runs/47423454892) published successfully to npm. [Tested artifact 15889657181](https://github.com/Motion-Provider/motion-provider/actions/runs/47423454892/artifacts/15889657181) matched the npm tarball byte for byte. |
+| Registry integrity and provenance | `sha512-hCEGhZm5XbgNeF0pETj6KrBLx/JdB1VuubzNmgCTB2Pn5wgALpz1maXFY2jBMy9BnP5VK4S2w98uXKwTQ6deVg==`. npm verified the signed SLSA attestation, which identifies the annotated tag, tested commit and original workflow run. |
+| GitHub release URL | Pending recovery. The Releases API returned HTTP 404 for `v1.0.0`, and the original workflow skipped GitHub release creation. The original tarball and notes were still retained at verification time, with expiration scheduled for 2026-12-18. |
+
+The active `main-ci` ruleset requires `required-ci`, and the current `main` commit passed hosted CI. The `release-tag-creation` and `release-tag-immutability` rulesets are disabled. The `npm-release` environment exposes no deployment protection rules or branch/tag policy. npm Trusted Publisher account settings require maintainer access to confirm. The tested historical publication confirms that provenance was produced for `v1.0.0`. [Main CI](https://github.com/Motion-Provider/motion-provider/actions/runs/47558416058) · [Repository rulesets](https://api.github.com/repos/Motion-Provider/motion-provider/rulesets) · [Release environment](https://api.github.com/repos/Motion-Provider/motion-provider/environments/npm-release) · [npm Trusted Publishers](https://docs.npmjs.com/trusted-publishers/)
+
+Hosted rehearsal is blocked pending verification and enforcement of the release protections, review and merge of the candidate, and explicit authorization to tag and publish. Any rerun that can create the existing `v1.0.0` GitHub release also needs authorization. The stable follow-up depends on the completed beta rehearsal and separate approval.
 
 ---
 
