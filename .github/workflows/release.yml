@@ -169,14 +169,17 @@ jobs:
           }
           async function getPackage() {
             const response = await fetch(new URL(name, REGISTRY), {
-              headers: { accept: 'application/json', 'cache-control': 'no-cache' },
+              headers: { accept: 'application/json' },
+              cache: 'no-store',
               redirect: 'error',
               signal: AbortSignal.timeout(10_000),
             }).catch((error) => {
               if (REGISTRY_ACTION !== 'verify') throw error;
             });
-            if (!response || (REGISTRY_ACTION === 'verify' &&
-                ([404, 429].includes(response.status) || response.status >= 500))) return undefined;
+            if (!response) return { pending: ['registry request failed'] };
+            if (REGISTRY_ACTION === 'verify' && ([404, 429].includes(response.status) || response.status >= 500)) {
+              return { pending: ['registry returned HTTP ' + response.status] };
+            }
             if (response.status !== 200) throw new Error('npm registry returned HTTP ' + response.status);
             const data = await response.json();
             const versions = Object.entries(data.versions ?? {});
@@ -216,20 +219,31 @@ jobs:
             }
           } else if (REGISTRY_ACTION === 'verify') {
             if (!['published', 'recover'].includes(VERIFY_MODE)) throw new Error('Unknown publication result.');
-            for (let attempt = 1; attempt <= 8; attempt++) {
-              const { version, current } = (await getPackage()) ?? {};
+            // npm can accept a publish before the version, channel and provenance become publicly readable.
+            const attempts = 13;
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              const { version, current, pending = [] } = await getPackage();
               const superseded = VERIFY_MODE === 'recover' && current && semver.gt(current, VERSION) &&
                 (semver.prerelease(current)?.[0] ?? null) === (semver.prerelease(VERSION)?.[0] ?? null);
-              const provenance = version?.dist?.attestations?.provenance?.predicateType;
-              if (version && typeof provenance === 'string' && provenance.startsWith('https://slsa.dev/provenance/') &&
-                  (current === VERSION || superseded)) {
+              if (!pending.length) {
+                if (!version) pending.push('version is not visible');
+                if (current !== VERSION && !superseded) {
+                  pending.push(DIST_TAG + (current ? ' points to ' + current : ' is not visible'));
+                }
+                const provenance = version?.dist?.attestations?.provenance?.predicateType;
+                if (version && (typeof provenance !== 'string' || !provenance.startsWith('https://slsa.dev/provenance/'))) {
+                  pending.push('provenance is not visible');
+                }
+              }
+              if (!pending.length) {
                 console.log(name + '@' + VERSION + ' verified on npm with ' + DIST_TAG + ' pointing to ' + current);
                 output('latest', String(DIST_TAG === 'latest' && current === VERSION));
                 break;
               }
-              if (attempt === 8) throw new Error('Expected npm integrity, channel or provenance did not propagate.');
-              console.log('Waiting for npm version, channel and provenance (attempt ' + attempt + '/8).');
-              await setTimeout(10_000);
+              const details = pending.join(', ');
+              if (attempt === attempts) throw new Error('npm verification did not propagate: ' + details);
+              console.log('Waiting for npm (attempt ' + attempt + '/' + attempts + '): ' + details);
+              await setTimeout(Math.min(5_000 * 2 ** (attempt - 1), 30_000));
             }
           } else {
             throw new Error('Unknown registry action.');
@@ -271,6 +285,8 @@ jobs:
           npm init --yes > /dev/null
           npm install "motion-provider@$VERSION" react@19.2.8 --registry "$REGISTRY" --save-exact \
             --cache "$consumer/.npm-cache" --ignore-scripts --no-audit --no-fund
+          npm audit signatures --registry "$REGISTRY" --cache "$consumer/.npm-cache" \
+            --json --include-attestations > signatures.json
           node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
           import { Motion } from 'motion-provider';
@@ -278,11 +294,16 @@ jobs:
           const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
           const entry = packages['node_modules/motion-provider'];
           const { VERSION, INTEGRITY, REGISTRY } = process.env;
-          if (entry.version !== VERSION || entry.integrity !== INTEGRITY ||
+          if (entry?.version !== VERSION || entry.integrity !== INTEGRITY ||
               entry.resolved !== REGISTRY + 'motion-provider/-/motion-provider-' + VERSION + '.tgz' ||
               !Motion || !fadeIn) throw new Error('Installed registry package did not match the tested artifact.');
+          const { verified } = JSON.parse(readFileSync('signatures.json', 'utf8'));
+          const audited = verified?.find(({ name, version }) => name === 'motion-provider' && version === VERSION);
+          if (!audited?.attestationBundles?.some(({ predicateType }) => predicateType?.startsWith('https://slsa.dev/provenance/'))) {
+            throw new Error('npm audit did not verify provenance for motion-provider@' + VERSION);
+          }
+          console.log('Verified the exact registry install and signed provenance for motion-provider@' + VERSION);
           JS
-          npm audit signatures --registry "$REGISTRY" --cache "$consumer/.npm-cache"
 
   github-release:
     name: Create or recover GitHub release
