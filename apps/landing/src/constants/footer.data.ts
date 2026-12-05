@@ -57,8 +57,7 @@ export const FOOTER_DATA: FooterData = {
       title: "Follow us",
       links: [
         { label: "GitHub", href: "https://github.com/Motion-Provider" },
-        { label: "X", href: "https://x.com/motionprovider" },
-        { label: "daily.dev", href: "https://app.daily.dev/" },
+        { label: "daily.dev", href: "https://daily.dev/masculin" },
         { label: "Bluesky", href: "https://bsky.app/profile/motionprovider" },
       ],
     },
