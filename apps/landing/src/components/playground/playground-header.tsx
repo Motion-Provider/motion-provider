@@ -10,7 +10,7 @@ export function PlaygroundHeader({ className }: { className?: string }) {
     playgroundData[0];
 
   return (
-    <header className={cn("flex flex-col gap-2 max-w-max", className)}>
+    <header className={cn("flex w-full min-w-0 flex-col gap-2", className)}>
       <MotionText
         elementType="h1"
         animation={{
@@ -24,7 +24,7 @@ export function PlaygroundHeader({ className }: { className?: string }) {
           duration: 0.24,
         }}
         key={`title-${activeItemId}`}
-        wrapperClassName="text-5xl font-extrabold tracking-tighter text-pretty"
+        wrapperClassName="text-pretty text-3xl leading-tight font-extrabold tracking-tighter sm:text-4xl xl:text-5xl"
       >
         {title}
       </MotionText>
@@ -37,7 +37,7 @@ export function PlaygroundHeader({ className }: { className?: string }) {
           delay: 0.5,
         }}
         key={activeItemId}
-        className="text-muted tracking-tight"
+        className="max-w-prose text-sm leading-relaxed tracking-tight text-muted sm:text-base"
       >
         {description}
       </MotionContainer>

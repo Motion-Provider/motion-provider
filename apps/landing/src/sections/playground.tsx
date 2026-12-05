@@ -8,14 +8,14 @@ export default function PlaygroundSection() {
     <section
       id="cta-playground"
       aria-labelledby="playground-title"
-      className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24 flex gap-2 items-center justify-between h-[80vh]"
+      className="mx-auto grid w-full max-w-7xl scroll-mt-24 grid-cols-1 items-center gap-8 px-6 py-12 sm:gap-10 sm:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12 lg:px-8 lg:py-24"
     >
       <PlaygroundProvider>
-        <div className="w-1/2 h-full flex flex-col gap-8 justify-between">
+        <div className="flex w-full min-w-0 max-w-2xl flex-col gap-6 justify-self-center sm:gap-8">
           <PlaygroundHeader />
           <PlaygroundTabs />
         </div>
-        <div className="h-80 w-full">
+        <div className="w-full min-w-0 max-w-2xl justify-self-center">
           <PlaygroundThumb />
         </div>
       </PlaygroundProvider>

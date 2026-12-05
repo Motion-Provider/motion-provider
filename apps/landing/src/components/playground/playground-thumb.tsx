@@ -28,7 +28,7 @@ export function PlaygroundThumb() {
         lineWidth: 1,
         className: "pointer-events-none",
       }}
-      className="rounded-3xl size-full"
+      className="aspect-video w-full rounded-3xl"
       innerClassName="relative rounded-3xl size-full"
     >
       <IntersectionProvider
