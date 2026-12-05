@@ -1,3 +1,7 @@
 [build]
   command = "npx turbo run build --filter=docs"
   publish = "apps/docs/dist"
+
+[build.environment]
+  NODE_VERSION = "24.22.2"
+  NPM_VERSION = "12.2.3"

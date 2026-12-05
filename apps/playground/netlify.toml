@@ -1,3 +1,8 @@
 [build]
   command = "npx turbo run build --filter=playground"
   publish = "apps/playground/out"
+
+
+[build.environment]
+  NODE_VERSION = "24.22.2"
+  NPM_VERSION = "12.2.3"
