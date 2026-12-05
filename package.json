@@ -39,6 +39,8 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "next": "^16.5.0"
+    "next": "^16.5.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
   }
 }
