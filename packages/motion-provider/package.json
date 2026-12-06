@@ -1,6 +1,6 @@
 {
   "name": "motion-provider",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Preset-driven animation engine for the web and React, powered by the WAAPI.",
   "author": {
     "name": "Burak Bilen",
