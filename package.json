@@ -19,7 +19,7 @@
     "netlify-cli": "27.23.0",
     "semver": "6.3.2",
     "turbo": "^2.11.13",
-    "typescript": "^7.0.2"
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=24"
