@@ -27,7 +27,8 @@
   "devEngines": {
     "packageManager": {
       "name": "npm",
-      "version": "12.2.3"
+      "version": "12.2.3",
+      "onFail": "warn"
     }
   },
   "workspaces": [
