@@ -6,9 +6,11 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/apps/docs/src/data/learnCards.data.ts",
         "$TURBO_ROOT$/apps/docs/public/docs/learn/thumbnail-gallery/**",
+        "$TURBO_ROOT$/apps/playground/src/features/islands/island-preview.tsx",
         "$TURBO_ROOT$/docs/examples/learn/**",
         "$TURBO_ROOT$/docs/examples/cas-4.tsx",
-        "$TURBO_ROOT$/docs/examples/types.ts"
+        "$TURBO_ROOT$/docs/examples/types.ts",
+        "$TURBO_ROOT$/public/assets/backgrounds/motion-*-illustration.webp"
       ],
       "outputs": ["$TURBO_EXTENDS$", "out/**"]
     }

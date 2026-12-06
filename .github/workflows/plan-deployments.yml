@@ -1,0 +1,63 @@
+name: Plan website deployments
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+    outputs:
+      matrix:
+        value: ${{ jobs.plan.outputs.matrix }}
+      has_changes:
+        value: ${{ jobs.plan.outputs.has_changes }}
+
+permissions:
+  contents: read
+  deployments: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: '24.22.2'
+  NPM_VERSION: '12.2.3'
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_changes: ${{ steps.plan.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Install pinned npm
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --global "npm@$NPM_VERSION" --no-audit --no-fund
+          node --version
+          test "$(npm --version)" = "$NPM_VERSION"
+          npm --version
+      - name: Cache npm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ env.NPM_VERSION }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --no-audit --no-fund
+      - name: Compare each app with its last successful deployment
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NETLIFY_DEPLOY_ENABLED: ${{ vars.NETLIFY_DEPLOY_ENABLED }}
+          RELEASE_RUN: ${{ inputs.release }}
+        run: node scripts/src/plan-deployments.mjs

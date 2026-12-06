@@ -1,7 +1,14 @@
 {
   "$schema": "https://v2-11-13.turborepo.dev/schema.json",
   "ui": "tui",
-  "globalDependencies": ["public/favicon/**", "scripts/src/sync-favicons.mjs"],
+  "futureFlags": {
+    "affectedUsingTaskInputs": true
+  },
+  "globalDependencies": [
+    "package-lock.json",
+    "public/favicon/**",
+    "scripts/src/sync-favicons.mjs"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

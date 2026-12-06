@@ -79,7 +79,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           npm run lint -w motion-provider
-          npm exec -- biome check scripts/src/validate-release.mjs scripts/src/prepare-release-notes.mjs
+          npm exec -- biome check scripts/src/validate-release.mjs scripts/src/prepare-release-notes.mjs scripts/src/plan-deployments.mjs
       - name: Typecheck library and public type fixtures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -95,6 +95,9 @@ jobs:
       - name: Release validator tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --test tests/release/*.test.mjs
+      - name: Website deployment planner tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --test tests/deploy/*.test.mjs
       - name: React Compiler and client boundaries
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:compiler -w motion-provider
