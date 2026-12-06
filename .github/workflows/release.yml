@@ -104,6 +104,9 @@ jobs:
     name: Test release and package
     needs: validate
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      deployments: read # GitHub validates CI's nested planner permissions even when it is skipped.
     with:
       release: true
       release-tag: ${{ needs.validate.outputs.tag }}

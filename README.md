@@ -39,6 +39,20 @@ Motion Provider provides a declarative approach to implementing and orchestratin
 
 The library is built on the native Web Animations API and distributed as ES modules with TypeScript declarations.
 
+
+## Features
+
+- **Preset-driven animations** — Compose animations using reusable, predefined animation definitions.
+- **Native animation engine** — Powered by the browser's Web Animations API.
+- **Declarative React API** — Define animation behavior directly within your components.
+- **Playback controls** — Programmatically control animation execution and state.
+- **TypeScript support** — Fully typed public APIs and animation definitions.
+- **Tree-shakable exports** — Import only the APIs and presets your application requires.
+- **ES module distribution** — Designed for modern JavaScript and TypeScript environments.
+- **Introducing the Centralized Animation System(CAS)** — Take ownership over all your DOM and wire them into one central system to provide imperative/declarative simultaneous animations.   
+
+And many more that I can't count in here ✨
+
 ## Installation
 
 Each package manager installs the same package from the public npm registry.
@@ -50,9 +64,58 @@ Each package manager installs the same package from the public npm registry.
 | Yarn | `yarn add motion-provider` |
 | Bun | `bun add motion-provider` |
 
-### Release channels
 
-These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
+## Quick Start
+
+Fade in some stuff.
+
+```tsx
+import { MotionContainer } from "motion-provider";
+
+export function Example() {
+  return (
+    <MotionContainer animation={{ mode: "fadeIn" }}>
+      Hello copy paste guy 😀
+    </MotionContainer>
+  );
+}
+```
+
+Fade in some stuff with lighter imports.
+
+```tsx
+import { Motion } from "motion-provider";
+import { fadeIn } from "motion-provider/presets";
+
+export function ExampleLighter() {
+  return (
+    <Motion definition={fadeIn}>
+      Hello copy paste guy 😀
+    </Motion>
+  );
+}
+```
+
+Mix animations.
+
+```tsx
+import { MotionContainer } from "motion-provider";
+
+export function ExampleMixed() {
+  return (
+    <MotionContainer 
+      animation={{ 
+        mode: ["fadeIn", "filterBlurIn"] 
+      }}
+    >
+      Hello copy paste guy 😀
+    </MotionContainer>
+  );
+}
+```
+
+> These aren't even the tip of the iceberg.. Explore additional animation definitions, components, and integration examples in the [documentation](https://docs.motionprovider.dev).
+
 
 ## Compatibility
 
@@ -60,22 +123,10 @@ Motion Provider ships ES modules and TypeScript declarations. It requires React 
 
 Import components, hooks, and configuration helpers from `motion-provider`, and individual animation definitions from `motion-provider/presets`. The production fixtures cover React with Vite, Next.js App Router SSR and Pages Router SSR and static export, Astro with React islands, and TanStack Start on Node.js. The package-manager consumer fixtures run on Node.js, including an npm check on Node.js 20.
 
-## Quick Start
+### Release channels
 
-```tsx
-import { Motion } from "motion-provider";
-import { fadeIn } from "motion-provider/presets";
+These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
 
-export function Intro() {
-  return (
-    <Motion definition={fadeIn}>
-      Hello, Motion Provider.
-    </Motion>
-  );
-}
-```
-
-Explore additional animation definitions, components, and integration examples in the [documentation](docs).
 
 ## Monorepo Apps
 

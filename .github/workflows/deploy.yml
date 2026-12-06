@@ -1,0 +1,38 @@
+name: Deploy website
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    name: Publish ${{ inputs.app }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: motion-provider-production-${{ inputs.app }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require this commit to be the current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ -z "$main_sha" || "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo '::error::The workflow commit is no longer the current main commit.'
+            exit 1
+          fi

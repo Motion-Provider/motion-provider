@@ -8,6 +8,7 @@ export interface NavItem {
   readonly id: string;
   readonly href: string;
   readonly title: string;
+  readonly status?: DocEntry["data"]["status"];
 }
 
 export interface NavGroup {
@@ -81,6 +82,7 @@ export function buildIndex(
       id: entry.id,
       href: docHref(entry.id),
       title: entry.data.title,
+      status: entry.data.status,
     };
 
     const list = groups.get(key);

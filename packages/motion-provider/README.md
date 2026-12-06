@@ -48,6 +48,7 @@ Built on top of the native **Web Animations API (WAAPI)**, it provides reusable 
 - **TypeScript support** — Fully typed public APIs and animation definitions.
 - **Tree-shakable exports** — Import only the APIs and presets your application requires.
 - **ES module distribution** — Designed for modern JavaScript and TypeScript environments.
+- **Introducing the Centralized Animation System(CAS)** — Take ownership over all your DOM and wire them into one central system to prov
 
 ## Installation
 
@@ -77,25 +78,29 @@ yarn add motion-provider
 bun add motion-provider
 ```
 
-### Release channels
-
-These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
-
-## Compatibility
-
-Motion Provider ships ES modules and TypeScript declarations. It requires React `^19.0.0` and Node.js `>=20`. Animation playback requires a browser with the Web Animations API.
-
-The production fixtures cover React with Vite, Next.js App Router SSR and Pages Router SSR and static export, Astro with React islands, and TanStack Start on Node.js. The package-manager consumer fixtures run on Node.js, including an npm check on Node.js 20.
-
 ## Quick Start
 
-Import the `Motion` component alongside an animation definition:
+Fade in some stuff.
+
+```tsx
+import { MotionContainer } from "motion-provider";
+
+export function Example() {
+  return (
+    <MotionContainer animation={{ mode: "fadeIn" }}>
+      Hello copy paste guy 😀
+    </MotionContainer>
+  );
+}
+```
+
+Fade in some stuff with lighter imports.
 
 ```tsx
 import { Motion } from "motion-provider";
 import { fadeIn } from "motion-provider/presets";
 
-export function Intro() {
+export function ExampleLighter() {
   return (
     <Motion definition={fadeIn}>
       Hello copy paste guy 😀
@@ -104,9 +109,36 @@ export function Intro() {
 }
 ```
 
-The animation definition describes how the element animates, while the `Motion` component handles its execution.
+Mix animations.
 
-Explore additional examples and animation patterns in the [documentation](https://github.com/Motion-Provider/motion-provider/tree/main/docs).
+```tsx
+import { MotionContainer } from "motion-provider";
+
+export function ExampleMixed() {
+  return (
+    <MotionContainer 
+      animation={{ 
+        mode: ["fadeIn", "filterBlurIn"] 
+      }}
+    >
+      Hello copy paste guy 😀
+    </MotionContainer>
+  );
+}
+```
+
+> These aren't even the tip of the iceberg.. Explore additional animation definitions, components, and integration examples in the [documentation](https://docs.motionprovider.dev).
+
+## Compatibility
+
+Motion Provider ships ES modules and TypeScript declarations. It requires React `^19.0.0` and Node.js `>=20`. Animation playback requires a browser with the Web Animations API.
+
+The production fixtures cover React with Vite, Next.js App Router SSR and Pages Router SSR and static export, Astro with React islands, and TanStack Start on Node.js. The package-manager consumer fixtures run on Node.js, including an npm check on Node.js 20.
+
+### Release channels
+
+These commands use `latest`, the stable npm channel. Alpha releases use `alpha`, beta releases use `beta`, and release candidates use `next`. When a prerelease tag is available, append it to the package name, as in `npm install motion-provider@next`.
+
 
 ## Package Exports
 

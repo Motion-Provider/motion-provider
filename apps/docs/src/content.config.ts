@@ -12,6 +12,7 @@ const docs = defineCollection({
   schema: z
     .object({
       title: z.string().min(1),
+      status: z.literal("beta").optional(),
       description: z.string().max(200).default(""),
       order: z.number().int().nonnegative().default(1000),
       draft: z.boolean().default(false),

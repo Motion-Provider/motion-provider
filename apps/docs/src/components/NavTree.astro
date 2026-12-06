@@ -1,5 +1,6 @@
 ---
 import type { NavGroup, NavSection } from "../lib/docs";
+import BetaBadge from "./BetaBadge.astro";
 import NavList from "./NavList.astro";
 
 interface Props {
@@ -35,7 +36,9 @@ const ItemList = isLearn ? "ol" : "ul";
                   aria-current={item.id === currentId ? "page" : undefined}
                   class:list={[
                     "group rounded-md px-2 py-1 text-sm hover:text-accent transition-colors duration-150 aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-accent",
-                    isLearn ? "flex items-center gap-2.5" : "block truncate",
+                    isLearn || item.status === "beta"
+                      ? "flex items-center gap-2.5"
+                      : "block truncate",
                   ]}
                   data-astro-prefetch
                 >
@@ -47,7 +50,8 @@ const ItemList = isLearn ? "ol" : "ul";
                       {position}
                     </span>
                   )}
-                  <span>{item.title}</span>
+                  <span class={item.status === "beta" ? "truncate" : undefined}>{item.title}</span>
+                  {item.status === "beta" && <BetaBadge />}
                 </a>
               </li>
             ))}

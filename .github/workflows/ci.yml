@@ -28,8 +28,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -349,3 +349,17 @@ jobs:
             process.exitCode = 1;
           }
           JS
+
+  plan-deployments:
+    name: Plan website deployments
+    needs: required-ci
+    if: >-
+      ${{ needs.required-ci.result == 'success' &&
+          github.repository == 'Motion-Provider/motion-provider' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted &&
+          github.workflow_ref == 'Motion-Provider/motion-provider/.github/workflows/ci.yml@refs/heads/main' &&
+          inputs.release != true && vars.NETLIFY_DEPLOY_ENABLED == 'true' }}
+    uses: ./.github/workflows/plan-deployments.yml
+    permissions:
+      contents: read
+      deployments: read

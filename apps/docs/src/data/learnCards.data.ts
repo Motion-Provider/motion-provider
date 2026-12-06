@@ -25,7 +25,7 @@ const learnCards = [
     title: "Path Draw Animations With SVGs (re-render)",
     slug: "learn/practicing-with-svgs/3",
     docId: "learn/path-drawing-with-svgs",
-    draft: true,
+    draft: false,
     withButton: true,
   },
 
