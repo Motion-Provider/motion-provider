@@ -1,0 +1,116 @@
+@font-face {
+  font-family: MP-Sora;
+  src: url("https://motionprovider.dev/_next/static/media/abc90e3a599e849c-s.p.2y2uoi4t910qy.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+.mp-slide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  box-sizing: border-box;
+  overflow: hidden;
+  color-scheme: dark;
+  background-color: oklch(12% 0.006 40.24);
+  color: oklch(99.11% 0.006 40.24);
+  font-family: var(--font-primary, MP-Sora), MP-Sora, sans-serif;
+}
+.mp-slide * {
+  box-sizing: border-box;
+}
+.mp-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 5.5cqw 7cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.65cqw;
+}
+.mp-slide h1,
+.mp-slide h2,
+.mp-slide p {
+  margin: 0;
+}
+.mp-slide h1,
+.mp-slide h2 {
+  font-size: 7.3cqw;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.mp-slide .mp-h-md {
+  font-size: 5.4cqw;
+}
+.mp-slide .mp-h-sm {
+  font-size: 3.8cqw;
+}
+.mp-slide .mp-accent {
+  color: oklch(74.28% 0.1618 40.24);
+}
+.mp-slide .mp-desc {
+  font-size: 2.15cqw;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  color: oklch(70.50% 0.012 40.24);
+  max-width: 39em;
+}
+.mp-slide .mp-muted {
+  color: oklch(70.50% 0.012 40.24);
+}
+.mp-slide .mp-label {
+  font-size: 1.5cqw;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: oklch(70.50% 0.012 40.24);
+}
+.mp-slide .mp-name {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.mp-slide .mp-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.75cqw;
+  letter-spacing: -0.01em;
+}
+.mp-slide .mp-surface {
+  background-color: oklch(99.11% 0.006 40.24 / 0.04);
+}
+.mp-slide .mp-border {
+  border: 1px solid oklch(99.11% 0.006 40.24 / 0.12);
+}
+.mp-slide .mp-border-accent {
+  border: 1px solid oklch(74.28% 0.1618 40.24 / 0.65);
+}
+.mp-slide .mp-fill {
+  background-color: oklch(74.28% 0.1618 40.24);
+}
+.mp-slide .mp-line {
+  background-color: oklch(99.11% 0.006 40.24 / 0.16);
+}
+.mp-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(oklch(99.11% 0.006 40.24 / 0.05) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      oklch(99.11% 0.006 40.24 / 0.05) 1px,
+      transparent 1px
+    );
+  background-size: 5cqw 5cqw;
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    #000 25%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 75%);
+}
+.mp-stage {
+  align-items: center;
+  text-align: center;
+}

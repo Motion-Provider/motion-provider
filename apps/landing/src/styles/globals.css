@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "./test.css";
 
 @source "../../../../docs/examples/learn";
 @source "../../../../docs/examples/cas-4.tsx";
