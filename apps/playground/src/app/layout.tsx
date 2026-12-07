@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GoogleAnalytics } from "@motion/analytics/next";
 import type { ReactNode } from "react";
 import { SEO } from "@/constants/seo.config";
 import { fontAnnotation, fontPrimary, fontSecondary } from "@/lib/fonts";
@@ -45,7 +46,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-theme="dark"
       className={`${fontAnnotation.variable} ${fontPrimary.variable} ${fontSecondary.variable} scrollbar antialiased`}
     >
-      <body className="font-primary">{children}</body>
+      <body className="font-primary">
+        {children}
+        <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+      </body>
     </html>
   );
 }

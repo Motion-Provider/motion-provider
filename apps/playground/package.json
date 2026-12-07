@@ -9,6 +9,7 @@
     "start": "npx serve ./out"
   },
   "dependencies": {
+    "@motion/analytics": "*",
     "@heroui/react": "^3.2.6",
     "@heroui/styles": "^3.2.6",
     "@shikijs/core": "^4.6.0",

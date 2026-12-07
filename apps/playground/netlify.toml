@@ -6,3 +6,6 @@
 [build.environment]
   NODE_VERSION = "24.22.2"
   NPM_VERSION = "12.2.3"
+
+[context.production.environment]
+  NEXT_PUBLIC_GA_MEASUREMENT_ID = "G-YTRSNW6TT7"

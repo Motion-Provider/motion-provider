@@ -1,0 +1,13 @@
+{
+  "name": "@motion/analytics",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./google-tag.ts",
+    "./next": "./next.tsx"
+  },
+  "peerDependencies": {
+    "next": "^16.4.3",
+    "react": "^19.0.0"
+  }
+}

@@ -2,6 +2,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "env": ["NEXT_PUBLIC_GA_MEASUREMENT_ID"],
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/public/brand-lockup.png",

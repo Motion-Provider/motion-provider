@@ -1,5 +1,6 @@
 // @ts-check
 import mdx from "@astrojs/mdx";
+import partytown from "@astrojs/partytown";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -11,7 +12,7 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   build: { format: "directory" },
-  integrations: [mdx(), react(), sitemap()],
+  integrations: [mdx(), react(), sitemap(), partytown({ config: { forward: ["dataLayer.push"] } })],
   prefetch: { prefetchAll: true },
   markdown: {
     shikiConfig: { theme: syntaxTheme },
