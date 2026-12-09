@@ -6,12 +6,11 @@ export function GoogleAnalytics(options: GoogleTagOptions) {
   if (!tag) return null;
 
   return (
-    <Script id="motion-google-analytics" strategy="afterInteractive">
-      {`${tag.setup}
-        var googleTagScript = document.createElement('script');
-        googleTagScript.async = true;
-        googleTagScript.src = '${tag.src}';
-        document.head.appendChild(googleTagScript);`}
-    </Script>
+    <>
+      <Script id="motion-google-analytics" strategy="afterInteractive">
+        {tag.setup}
+      </Script>
+      <Script src={tag.src} strategy="afterInteractive" />
+    </>
   );
 }
