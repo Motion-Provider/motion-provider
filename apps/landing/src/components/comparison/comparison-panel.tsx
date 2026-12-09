@@ -5,16 +5,13 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { MOTION_PROVIDER } from "@/constants/dx-comparison.data";
 import { getAnimation } from "@/lib/motion";
 import {
   useDxComparisonId,
   useDxLibraryId,
 } from "@/providers/dx-feature.provider";
-import {
-  getComparedItem,
-  getComparison,
-  MOTION_PROVIDER,
-} from "@/utils/comparison";
+import { getComparedItem, getComparison } from "@/utils/comparison";
 import { DxCodePane, type DxCodePaneAnimation } from "./comparison-code";
 
 export const DEFAULT_SPLIT_SIZE = 50;

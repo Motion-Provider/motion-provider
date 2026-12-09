@@ -2,11 +2,17 @@
 import SvgAnimatejsLogo from "@/components/icons/animatejs-logo";
 import SvgGsapLogo from "@/components/icons/gsap-logo";
 import MotionLogo from "@/components/icons/motion-logo";
+import MotionProviderLogo from "@/components/icons/motion-provider-logo";
 import type {
   DxComparedItem,
   DxComparisonID,
   DxComparisonItem,
 } from "@/types/dx-comparison.types";
+
+export const MOTION_PROVIDER = {
+  label: "Motion Provider",
+  icon: MotionProviderLogo,
+} as const;
 
 /* -------------------------------------------------------------------------- */
 /*                                  IN VIEW                                   */

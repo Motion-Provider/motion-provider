@@ -48,12 +48,6 @@ export const DX_LIBRARIES: readonly DxLibrary[] = Array.from(
   LIBRARY_BY_ID.values(),
 );
 
-export const MOTION_PROVIDER = {
-  label: "Motion Provider",
-  icon: (LIBRARY_BY_ID.get("animejs") ?? getFirst(DX_LIBRARIES, "libraries"))
-    .icon,
-} as const;
-
 export function getComparison(id: DxComparisonID): DxComparisonItem {
   return COMPARISON_BY_ID.get(id) ?? getFirst(dxComparison, "comparisons");
 }
