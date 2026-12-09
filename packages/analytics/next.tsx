@@ -1,8 +1,8 @@
 import Script from "next/script";
-import { googleTag } from "./google-tag";
+import { type GoogleTagOptions, googleTag } from "./google-tag";
 
-export function GoogleAnalytics({ measurementId }: { measurementId?: string }) {
-  const tag = googleTag(measurementId);
+export function GoogleAnalytics(options: GoogleTagOptions) {
+  const tag = googleTag(options);
   if (!tag) return null;
 
   return (

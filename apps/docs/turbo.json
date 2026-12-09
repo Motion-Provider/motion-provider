@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["PUBLIC_GA_MEASUREMENT_ID"],
+      "env": ["PUBLIC_GTM_ID"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/docs/**",

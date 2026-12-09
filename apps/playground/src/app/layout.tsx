@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="font-primary">
         {children}
-        <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+        <GoogleAnalytics containerId={process.env.NEXT_PUBLIC_GTM_ID} />
       </body>
     </html>
   );
